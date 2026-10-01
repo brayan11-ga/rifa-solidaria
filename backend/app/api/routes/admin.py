@@ -1,0 +1,389 @@
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import quote
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.responses import FileResponse
+from fastapi.responses import Response
+from sqlalchemy import func
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.core.config import settings
+from app.core.dependencies import get_current_admin_user, require_super_admin
+from app.core.security import get_password_hash
+from app.db.session import get_db
+from app.models.admin_session import AdminSession
+from app.models.admin_user import AdminUser
+from app.models.audit_log import AuditLog
+from app.models.order import Order, OrderItem, PaymentReceipt
+from app.models.raffle import RaffleNumber
+from app.schemas.schemas import (
+    AdminAuditLogResponse,
+    AdminDashboardStats,
+    AdminUserCreate,
+    AdminUserResponse,
+    AdminUserStatusUpdate,
+    ManualSaleCreate,
+    OrderDetailResponse,
+    OrderResponse,
+    OrderStatus,
+    PurchaseItemResponse,
+    ReceiptResponse,
+    RecentActivityResponse,
+)
+from app.services.admin_sales import create_manual_sale
+from app.services.orders import approve_order, expire_stale_reservations, reject_order
+from app.services.receipt_storage import read_receipt_object
+
+
+router = APIRouter()
+
+
+def _order_detail(order: Order) -> OrderDetailResponse:
+    receipt = order.receipt
+    return OrderDetailResponse(
+        id=order.id,
+        buyer_name=order.buyer_name,
+        buyer_phone=order.buyer_phone,
+        buyer_email=order.buyer_email,
+        status=order.status,
+        total_amount=order.total_amount,
+        created_at=order.created_at,
+        sale_type=order.sale_type,
+        payment_method=order.payment_method,
+        created_by_admin_id=order.created_by_admin_id,
+        items=[
+            PurchaseItemResponse(number=item.raffle_number.number, unit_price=item.unit_price)
+            for item in order.items
+        ],
+        receipt=(
+            ReceiptResponse(
+                id=receipt.id,
+                filename=receipt.original_filename,
+                url=f"/admin/receipts/{receipt.id}/download",
+            )
+            if receipt
+            else None
+        ),
+    )
+
+
+def _activity_response(log: AuditLog, admin_name: str | None) -> RecentActivityResponse:
+    return RecentActivityResponse(
+        id=log.id,
+        action=log.action,
+        entity_type=log.entity_type,
+        entity_id=log.entity_id,
+        admin_name=admin_name,
+        created_at=log.created_at,
+    )
+
+
+@router.get("/dashboard", response_model=AdminDashboardStats)
+def get_dashboard_stats(
+    db: Session = Depends(get_db),
+    current_user: AdminUser = Depends(get_current_admin_user),
+):
+    expire_stale_reservations(db, settings.RAFFLE_ID)
+    raffle_numbers = RaffleNumber.raffle_id == settings.RAFFLE_ID
+    total_numbers = db.query(func.count(RaffleNumber.id)).filter(raffle_numbers).scalar() or 0
+    available_numbers = (
+        db.query(func.count(RaffleNumber.id))
+        .filter(raffle_numbers, RaffleNumber.status == "AVAILABLE")
+        .scalar()
+        or 0
+    )
+    sold_numbers = (
+        db.query(func.count(RaffleNumber.id))
+        .filter(raffle_numbers, RaffleNumber.status == "SOLD")
+        .scalar()
+        or 0
+    )
+    pending_numbers = 0
+    active_reservations = 0
+    pending_orders = 0
+    if current_user.role == "SUPER_ADMIN":
+        pending_numbers = (
+            db.query(func.count(RaffleNumber.id))
+            .join(Order, RaffleNumber.current_order_id == Order.id)
+            .filter(raffle_numbers, RaffleNumber.status == "RESERVED", Order.status == "PENDING_REVIEW")
+            .scalar()
+            or 0
+        )
+        active_reservations = (
+            db.query(func.count(RaffleNumber.id))
+            .join(Order, RaffleNumber.current_order_id == Order.id)
+            .filter(
+                raffle_numbers,
+                RaffleNumber.status == "RESERVED",
+                Order.status == "PENDING_PAYMENT",
+                Order.expires_at > datetime.now(timezone.utc),
+            )
+            .scalar()
+            or 0
+        )
+        pending_orders = (
+            db.query(func.count(Order.id))
+            .filter(Order.raffle_id == settings.RAFFLE_ID, Order.status == "PENDING_REVIEW")
+            .scalar()
+            or 0
+        )
+
+    approved_query = db.query(Order).filter(Order.raffle_id == settings.RAFFLE_ID, Order.status == "APPROVED")
+    if current_user.role == "ADMIN":
+        approved_query = approved_query.filter(Order.sale_type == "MANUAL", Order.created_by_admin_id == current_user.id)
+    total_revenue = approved_query.with_entities(func.coalesce(func.sum(Order.total_amount), 0)).scalar() or 0
+    approved_sales = approved_query.with_entities(func.count(Order.id)).scalar() or 0
+
+    activity_query = (
+        db.query(AuditLog, AdminUser.display_name)
+        .outerjoin(AdminUser, AuditLog.admin_id == AdminUser.id)
+        .order_by(AuditLog.created_at.desc(), AuditLog.id.desc())
+    )
+    if current_user.role == "ADMIN":
+        activity_query = activity_query.filter(AuditLog.admin_id == current_user.id)
+    recent_activity = [_activity_response(log, name) for log, name in activity_query.limit(8).all()]
+
+    return AdminDashboardStats(
+        total_numbers=total_numbers,
+        available_numbers=available_numbers,
+        pending_numbers=pending_numbers,
+        sold_numbers=sold_numbers,
+        active_reservations=active_reservations,
+        pending_orders=pending_orders,
+        total_revenue=total_revenue,
+        approved_sales=approved_sales,
+        recent_activity=recent_activity,
+    )
+
+
+@router.get("/orders", response_model=list[OrderResponse])
+def list_orders(
+    order_status: OrderStatus | None = None,
+    db: Session = Depends(get_db),
+    current_user: AdminUser = Depends(require_super_admin),
+):
+    del current_user
+    expire_stale_reservations(db, settings.RAFFLE_ID)
+    query = db.query(Order).filter(Order.raffle_id == settings.RAFFLE_ID).order_by(Order.created_at.desc())
+    if order_status is not None:
+        query = query.filter(Order.status == order_status)
+    return query.limit(200).all()
+
+
+@router.get("/orders/{order_id}", response_model=OrderDetailResponse)
+def get_order(
+    order_id: int,
+    db: Session = Depends(get_db),
+    current_user: AdminUser = Depends(require_super_admin),
+):
+    del current_user
+    order = db.query(Order).filter(Order.id == order_id, Order.raffle_id == settings.RAFFLE_ID).first()
+    if order is None:
+        raise HTTPException(status_code=404, detail="No se encontró la orden.")
+    return _order_detail(order)
+
+
+@router.post("/orders/{order_id}/approve")
+def post_approve_order(
+    order_id: int,
+    current_user: AdminUser = Depends(require_super_admin),
+    db: Session = Depends(get_db),
+):
+    approve_order(db, order_id, current_user.id)
+    return {"message": "Pago aprobado."}
+
+
+@router.post("/orders/{order_id}/reject")
+def post_reject_order(
+    order_id: int,
+    current_user: AdminUser = Depends(require_super_admin),
+    db: Session = Depends(get_db),
+):
+    reject_order(db, order_id, current_user.id)
+    return {"message": "Pago rechazado y números liberados."}
+
+
+@router.post("/sales/manual", response_model=OrderDetailResponse, status_code=status.HTTP_201_CREATED)
+def post_manual_sale(
+    sale: ManualSaleCreate,
+    current_user: AdminUser = Depends(get_current_admin_user),
+    db: Session = Depends(get_db),
+):
+    order = create_manual_sale(db, sale, current_user.id)
+    return _order_detail(order)
+
+
+@router.get("/sales", response_model=list[OrderDetailResponse])
+def list_manual_sales(
+    limit: int = 100,
+    offset: int = 0,
+    current_user: AdminUser = Depends(get_current_admin_user),
+    db: Session = Depends(get_db),
+):
+    if not 1 <= limit <= 200 or offset < 0:
+        raise HTTPException(status_code=422, detail="El rango de resultados no es válido.")
+    query = db.query(Order).filter(
+        Order.raffle_id == settings.RAFFLE_ID,
+        Order.sale_type == "MANUAL",
+    )
+    if current_user.role == "ADMIN":
+        query = query.filter(Order.created_by_admin_id == current_user.id)
+    return [
+        _order_detail(order)
+        for order in query.order_by(Order.created_at.desc(), Order.id.desc()).offset(offset).limit(limit).all()
+    ]
+
+
+@router.get("/admins", response_model=list[AdminUserResponse])
+def list_admins(
+    db: Session = Depends(get_db),
+    current_user: AdminUser = Depends(require_super_admin),
+):
+    del current_user
+    return db.query(AdminUser).order_by(AdminUser.created_at.desc(), AdminUser.id.desc()).all()
+
+
+@router.post("/admins", response_model=AdminUserResponse, status_code=status.HTTP_201_CREATED)
+def create_admin(
+    body: AdminUserCreate,
+    current_user: AdminUser = Depends(require_super_admin),
+    db: Session = Depends(get_db),
+):
+    email = str(body.email).strip().lower()
+    try:
+        with db.begin():
+            if db.query(AdminUser.id).filter(func.lower(AdminUser.email) == email).first():
+                raise HTTPException(status_code=409, detail="Ya existe una cuenta con ese correo.")
+            user = AdminUser(
+                email=email,
+                display_name=body.display_name,
+                password_hash=get_password_hash(body.password),
+                role="ADMIN",
+                is_active=True,
+            )
+            db.add(user)
+            db.flush()
+            db.add(
+                AuditLog(
+                    admin_id=current_user.id,
+                    action="CREATE_ADMIN",
+                    entity_type="ADMIN_USER",
+                    entity_id=user.id,
+                    metadata_json={"role": "ADMIN"},
+                )
+            )
+        db.refresh(user)
+        return user
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Ya existe una cuenta con ese correo.") from exc
+
+
+@router.patch("/admins/{admin_id}/status", response_model=AdminUserResponse)
+def update_admin_status(
+    admin_id: int,
+    body: AdminUserStatusUpdate,
+    current_user: AdminUser = Depends(require_super_admin),
+    db: Session = Depends(get_db),
+):
+    if admin_id == current_user.id:
+        raise HTTPException(status_code=409, detail="No puedes desactivar tu propia cuenta.")
+    with db.begin():
+        target = db.query(AdminUser).filter(AdminUser.id == admin_id).with_for_update().first()
+        if target is None:
+            raise HTTPException(status_code=404, detail="No se encontró el administrador.")
+        if target.role != "ADMIN":
+            raise HTTPException(status_code=403, detail="Solo se pueden activar o desactivar cuentas ADMIN.")
+        if target.is_active != body.is_active:
+            target.is_active = body.is_active
+            action = "ACTIVATE_ADMIN" if body.is_active else "DEACTIVATE_ADMIN"
+            db.add(
+                AuditLog(
+                    admin_id=current_user.id,
+                    action=action,
+                    entity_type="ADMIN_USER",
+                    entity_id=target.id,
+                )
+            )
+            if not body.is_active:
+                db.query(AdminSession).filter(
+                    AdminSession.admin_id == target.id,
+                    AdminSession.revoked_at.is_(None),
+                ).update({AdminSession.revoked_at: datetime.now(timezone.utc)}, synchronize_session=False)
+    db.refresh(target)
+    return target
+
+
+@router.get("/audit-logs", response_model=list[AdminAuditLogResponse])
+def list_audit_logs(
+    limit: int = 100,
+    offset: int = 0,
+    db: Session = Depends(get_db),
+    current_user: AdminUser = Depends(require_super_admin),
+):
+    del current_user
+    if not 1 <= limit <= 200 or offset < 0:
+        raise HTTPException(status_code=422, detail="El rango de resultados no es válido.")
+    rows = (
+        db.query(AuditLog, AdminUser.display_name)
+        .outerjoin(AdminUser, AuditLog.admin_id == AdminUser.id)
+        .order_by(AuditLog.created_at.desc(), AuditLog.id.desc())
+        .offset(offset)
+        .limit(limit)
+        .all()
+    )
+    return [
+        AdminAuditLogResponse(
+            **_activity_response(log, name).model_dump(),
+            metadata_json=log.metadata_json,
+        )
+        for log, name in rows
+    ]
+
+
+@router.get("/receipts/{receipt_id}/download")
+def download_receipt(
+    receipt_id: int,
+    db: Session = Depends(get_db),
+    current_user: AdminUser = Depends(require_super_admin),
+):
+    del current_user
+    receipt = (
+        db.query(PaymentReceipt)
+        .join(Order, PaymentReceipt.order_id == Order.id)
+        .filter(PaymentReceipt.id == receipt_id, Order.raffle_id == settings.RAFFLE_ID)
+        .first()
+    )
+    if receipt is None:
+        raise HTTPException(status_code=404, detail="No se encontró el comprobante.")
+
+    if receipt.file_path.startswith("s3://"):
+        try:
+            content = read_receipt_object(receipt.file_path)
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail="No se encontró el comprobante.") from exc
+        except Exception as exc:
+            raise HTTPException(status_code=503, detail="El almacenamiento de comprobantes no está disponible.") from exc
+        return Response(
+            content=content,
+            media_type=receipt.mime_type,
+            headers={
+                "Content-Disposition": f"attachment; filename*=UTF-8''{quote(receipt.original_filename)}",
+                "Cache-Control": "private, no-store",
+                "X-Content-Type-Options": "nosniff",
+            },
+        )
+
+    storage_root = settings.RECEIPT_STORAGE_DIR.resolve()
+    file_path = Path(receipt.file_path).resolve()
+    if storage_root not in file_path.parents or not file_path.is_file():
+        raise HTTPException(status_code=404, detail="No se encontró el archivo en el servidor.")
+    return FileResponse(
+        path=file_path,
+        media_type=receipt.mime_type,
+        filename=receipt.original_filename,
+        content_disposition_type="attachment",
+        headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"},
+    )

@@ -1,0 +1,157 @@
+.section {
+  padding: var(--space-20) 0;
+  background-color: var(--color-background);
+}
+
+.header {
+  max-width: 680px;
+  margin-bottom: var(--space-12);
+}
+
+.eyebrow {
+  margin-bottom: var(--space-4);
+  color: var(--color-accent);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.title {
+  color: var(--color-primary);
+  font-size: clamp(2.25rem, 4vw, 3.5rem);
+  font-weight: var(--font-weight-extrabold);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.description {
+  max-width: 560px;
+  margin-top: var(--space-5);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-lg);
+  line-height: 1.7;
+}
+
+/* GRID */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-6);
+}
+
+/* CARD */
+
+.card {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--transition-normal),
+    box-shadow var(--transition-normal);
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+/* MAIN PRIZE */
+
+.mainPrize {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+}
+
+/* IMAGES */
+
+.image {
+  position: relative;
+  width: 100%;
+  height: 300px;
+  overflow: hidden;
+  background-color: var(--color-primary);
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform var(--transition-slow);
+}
+
+.card:hover .image img {
+  transform: scale(1.03);
+}
+
+/* Imagen del premio principal */
+
+.mainPrize .image {
+  height: 420px;
+}
+
+/* INFORMACIÓN */
+
+.info {
+  padding: var(--space-8);
+}
+
+.label {
+  color: var(--color-accent);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.info h3 {
+  margin-top: var(--space-3);
+  color: var(--color-primary);
+  font-size: var(--font-size-2xl);
+}
+
+.mainPrize .info h3 {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+}
+
+.info p {
+  margin-top: var(--space-4);
+  color: var(--color-text-muted);
+  line-height: 1.7;
+}
+
+/* TABLET / MOBILE */
+
+@media (max-width: 768px) {
+  .section {
+    padding: var(--space-16) 0;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mainPrize {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr;
+  }
+
+  .image {
+    height: 280px;
+  }
+
+  .mainPrize .image {
+    height: 320px;
+  }
+
+  .info {
+    padding: var(--space-6);
+  }
+}

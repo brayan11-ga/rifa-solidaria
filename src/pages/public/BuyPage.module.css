@@ -1,0 +1,3 @@
+.container { min-height: 65vh; padding: 1rem 0 3rem; }
+.error { width: min(100% - 2rem, 760px); margin: 1.25rem auto; padding: 0.85rem 1rem; border-radius: var(--radius-sm); background: #fff0ee; color: var(--color-error); }
+.retryButton { display: block; min-height: 46px; margin: 1rem auto; padding: 0.6rem 1rem; border: 1px solid var(--color-primary); border-radius: var(--radius-sm); background: white; color: var(--color-primary); font-weight: 800; }

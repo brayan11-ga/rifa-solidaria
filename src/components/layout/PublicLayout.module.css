@@ -1,0 +1,5 @@
+.layout { min-height: 100vh; }
+
+@media (max-width: 768px) {
+  .layout { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+}

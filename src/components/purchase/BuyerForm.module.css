@@ -1,0 +1,46 @@
+.container {
+  width: min(100% - 2rem, 620px);
+  margin: 2rem auto;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.title { margin: 0 0 1rem; color: var(--color-primary); }
+.summary { margin-bottom: 1rem; color: var(--color-text-muted); }
+.summary p + p { margin-top: 0.25rem; color: var(--color-text); font-weight: 700; }
+
+.form { display: grid; gap: 1rem; margin-top: 1.5rem; }
+.inputGroup { display: grid; gap: 0.4rem; }
+.inputGroup label { font-weight: 700; }
+.inputGroup input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: white;
+}
+
+.actions { display: flex; gap: 0.75rem; margin-top: 0.5rem; }
+.button,
+.secondaryButton {
+  flex: 1;
+  min-height: 48px;
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-radius: var(--radius-md);
+  font-weight: 800;
+}
+
+.button { background: var(--color-accent); color: white; }
+.secondaryButton { border: 1px solid var(--color-border); background: white; color: var(--color-text); }
+.button:disabled,
+.secondaryButton:disabled { opacity: 0.65; cursor: wait; }
+.error { margin: 0.75rem 0; padding: 0.75rem; border-radius: var(--radius-sm); background: #fff0ee; color: var(--color-error); }
+
+@media (max-width: 520px) {
+  .actions { flex-direction: column-reverse; }
+}

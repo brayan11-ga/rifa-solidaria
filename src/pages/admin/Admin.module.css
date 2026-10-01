@@ -1,0 +1,120 @@
+.shell { min-height: 100vh; background: var(--color-background); }
+.header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.9rem max(1rem, calc((100vw - 1200px) / 2)); background: var(--color-primary); color: white; }
+.brand { color: white; font-weight: 800; }
+.navigation { display: flex; align-items: center; gap: 0.5rem; }
+.navLink,
+.logoutButton { min-height: 44px; padding: 0.6rem 0.8rem; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: white; font: inherit; font-weight: 700; }
+.activeNavLink { border-color: rgba(255,255,255,.35); background: rgba(255,255,255,.12); }
+.saleNavLink { background: white; color: var(--color-primary); }
+.logoutButton { border-color: rgba(255,255,255,.45); cursor: pointer; }
+.main { width: min(100% - 2rem, 1200px); margin: 0 auto; padding: 2rem 0 4rem; }
+.pageTitle { margin: 0 0 1.5rem; color: var(--color-primary); font-size: clamp(1.6rem, 4vw, 2.2rem); }
+.cardGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 1rem; }
+.card { min-width: 0; padding: 1.25rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-sm); }
+.highlightCard { border-color: #e7c1a7; background: #fbf0e8; }
+.cardLabel { margin: 0 0 0.5rem; color: var(--color-text-muted); font-size: 0.9rem; font-weight: 700; }
+.cardValue { overflow-wrap: anywhere; color: var(--color-primary); font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 800; }
+.sellAction { display: flex; min-height: 58px; align-items: center; justify-content: center; margin: 0 0 1.25rem; padding: 0.9rem 1.2rem; border-radius: var(--radius-md); background: var(--color-primary); color: white; font-size: 1.1rem; font-weight: 800; text-align: center; text-decoration: none; box-shadow: var(--shadow-sm); }
+.activitySection { margin-top: 2rem; padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
+.sectionHeading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.sectionHeading h2 { margin: 0; color: var(--color-primary); font-size: 1.2rem; }
+.activityList { display: grid; gap: 0.7rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.activityList li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.75rem 0; border-top: 1px solid var(--color-border); }
+.activityList time { flex-shrink: 0; color: var(--color-text-muted); font-size: 0.85rem; }
+.tableWrap { overflow-x: auto; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: white; }
+.table { width: 100%; border-collapse: collapse; text-align: left; }
+.table th,
+.table td { padding: 0.85rem 1rem; border-bottom: 1px solid var(--color-border); white-space: nowrap; }
+.table th { background: #f0f2ef; color: var(--color-text); }
+.table tr:last-child td { border-bottom: 0; }
+.tableLink { color: var(--color-primary); font-weight: 800; text-decoration: underline; text-underline-offset: 0.15em; }
+.status { display: inline-flex; padding: 0.3rem 0.55rem; border-radius: 999px; background: #edf0ef; color: var(--color-text); font-size: 0.8rem; font-weight: 800; }
+.pendingStatus { background: #f4dfcc; color: #593a27; }
+.approvedStatus { background: #e4f0eb; color: #285c47; }
+.rejectedStatus,
+.expiredStatus { background: #f8e5e2; color: #8e3636; }
+.detailCard { padding: clamp(1rem, 4vw, 2rem); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: white; box-shadow: var(--shadow-sm); }
+.detailGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 2rem; }
+.detailGrid p { margin: 0 0 0.75rem; overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--color-border); }
+.primaryButton,
+.secondaryButton,
+.approveButton,
+.rejectButton { min-height: 46px; padding: 0.65rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font: inherit; font-weight: 800; cursor: pointer; }
+.primaryButton { background: var(--color-primary); color: white; }
+.secondaryButton { background: white; color: var(--color-primary); }
+.approveButton { border-color: var(--color-success); background: var(--color-success); color: white; }
+.rejectButton { border-color: var(--color-error); background: var(--color-error); color: white; }
+.primaryButton:disabled,
+.secondaryButton:disabled,
+.approveButton:disabled,
+.rejectButton:disabled { opacity: 0.55; cursor: wait; }
+.notice,
+.error { margin: 1rem 0; padding: 0.8rem 1rem; border-radius: var(--radius-sm); }
+.notice { background: #e4f0eb; color: #285c47; }
+.error { background: #fff0ee; color: var(--color-error); }
+.helperText { max-width: 70ch; margin: -0.75rem 0 1.25rem; color: var(--color-text-muted); line-height: 1.55; }
+.manualLegend { margin: 0.75rem 0; }
+.manualSelectionSummary { display: grid; gap: 0.45rem; margin-top: 1rem; padding: 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); overflow-wrap: anywhere; }
+.manualActions { display: flex; gap: 0.75rem; margin-top: 1.25rem; }
+.manualActions > * { flex: 1; display: inline-flex; min-height: 52px; align-items: center; justify-content: center; text-align: center; text-decoration: none; }
+.stepLabel { margin: 0 0 0.6rem; color: var(--color-text-muted); font-weight: 800; }
+.manualSaleForm { display: grid; gap: 1rem; max-width: 760px; }
+.manualSaleForm > label,
+.adminCreateForm > label { display: grid; gap: 0.45rem; font-weight: 800; }
+.manualSaleForm input:not([type="radio"]),
+.adminCreateForm input { width: 100%; min-height: 52px; padding: 0.75rem 0.85rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: white; font: inherit; }
+.optionalLabel,
+.manualSaleForm small,
+.adminCreateForm small { color: var(--color-text-muted); font-size: 0.85rem; font-weight: 500; }
+.paymentMethods { display: grid; gap: 0.65rem; margin: 0; padding: 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.paymentMethods legend { padding-inline: 0.35rem; font-weight: 800; }
+.paymentOption { display: flex; min-height: 64px; align-items: center; gap: 0.8rem; padding: 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); cursor: pointer; }
+.paymentOption input { width: 1.2rem; height: 1.2rem; accent-color: var(--color-primary); }
+.paymentOption span { display: grid; gap: 0.2rem; }
+.paymentOption small { color: var(--color-text-muted); }
+.saleSummary { display: grid; gap: 0.45rem; padding: 1rem; border-radius: var(--radius-md); background: #f0f2ef; overflow-wrap: anywhere; }
+.saleSummary strong:last-child { color: var(--color-primary); font-size: 1.15rem; }
+.successKicker { margin: 0 0 0.5rem; color: var(--color-success); font-weight: 800; }
+.saleConfirmation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+.saleConfirmation div { padding: 0.85rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); overflow-wrap: anywhere; }
+.saleConfirmation dt { color: var(--color-text-muted); font-size: 0.85rem; font-weight: 700; }
+.saleConfirmation dd { margin: 0.3rem 0 0; font-weight: 800; }
+.recordList { display: grid; gap: 0.8rem; margin: 0; padding: 0; list-style: none; }
+.recordCard { min-width: 0; padding: 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: white; box-shadow: var(--shadow-sm); overflow-wrap: anywhere; }
+.recordHeader, .recordFooter { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+.recordHeader time, .recordMuted { color: var(--color-text-muted); font-size: 0.9rem; }
+.recordName { margin: 0.65rem 0 0.2rem; font-size: 1.05rem; font-weight: 800; }
+.recordCard p { margin: 0.55rem 0; }
+.recordFooter { align-items: center; margin-top: 0.75rem; padding-top: 0.7rem; border-top: 1px solid var(--color-border); }
+.adminCreateForm { display: grid; gap: 1rem; max-width: 720px; margin: 0 0 2rem; padding: clamp(1rem, 4vw, 1.5rem); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: white; }
+.adminCreateForm h2, .subheading { margin: 0; color: var(--color-primary); font-size: 1.2rem; }
+.adminCreateForm button { min-height: 52px; }
+.subheading { margin-bottom: 0.9rem; }
+.orderFilters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1rem; }
+.filterButton, .activeFilter { min-height: 44px; padding: 0.55rem 0.9rem; border: 1px solid var(--color-border); border-radius: 999px; background: white; color: var(--color-text); font: inherit; font-weight: 800; cursor: pointer; }
+.activeFilter { border-color: var(--color-primary); background: var(--color-primary); color: white; }
+.loginPage { display: grid; min-height: 100vh; place-items: center; padding: 1rem; }
+.loginCard { width: min(100%, 420px); padding: clamp(1.25rem, 5vw, 2rem); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: white; box-shadow: var(--shadow-md); }
+.loginTitle { margin: 0 0 1.5rem; color: var(--color-primary); text-align: center; }
+.loginForm { display: grid; gap: 1rem; }
+.loginForm label { display: grid; gap: 0.4rem; font-weight: 700; }
+.loginForm input { width: 100%; min-height: 48px; padding: 0.7rem 0.8rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); }
+.loginForm button { min-height: 48px; border: 0; border-radius: var(--radius-sm); background: var(--color-primary); color: white; font: inherit; font-weight: 800; }
+
+@media (max-width: 680px) {
+  .header { align-items: flex-start; flex-direction: column; padding: 0.8rem 1rem; }
+  .navigation { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
+  .navLink,
+  .logoutButton { min-width: 0; padding-inline: 0.4rem; text-align: center; }
+  .detailGrid { grid-template-columns: 1fr; gap: 0; }
+  .actions > button,
+  .actions > a { flex: 1 1 100%; text-align: center; }
+  .activityList li { align-items: flex-start; flex-direction: column; gap: 0.25rem; }
+  .sectionHeading { align-items: flex-start; flex-direction: column; }
+  .main { width: min(100% - 1.25rem, 1200px); padding-top: 1.25rem; }
+  .manualActions { flex-direction: column; }
+  .manualActions > * { flex: 1 1 100%; }
+  .saleConfirmation { grid-template-columns: 1fr; }
+  .recordHeader, .recordFooter { align-items: flex-start; flex-direction: column; }
+}
