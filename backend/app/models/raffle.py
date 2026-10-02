@@ -1,7 +1,8 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import CheckConstraint, String, Integer, DateTime, UniqueConstraint, ForeignKey
+from sqlalchemy import CheckConstraint, String, Integer, UniqueConstraint, ForeignKey
 from datetime import datetime, timezone
 from app.db.base import Base
+from app.db.types import UTCDateTime
 
 class Raffle(Base):
     __tablename__ = "raffles"
@@ -11,8 +12,8 @@ class Raffle(Base):
     description: Mapped[str | None] = mapped_column(String, nullable=True)
     price_per_number: Mapped[int] = mapped_column(Integer, nullable=False)
     
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=lambda: datetime.now(timezone.utc))
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 
     numbers: Mapped[list["RaffleNumber"]] = relationship("RaffleNumber", back_populates="raffle", cascade="all, delete-orphan")
 
@@ -23,13 +24,13 @@ class RaffleNumber(Base):
     raffle_id: Mapped[int] = mapped_column(ForeignKey("raffles.id"), nullable=False)
     number: Mapped[str] = mapped_column(String(10), nullable=False)
     status: Mapped[str] = mapped_column(String, default="AVAILABLE", nullable=False)
-    reserved_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    reserved_until: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     current_order_id: Mapped[int | None] = mapped_column(
         ForeignKey("orders.id", ondelete="SET NULL"), nullable=True, index=True
     )
 
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=lambda: datetime.now(timezone.utc))
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 
     raffle: Mapped["Raffle"] = relationship("Raffle", back_populates="numbers")
     active_order: Mapped["Order | None"] = relationship(

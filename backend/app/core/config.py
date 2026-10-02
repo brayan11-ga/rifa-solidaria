@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Literal
 from urllib.parse import urlsplit
 
 from pydantic import field_validator, model_validator
@@ -9,12 +10,17 @@ BACKEND_ROOT = Path(__file__).resolve().parents[2]
 
 class Settings(BaseSettings):
     PROJECT_NAME: str = "Rifa Solidaria API"
-    ENVIRONMENT: str = "development"
+    # Requiring an explicit environment prevents a production host from silently
+    # inheriting development cookie and receipt-storage settings.
+    ENVIRONMENT: Literal["development", "production"]
     DATABASE_URL: str
     SECRET_KEY: str
     ADMIN_SESSION_DAYS: int = 30
     ADMIN_SESSION_COOKIE: str = "rifa_admin_session"
     ADMIN_CSRF_COOKIE: str = "rifa_admin_csrf"
+    ORDER_ACCESS_COOKIE: str = "rifa_order_access"
+    ORDER_RECOVERY_GRACE_MINUTES: int = 1440
+    PAYMENT_REVIEW_HOURS: int = 24
 
     ADMIN_EMAIL: str | None = None
     ADMIN_PASSWORD: str | None = None
@@ -44,7 +50,13 @@ class Settings(BaseSettings):
             raise ValueError("SECRET_KEY must be a unique secret of at least 32 bytes")
         return value
 
-    @field_validator("ADMIN_SESSION_DAYS", "RESERVATION_EXPIRE_MINUTES", "MAX_RECEIPT_SIZE_BYTES")
+    @field_validator(
+        "ADMIN_SESSION_DAYS",
+        "RESERVATION_EXPIRE_MINUTES",
+        "ORDER_RECOVERY_GRACE_MINUTES",
+        "PAYMENT_REVIEW_HOURS",
+        "MAX_RECEIPT_SIZE_BYTES",
+    )
     @classmethod
     def validate_positive_settings(cls, value: int) -> int:
         if value <= 0:
@@ -68,6 +80,9 @@ class Settings(BaseSettings):
         if is_production and self.RECEIPT_STORAGE_BACKEND != "s3":
             raise ValueError("Production requires persistent S3-compatible receipt storage")
         if is_production:
+            storage_endpoint = urlsplit(self.RECEIPT_S3_ENDPOINT_URL or "")
+            if storage_endpoint.scheme != "https" or not storage_endpoint.hostname:
+                raise ValueError("Production receipt storage requires an HTTPS endpoint")
             if not self.DATABASE_URL.startswith(("postgresql://", "postgresql+psycopg2://")):
                 raise ValueError("Production requires a PostgreSQL DATABASE_URL")
             weak_values = {

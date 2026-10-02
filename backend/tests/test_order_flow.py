@@ -7,6 +7,7 @@ from pathlib import Path
 
 os.environ["DATABASE_URL"] = "sqlite+pysqlite:///:memory:"
 os.environ["SECRET_KEY"] = "test-secret-only-for-the-rifa-unit-suite-123456"
+os.environ["ENVIRONMENT"] = "development"
 os.environ["ADMIN_EMAIL"] = "test-admin@example.test"
 os.environ["ADMIN_PASSWORD"] = "unit-test-password-never-used-in-production"
 os.environ["RECEIPT_STORAGE_DIR"] = str(Path(tempfile.gettempdir()) / "rifa-solidaria-tests")
@@ -27,6 +28,7 @@ from app.api.routes.admin import router as admin_router
 from app.api.routes.public import router as public_router
 from app.db.base import Base
 from app.db.seed import seed_numbers
+from app.models.audit_log import AuditLog
 from app.models.admin_user import AdminUser
 from app.models.order import Order, OrderItem
 from app.models.raffle import Raffle, RaffleNumber
@@ -43,11 +45,27 @@ from app.services.orders import (
 class SettingsTests(unittest.TestCase):
     def make_settings(self, **overrides) -> Settings:
         values = {
+            "ENVIRONMENT": "development",
             "DATABASE_URL": "sqlite+pysqlite:///:memory:",
             "SECRET_KEY": "isolated-config-test-secret-with-more-than-32-bytes",
         }
         values.update(overrides)
         return Settings(_env_file=None, **values)
+
+    def test_environment_must_be_explicit_and_supported(self) -> None:
+        current = os.environ.pop("ENVIRONMENT", None)
+        try:
+            with self.assertRaises(ValidationError):
+                Settings(
+                    _env_file=None,
+                    DATABASE_URL="sqlite+pysqlite:///:memory:",
+                    SECRET_KEY="isolated-config-test-secret-with-more-than-32-bytes",
+                )
+        finally:
+            if current is not None:
+                os.environ["ENVIRONMENT"] = current
+        with self.assertRaises(ValidationError):
+            self.make_settings(ENVIRONMENT="staging")
 
     def test_development_defaults_to_loopback_origins(self) -> None:
         self.assertEqual(
@@ -83,6 +101,20 @@ class SettingsTests(unittest.TestCase):
             RECEIPT_S3_SECRET_ACCESS_KEY="test-secret-key",
         )
         self.assertEqual(production.cors_origins, ["https://rifa.example.com"])
+
+    def test_production_receipt_storage_requires_https(self) -> None:
+        with self.assertRaises(ValidationError):
+            self.make_settings(
+                ENVIRONMENT="production",
+                DATABASE_URL="postgresql+psycopg2://user:password@db.example.com/rifa",
+                SECRET_KEY="production-test-secret-with-more-than-32-bytes",
+                CORS_ORIGINS="https://rifa.example.com",
+                RECEIPT_STORAGE_BACKEND="s3",
+                RECEIPT_S3_ENDPOINT_URL="http://storage.example.com",
+                RECEIPT_S3_BUCKET="receipts",
+                RECEIPT_S3_ACCESS_KEY_ID="test-access-key",
+                RECEIPT_S3_SECRET_ACCESS_KEY="test-secret-key",
+            )
 
 
 class OrderFlowTests(unittest.TestCase):
@@ -130,7 +162,7 @@ class OrderFlowTests(unittest.TestCase):
     def make_order(self, numbers: list[str]) -> tuple[Order, str]:
         order, token = create_order(
             self.db,
-            OrderCreate(buyer_name="Ana Pérez", buyer_phone="+57 300 123 4567", numbers=numbers),
+            OrderCreate(buyer_name="Ana Pérez", buyer_phone="+57 300 123 4567", numbers=numbers, privacy_consent=True),
         )
         self.db.rollback()
         return order, token
@@ -161,24 +193,27 @@ class OrderFlowTests(unittest.TestCase):
         order, _token = self.make_order(["582", "583"])
         self.assertEqual(order.total_amount, 20_000)
         self.assertEqual(order.status, "PENDING_PAYMENT")
+        self.assertEqual(order.expires_at.tzinfo, timezone.utc)
+        self.assertEqual(order.privacy_consent_at.tzinfo, timezone.utc)
+        self.assertEqual(order.privacy_policy_version, "v1")
         numbers = self.db.query(RaffleNumber).filter(RaffleNumber.number.in_(["582", "583"])).all()
         self.assertTrue(all(number.status == "RESERVED" for number in numbers))
         self.assertTrue(all(number.current_order_id == order.id for number in numbers))
 
     def test_duplicate_and_out_of_range_numbers_are_rejected(self) -> None:
         with self.assertRaises(ValidationError):
-            OrderCreate(buyer_name="Ana", buyer_phone="3001234567", numbers=["582", "582"])
+            OrderCreate(buyer_name="Ana", buyer_phone="3001234567", numbers=["582", "582"], privacy_consent=True)
         with self.assertRaises(ValidationError):
-            OrderCreate(buyer_name="Ana", buyer_phone="3001234567", numbers=["099"])
+            OrderCreate(buyer_name="Ana", buyer_phone="3001234567", numbers=["099"], privacy_consent=True)
         with self.assertRaises(ValidationError):
-            OrderCreate(buyer_name="Ana", buyer_phone="3001234567", numbers=["1000"])
+            OrderCreate(buyer_name="Ana", buyer_phone="3001234567", numbers=["1000"], privacy_consent=True)
 
     def test_second_buyer_cannot_claim_a_reserved_number(self) -> None:
         self.make_order(["582"])
         with self.assertRaises(HTTPException) as error:
             create_order(
                 self.db,
-                OrderCreate(buyer_name="Luis", buyer_phone="3007654321", numbers=["582"]),
+                OrderCreate(buyer_name="Luis", buyer_phone="3007654321", numbers=["582"], privacy_consent=True),
             )
         self.assertEqual(error.exception.status_code, 409)
 
@@ -194,6 +229,155 @@ class OrderFlowTests(unittest.TestCase):
         self.assertIsNone(number.current_order_id)
         self.assertIsNone(number.reserved_until)
 
+    def test_receipt_starts_configured_review_deadline_and_keeps_numbers_claimed(self) -> None:
+        order, token = self.make_order(["582"])
+        original_review_hours = settings.PAYMENT_REVIEW_HOURS
+        settings.PAYMENT_REVIEW_HOURS = 3
+        try:
+            before_upload = datetime.now(timezone.utc)
+            reviewed = submit_receipt(
+                self.db,
+                order.id,
+                token,
+                "proof.jpg",
+                "image/jpeg",
+                b"\xff\xd8\xffreceipt",
+            )
+            self.db.rollback()
+            self.assertEqual(reviewed.status, "PENDING_REVIEW")
+            self.assertEqual(reviewed.payment_review_expires_at.tzinfo, timezone.utc)
+            remaining = reviewed.payment_review_expires_at - before_upload
+            self.assertGreater(remaining, timedelta(hours=2, minutes=59))
+            self.assertLessEqual(remaining, timedelta(hours=3, seconds=1))
+            self.assertEqual(reviewed.public_token_hash, hashlib.sha256(token.encode()).hexdigest())
+            number = self.db.query(RaffleNumber).filter_by(number="582").one()
+            self.assertEqual(number.status, "RESERVED")
+            self.assertEqual(number.current_order_id, order.id)
+        finally:
+            settings.PAYMENT_REVIEW_HOURS = original_review_hours
+
+    def test_review_hold_survives_initial_reservation_deadline_and_blocks_repurchase(self) -> None:
+        order, token = self.make_order(["582"])
+        reviewed = submit_receipt(
+            self.db,
+            order.id,
+            token,
+            "proof.jpg",
+            "image/jpeg",
+            b"\xff\xd8\xffreceipt",
+        )
+        self.db.rollback()
+        reviewed.expires_at = datetime.now(timezone.utc) - timedelta(minutes=1)
+        self.db.commit()
+
+        self.assertEqual(expire_stale_reservations(self.db, settings.RAFFLE_ID), [])
+        self.db.expire_all()
+        self.assertEqual(self.db.get(Order, order.id).status, "PENDING_REVIEW")
+        number = self.db.query(RaffleNumber).filter_by(number="582").one()
+        self.assertEqual(number.status, "RESERVED")
+        with self.assertRaises(HTTPException) as error:
+            create_order(
+                self.db,
+                OrderCreate(buyer_name="Luis", buyer_phone="3007654321", numbers=["582"], privacy_consent=True),
+            )
+        self.assertEqual(error.exception.status_code, 409)
+
+    def test_expired_review_releases_numbers_but_keeps_receipt_and_audit(self) -> None:
+        order, token = self.make_order(["583"])
+        reviewed = submit_receipt(
+            self.db,
+            order.id,
+            token,
+            "proof.png",
+            "image/png",
+            b"\x89PNG\r\n\x1a\nreceipt",
+        )
+        receipt_path = Path(reviewed.receipt.file_path)
+        reviewed.payment_review_expires_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+        self.db.commit()
+
+        self.assertEqual(expire_stale_reservations(self.db, settings.RAFFLE_ID), [order.id])
+        self.db.expire_all()
+        expired = self.db.get(Order, order.id)
+        number = self.db.query(RaffleNumber).filter_by(number="583").one()
+        self.assertEqual(expired.status, "EXPIRED")
+        self.assertEqual(number.status, "AVAILABLE")
+        self.assertIsNone(number.current_order_id)
+        self.assertIsNotNone(expired.receipt)
+        self.assertTrue(receipt_path.is_file())
+        event = self.db.query(AuditLog).filter_by(entity_id=order.id, action="EXPIRE_ORDER").one()
+        self.assertEqual(event.metadata_json["reason"], "review_timeout")
+
+        with self.assertRaises(HTTPException) as error:
+            submit_receipt(self.db, order.id, token, "again.jpg", "image/jpeg", b"\xff\xd8\xffagain")
+        self.assertEqual(error.exception.status_code, 410)
+
+    def test_admin_cannot_approve_after_review_deadline(self) -> None:
+        order, token = self.make_order(["582"])
+        reviewed = submit_receipt(
+            self.db,
+            order.id,
+            token,
+            "proof.jpg",
+            "image/jpeg",
+            b"\xff\xd8\xffreceipt",
+        )
+        reviewed.payment_review_expires_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+        self.db.commit()
+
+        with self.assertRaises(HTTPException) as error:
+            approve_order(self.db, order.id, admin_id=1)
+        self.assertEqual(error.exception.status_code, 409)
+        self.db.expire_all()
+        self.assertEqual(self.db.get(Order, order.id).status, "EXPIRED")
+        self.assertEqual(self.db.query(RaffleNumber).filter_by(number="582").one().status, "AVAILABLE")
+
+    def test_review_action_rechecks_deadline_after_expiry_scan(self) -> None:
+        from unittest.mock import patch
+
+        for number, action in (("581", approve_order), ("582", reject_order)):
+            order, token = self.make_order([number])
+            reviewed = submit_receipt(
+                self.db,
+                order.id,
+                token,
+                "proof.jpg",
+                "image/jpeg",
+                b"\xff\xd8\xffreceipt",
+            )
+            reviewed.payment_review_expires_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+            self.db.commit()
+
+            # Simulate the deadline passing immediately after the preliminary scan.
+            with patch("app.services.orders.expire_stale_reservations", return_value=[]):
+                with self.assertRaises(HTTPException) as error:
+                    action(self.db, order.id, admin_id=1)
+            self.assertEqual(error.exception.status_code, 409)
+            self.db.expire_all()
+            self.assertEqual(self.db.get(Order, order.id).status, "EXPIRED")
+            number_row = self.db.query(RaffleNumber).filter_by(number=number).one()
+            self.assertEqual(number_row.status, "AVAILABLE")
+            self.assertIsNone(number_row.current_order_id)
+            self.assertEqual(
+                self.db.query(AuditLog).filter_by(
+                    entity_id=order.id,
+                    action="EXPIRE_ORDER",
+                ).one().metadata_json["reason"],
+                "review_timeout",
+            )
+
+    def test_expired_recovery_hash_is_removed_after_grace_window(self) -> None:
+        order = self.add_expired_reservation()
+        expire_stale_reservations(self.db, settings.RAFFLE_ID)
+        self.db.expire_all()
+        order = self.db.get(Order, order.id)
+        order.expires_at = datetime.now(timezone.utc) - timedelta(minutes=settings.ORDER_RECOVERY_GRACE_MINUTES + 1)
+        self.db.commit()
+
+        expire_stale_reservations(self.db, settings.RAFFLE_ID)
+        self.db.expire_all()
+        self.assertIsNone(self.db.get(Order, order.id).public_token_hash)
+
     def test_expired_order_cannot_upload_a_receipt(self) -> None:
         order = self.add_expired_reservation()
         with self.assertRaises(HTTPException) as error:
@@ -205,7 +389,7 @@ class OrderFlowTests(unittest.TestCase):
                 "image/jpeg",
                 b"\xff\xd8\xffreceipt",
             )
-        self.assertEqual(error.exception.status_code, 409)
+        self.assertEqual(error.exception.status_code, 410)
         self.db.expire_all()
         self.assertEqual(self.db.get(Order, order.id).status, "EXPIRED")
 
@@ -217,6 +401,20 @@ class OrderFlowTests(unittest.TestCase):
         self.db.rollback()
         current_order = self.db.get(Order, order.id)
         self.assertEqual(current_order.status, "PENDING_PAYMENT")
+
+        webp_order, webp_token = self.make_order(["583"])
+        webp = submit_receipt(
+            self.db,
+            webp_order.id,
+            webp_token,
+            "proof.webp",
+            "image/webp",
+            b"RIFF\x04\x00\x00\x00WEBP",
+        )
+        self.db.rollback()
+        self.assertEqual(webp.status, "PENDING_REVIEW")
+        self.assertEqual(webp.receipt.mime_type, "image/webp")
+        self.assertTrue(webp.receipt.file_path.endswith(".webp"))
 
     def test_upload_requires_order_token_and_respects_maximum_size(self) -> None:
         order, token = self.make_order(["582"])
@@ -300,6 +498,7 @@ class OrderFlowTests(unittest.TestCase):
     def test_public_api_does_not_expose_order_lookup_by_sequential_id(self) -> None:
         public_paths = {route.path for route in public_router.routes}
         self.assertNotIn("/orders/{order_id}", public_paths)
+        self.assertIn("/orders/recovery", public_paths)
 
     def test_seed_creates_exactly_900_numbers_and_is_idempotent(self) -> None:
         seed_numbers(self.db)
@@ -340,6 +539,9 @@ class MigrationTests(unittest.TestCase):
                 self.assertIn("public_token_hash", order_columns)
                 self.assertIn("sale_type", order_columns)
                 self.assertIn("created_by_admin_id", order_columns)
+                self.assertIn("privacy_consent_at", order_columns)
+                self.assertIn("privacy_policy_version", order_columns)
+                self.assertIn("payment_review_expires_at", order_columns)
                 with sessionmaker(bind=engine)() as db:
                     seed_numbers(db)
                     seed_numbers(db)
@@ -351,6 +553,45 @@ class MigrationTests(unittest.TestCase):
         settings.DATABASE_URL = original_database_url
         settings.ADMIN_EMAIL = original_admin_email
         settings.ADMIN_PASSWORD = original_admin_password
+
+    def test_existing_database_upgrades_without_losing_orders(self) -> None:
+        original_database_url = settings.DATABASE_URL
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            database_path = Path(temporary_directory) / "existing.sqlite"
+            settings.DATABASE_URL = f"sqlite:///{database_path.as_posix()}"
+            config = Config(str(BACKEND_ROOT / "alembic.ini"))
+            command.upgrade(config, "3f7a91c4d2e8")
+            engine = create_engine(settings.DATABASE_URL)
+            try:
+                with engine.begin() as connection:
+                    connection.exec_driver_sql(
+                        "INSERT INTO raffles (id, name, description, price_per_number, created_at, updated_at) "
+                        "VALUES (1, 'Rifa existente', NULL, 10000, '2026-10-01T12:00:00+00:00', '2026-10-01T12:00:00+00:00')"
+                    )
+                    connection.exec_driver_sql(
+                        "INSERT INTO orders (id, raffle_id, buyer_name, buyer_phone, buyer_email, status, total_amount, "
+                        "created_at, updated_at, expires_at, public_token_hash, sale_type, payment_method, created_by_admin_id) "
+                        "VALUES (41, 1, 'Comprador existente', '3001234567', NULL, 'PENDING_REVIEW', 10000, "
+                        "'2026-10-01T12:00:00+00:00', '2026-10-01T12:00:00+00:00', NULL, NULL, 'PUBLIC', 'DAVIPLATA', NULL)"
+                    )
+                command.upgrade(config, "head")
+                with engine.connect() as connection:
+                    row = connection.exec_driver_sql(
+                        "SELECT id, buyer_name, privacy_consent_at, privacy_policy_version, payment_review_expires_at "
+                        "FROM orders WHERE id = 41"
+                    ).one()
+                    self.assertEqual(row.id, 41)
+                    self.assertEqual(row.buyer_name, "Comprador existente")
+                    self.assertIsNone(row.privacy_consent_at)
+                    self.assertIsNone(row.privacy_policy_version)
+                    self.assertEqual(
+                        datetime.fromisoformat(row.payment_review_expires_at.replace(" ", "T")).replace(tzinfo=timezone.utc),
+                        datetime(2026, 10, 2, 12, 0, tzinfo=timezone.utc),
+                    )
+                command.check(config)
+            finally:
+                engine.dispose()
+        settings.DATABASE_URL = original_database_url
 
 
 if __name__ == "__main__":

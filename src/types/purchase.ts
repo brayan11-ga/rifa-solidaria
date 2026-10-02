@@ -23,28 +23,44 @@ export interface PaymentReceipt {
   id: number;
   filename: string;
   url: string;
+  mime_type?: string | null;
 }
 
 export interface Order {
   id: number;
-  buyer_name: string;
+  public_code: string;
   status: OrderStatus;
+  buyer_name?: string | null;
+  buyer_phone?: string | null;
+  buyer_email?: string | null;
   total_amount: number;
   created_at: string;
   expires_at: string | null;
+  payment_review_expires_at: string | null;
+  server_time: string;
   items: OrderItem[];
   receipt: PaymentReceipt | null;
-  upload_token: string | null;
+}
+
+export interface PublicTicketSnapshot {
+  code: string;
+  status: OrderStatus;
+  total_amount: number;
+  created_at: string;
+  items: OrderItem[];
 }
 
 export interface AdminOrder {
   id: number;
+  public_code: string;
+  server_time: string;
   buyer_name: string;
   buyer_phone: string;
   buyer_email: string | null;
   status: OrderStatus;
   total_amount: number;
   created_at: string;
+  payment_review_expires_at: string | null;
   sale_type: "PUBLIC" | "MANUAL";
   payment_method: "DAVIPLATA" | "CASH";
   created_by_admin_id: number | null;
@@ -54,13 +70,16 @@ export interface AdminOrder {
 
 export interface AdminOrderSummary {
   id: number;
+  public_code: string;
   buyer_name: string;
   status: OrderStatus;
   total_amount: number;
   created_at: string;
+  payment_review_expires_at: string | null;
   sale_type: "PUBLIC" | "MANUAL";
   payment_method: "DAVIPLATA" | "CASH";
   created_by_admin_id: number | null;
+  numbers: string[];
 }
 
 export interface AdminDashboardStats {

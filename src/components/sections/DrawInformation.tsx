@@ -52,36 +52,28 @@ function DrawInformation() {
               ¿Cómo se determinarán los números ganadores?
             </span>
 
-            <h3>
-              Se utilizarán las últimas tres cifras del resultado
-              de la Lotería de Bogotá.
-            </h3>
+            <h3>Se toman las últimas tres cifras de los resultados oficiales de la Lotería de Bogotá.</h3>
 
-            <p>
-              Los números de la rifa van del 100 al 999. Para
-              determinar los números ganadores, se tomarán las
-              últimas tres cifras del resultado correspondiente al
-              sorteo.
-            </p>
+            <ol>
+              <li>Las últimas tres cifras del número ganador de cuatro cifras del premio mayor determinan el premio mayor de la rifa.</li>
+              <li>Las últimas tres cifras del primer seco determinan el segundo premio.</li>
+              <li>Las últimas tres cifras del siguiente seco determinan el tercer premio.</li>
+              <li>Las últimas tres cifras del siguiente seco determinan el cuarto premio.</li>
+            </ol>
 
             <div className={styles.example}>
               <span>Ejemplo</span>
 
               <strong>9882 → 882</strong>
 
-              <p>
-                Si el resultado utilizado para el sorteo termina
-                en 882, el número correspondiente será el 882.
-              </p>
+              <p>Para el premio mayor se usarían las últimas tres cifras del resultado ganador: 882.</p>
             </div>
 
             <div className={styles.note}>
               <strong>Importante</strong>
 
               <p>
-                Las condiciones para los casos en que un número
-                ganador no haya sido vendido serán informadas
-                previamente en las reglas de la rifa.
+                Si el número ganador no fue vendido, el premio correspondiente no se entrega. No se reasigna a otro número ni se realiza un nuevo sorteo.
               </p>
             </div>
           </div>

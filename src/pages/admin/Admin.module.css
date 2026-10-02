@@ -34,6 +34,15 @@
 .rejectedStatus,
 .expiredStatus { background: #f8e5e2; color: #8e3636; }
 .detailCard { padding: clamp(1rem, 4vw, 2rem); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: white; box-shadow: var(--shadow-sm); }
+.receiptSection { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--color-border); }
+.receiptFrame { display: grid; width: 100%; max-height: min(68vh, 680px); min-height: 220px; place-items: center; overflow: auto; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-background); }
+.receiptImage { display: block; max-width: 100%; max-height: min(68vh, 680px); object-fit: contain; }
+.receiptPdf { display: block; width: 100%; height: min(68vh, 680px); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: white; }
+.receiptDialog { position: fixed; inset: 0; display: flex; width: 100vw; max-width: none; height: 100dvh; max-height: none; flex-direction: column; gap: 1rem; margin: 0; padding: clamp(0.75rem, 2vw, 1.5rem); border: 0; background: var(--color-text); color: var(--color-surface); }
+.receiptDialogHeader { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 1rem; }
+.receiptDialogHeader .secondaryButton { flex: 0 0 auto; }
+.receiptImageFull { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.receiptPdfFull { display: block; width: 100%; height: 100%; min-height: 0; flex: 1 1 auto; border: 0; background: white; }
 .detailGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 2rem; }
 .detailGrid p { margin: 0 0 0.75rem; overflow-wrap: anywhere; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--color-border); }
@@ -92,6 +101,11 @@
 .adminCreateForm button { min-height: 52px; }
 .subheading { margin-bottom: 0.9rem; }
 .orderFilters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1rem; }
+.orderSearch { display: grid; gap: 0.45rem; max-width: 680px; margin: 0 0 1.1rem; }
+.orderSearch label { color: var(--color-text); font-weight: 700; }
+.orderSearch > div { display: flex; gap: 0.5rem; }
+.orderSearch input { min-width: 0; min-height: 46px; flex: 1; padding: 0.65rem 0.8rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font: inherit; }
+.orderSearch button { min-width: 100px; padding: 0.6rem 1rem; border: 0; border-radius: var(--radius-sm); background: var(--color-primary); color: white; font: inherit; font-weight: 800; cursor: pointer; }
 .filterButton, .activeFilter { min-height: 44px; padding: 0.55rem 0.9rem; border: 1px solid var(--color-border); border-radius: 999px; background: white; color: var(--color-text); font: inherit; font-weight: 800; cursor: pointer; }
 .activeFilter { border-color: var(--color-primary); background: var(--color-primary); color: white; }
 .loginPage { display: grid; min-height: 100vh; place-items: center; padding: 1rem; }
@@ -103,6 +117,8 @@
 .loginForm button { min-height: 48px; border: 0; border-radius: var(--radius-sm); background: var(--color-primary); color: white; font: inherit; font-weight: 800; }
 
 @media (max-width: 680px) {
+  .orderSearch > div { flex-direction: column; }
+  .orderSearch button { min-height: 46px; }
   .header { align-items: flex-start; flex-direction: column; padding: 0.8rem 1rem; }
   .navigation { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
   .navLink,

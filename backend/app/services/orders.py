@@ -1,12 +1,12 @@
 import hashlib
 import hmac
 import re
-import uuid
+import secrets
 from datetime import datetime, timedelta, timezone
 from pathlib import PurePosixPath
 
 from fastapi import HTTPException, status
-from sqlalchemy import update
+from sqlalchemy import and_, or_, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -21,11 +21,12 @@ from app.services.receipt_storage import delete_receipt_object, store_receipt
 ALLOWED_RECEIPTS = {
     "image/jpeg": (".jpg", {".jpg", ".jpeg"}, lambda data: data.startswith(b"\xff\xd8\xff")),
     "image/png": (".png", {".png"}, lambda data: data.startswith(b"\x89PNG\r\n\x1a\n")),
+    "image/webp": (".webp", {".webp"}, lambda data: len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP"),
     "application/pdf": (".pdf", {".pdf"}, lambda data: data.startswith(b"%PDF-")),
 }
 
 
-def _token_hash(token: str) -> str:
+def hash_order_access_token(token: str) -> str:
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
@@ -36,43 +37,68 @@ def _safe_original_filename(filename: str | None) -> str:
 
 
 def expire_stale_reservations(db: Session, raffle_id: int | None = None) -> list[int]:
-    """Expire unpaid orders and release only the numbers they still own."""
+    """Expire overdue public orders and release only the numbers they still own."""
     now = datetime.now(timezone.utc)
     # Authentication dependencies may already have opened a read-only transaction.
     # Finish it before this independently committed maintenance operation.
     if db.in_transaction():
         db.commit()
     with db.begin():
-        query = db.query(Order).filter(
+        recovery_cutoff = now - timedelta(minutes=settings.ORDER_RECOVERY_GRACE_MINUTES)
+        db.query(Order).filter(
+            Order.public_token_hash.is_not(None),
+            or_(
+                and_(
+                    Order.status == "EXPIRED",
+                    Order.payment_review_expires_at.is_(None),
+                    Order.expires_at.is_not(None),
+                    Order.expires_at <= recovery_cutoff,
+                ),
+                and_(
+                    Order.status.in_(("EXPIRED", "APPROVED", "REJECTED")),
+                    Order.payment_review_expires_at.is_not(None),
+                    Order.payment_review_expires_at <= recovery_cutoff,
+                ),
+            ),
+        ).update({Order.public_token_hash: None}, synchronize_session=False)
+
+        pending_payment = db.query(Order).filter(
             Order.status == "PENDING_PAYMENT",
             Order.expires_at.is_not(None),
             Order.expires_at <= now,
         )
+        pending_review = db.query(Order).filter(
+            Order.status == "PENDING_REVIEW",
+            Order.payment_review_expires_at.is_not(None),
+            Order.payment_review_expires_at <= now,
+        )
         if raffle_id is not None:
-            query = query.filter(Order.raffle_id == raffle_id)
-        candidates = query.order_by(Order.id).with_for_update().all()
-        if not candidates:
-            return []
+            pending_payment = pending_payment.filter(Order.raffle_id == raffle_id)
+            pending_review = pending_review.filter(Order.raffle_id == raffle_id)
 
         expired_orders = []
-        for order in candidates:
+        candidates = [
+            (order, Order.status == "PENDING_PAYMENT", Order.expires_at, "reservation_timeout")
+            for order in pending_payment.order_by(Order.id).with_for_update().all()
+        ]
+        candidates.extend(
+            (order, Order.status == "PENDING_REVIEW", Order.payment_review_expires_at, "review_timeout")
+            for order in pending_review.order_by(Order.id).with_for_update().all()
+        )
+        for order, expected_status, deadline, reason in candidates:
             changed = db.execute(
                 update(Order)
-                .where(
-                    Order.id == order.id,
-                    Order.status == "PENDING_PAYMENT",
-                    Order.expires_at <= now,
-                )
+                .where(Order.id == order.id, expected_status, deadline <= now)
                 .values(status="EXPIRED")
                 .execution_options(synchronize_session=False)
             )
             if changed.rowcount == 1:
                 order.status = "EXPIRED"
-                expired_orders.append(order)
+                expired_orders.append((order, reason))
         if not expired_orders:
             return []
 
-        order_ids = [order.id for order in expired_orders]
+        order_ids = [order.id for order, _reason in expired_orders]
         numbers = (
             db.query(RaffleNumber)
             .filter(RaffleNumber.current_order_id.in_(order_ids), RaffleNumber.status == "RESERVED")
@@ -85,13 +111,13 @@ def expire_stale_reservations(db: Session, raffle_id: int | None = None) -> list
             number.reserved_until = None
             number.current_order_id = None
 
-        for order in expired_orders:
+        for order, reason in expired_orders:
             db.add(
                 AuditLog(
                     action="EXPIRE_ORDER",
                     entity_type="ORDER",
                     entity_id=order.id,
-                    metadata_json={"reason": "reservation_timeout"},
+                    metadata_json={"reason": reason},
                 )
             )
         return order_ids
@@ -99,7 +125,7 @@ def expire_stale_reservations(db: Session, raffle_id: int | None = None) -> list
 
 def create_order(db: Session, order_in: OrderCreate) -> tuple[Order, str]:
     expire_stale_reservations(db, settings.RAFFLE_ID)
-    plain_token = uuid.uuid4().hex + uuid.uuid4().hex
+    plain_token = secrets.token_urlsafe(32)
 
     try:
         with db.begin():
@@ -138,7 +164,9 @@ def create_order(db: Session, order_in: OrderCreate) -> tuple[Order, str]:
                 status="PENDING_PAYMENT",
                 total_amount=len(numbers) * raffle.price_per_number,
                 expires_at=expires_at,
-                public_token_hash=_token_hash(plain_token),
+                public_token_hash=hash_order_access_token(plain_token),
+                privacy_consent_at=now,
+                privacy_policy_version="v1",
             )
             db.add(order)
             db.flush()
@@ -185,9 +213,26 @@ def submit_receipt(
 ) -> Order:
     expire_stale_reservations(db, settings.RAFFLE_ID)
 
+    authenticated_order = (
+        db.query(Order)
+        .filter(Order.id == order_id, Order.raffle_id == settings.RAFFLE_ID)
+        .first()
+    )
+    if authenticated_order is None:
+        raise HTTPException(status_code=404, detail="Order not found")
+    if not upload_token or not authenticated_order.public_token_hash or not hmac.compare_digest(
+        hash_order_access_token(upload_token), authenticated_order.public_token_hash
+    ):
+        raise HTTPException(status_code=401, detail="Invalid order access credential")
+    if authenticated_order.status == "EXPIRED":
+        authenticated_order.public_token_hash = None
+        db.commit()
+        raise HTTPException(status_code=410, detail="RESERVATION_EXPIRED")
+    db.commit()
+
     if len(content) > settings.MAX_RECEIPT_SIZE_BYTES:
         size_mb = settings.MAX_RECEIPT_SIZE_BYTES / (1024 * 1024)
-        raise HTTPException(status_code=413, detail=f"The receipt exceeds the {size_mb:g} MB limit")
+        raise HTTPException(status_code=413, detail=f"El comprobante supera el límite de {size_mb:g} MB")
     declared_type = (content_type or "").lower().strip()
     allowed_type = ALLOWED_RECEIPTS.get(declared_type)
     safe_name = _safe_original_filename(filename)
@@ -197,7 +242,7 @@ def submit_receipt(
         or supplied_extension not in allowed_type[1]
         or not allowed_type[2](content)
     ):
-        raise HTTPException(status_code=415, detail="Upload a valid JPEG, PNG, or PDF receipt")
+        raise HTTPException(status_code=415, detail="Sube un comprobante válido en formato JPEG, PNG, WEBP o PDF")
 
     extension = allowed_type[0]
     file_location: str | None = None
@@ -213,51 +258,80 @@ def submit_receipt(
             if order is None:
                 raise HTTPException(status_code=404, detail="Order not found")
             if not upload_token or not order.public_token_hash or not hmac.compare_digest(
-                _token_hash(upload_token), order.public_token_hash
+                hash_order_access_token(upload_token), order.public_token_hash
             ):
                 raise HTTPException(status_code=401, detail="Invalid order upload token")
-            if order.status != "PENDING_PAYMENT":
+            if order.status == "EXPIRED":
+                order.public_token_hash = None
+                db.flush()
+                expired_order = True
+            elif order.status != "PENDING_PAYMENT":
                 raise HTTPException(status_code=409, detail="This order can no longer receive a receipt")
+            else:
+                expired_order = False
             now = datetime.now(timezone.utc)
             expires_at = order.expires_at
-            if expires_at is not None and expires_at.tzinfo is None:
-                # SQLite drops timezone metadata; stored application timestamps are UTC.
-                expires_at = expires_at.replace(tzinfo=timezone.utc)
-            if expires_at is None or expires_at <= now:
-                raise HTTPException(status_code=409, detail="The reservation has expired")
-            if order.receipt is not None:
+            if not expired_order and (expires_at is None or expires_at <= now):
+                if expires_at is None:
+                    raise HTTPException(status_code=409, detail="This order has no reservation expiry")
+                order.status = "EXPIRED"
+                order.public_token_hash = None
+                expired_numbers = (
+                    db.query(RaffleNumber)
+                    .filter(RaffleNumber.current_order_id == order.id, RaffleNumber.status == "RESERVED")
+                    .order_by(RaffleNumber.id)
+                    .with_for_update()
+                    .all()
+                )
+                for number in expired_numbers:
+                    number.status = "AVAILABLE"
+                    number.reserved_until = None
+                    number.current_order_id = None
+                db.add(
+                    AuditLog(
+                        action="EXPIRE_ORDER",
+                        entity_type="ORDER",
+                        entity_id=order.id,
+                        metadata_json={"reason": "reservation_timeout"},
+                    )
+                )
+                expired_order = True
+            if not expired_order and order.receipt is not None:
                 raise HTTPException(status_code=409, detail="A receipt has already been submitted")
 
-            numbers = (
+            numbers = [] if expired_order else (
                 db.query(RaffleNumber)
                 .filter(RaffleNumber.current_order_id == order.id)
                 .order_by(RaffleNumber.id)
                 .with_for_update()
                 .all()
             )
-            order_items = db.query(OrderItem).filter(OrderItem.order_id == order.id).all()
-            if not order_items or len(numbers) != len(order_items) or any(
+            order_items = [] if expired_order else db.query(OrderItem).filter(OrderItem.order_id == order.id).all()
+            if not expired_order and (not order_items or len(numbers) != len(order_items) or any(
                 number.status != "RESERVED" for number in numbers
-            ):
+            )):
                 raise HTTPException(status_code=409, detail="The order no longer owns all its numbers")
 
-            try:
-                file_location = store_receipt(content, extension)
-            except Exception as exc:
-                raise HTTPException(status_code=503, detail="El almacenamiento de comprobantes no está disponible.") from exc
-            receipt = PaymentReceipt(
-                order_id=order.id,
-                file_path=file_location,
-                original_filename=safe_name,
-                mime_type=declared_type,
-                file_size=len(content),
-            )
-            db.add(receipt)
-            order.status = "PENDING_REVIEW"
-            order.public_token_hash = None
-            for number in numbers:
-                number.reserved_until = None
+            if not expired_order:
+                order.payment_review_expires_at = datetime.now(timezone.utc) + timedelta(hours=settings.PAYMENT_REVIEW_HOURS)
+                try:
+                    file_location = store_receipt(content, extension)
+                except Exception as exc:
+                    raise HTTPException(status_code=503, detail="El almacenamiento de comprobantes no está disponible.") from exc
+                receipt = PaymentReceipt(
+                    order_id=order.id,
+                    file_path=file_location,
+                    original_filename=safe_name,
+                    mime_type=declared_type,
+                    file_size=len(content),
+                )
+                db.add(receipt)
+                order.status = "PENDING_REVIEW"
+                for number in numbers:
+                    number.reserved_until = None
 
+        if expired_order:
+            raise HTTPException(status_code=410, detail="RESERVATION_EXPIRED")
         db.refresh(order)
         return order
     except IntegrityError as exc:
@@ -277,9 +351,54 @@ def submit_receipt(
         raise
 
 
+def _expire_overdue_review_order(db: Session, order: Order, now: datetime) -> bool:
+    """Expire a review order while holding its row lock, closing the deadline race."""
+    deadline = order.payment_review_expires_at
+    if deadline is None or deadline > now:
+        return False
+
+    transitioned = db.execute(
+        update(Order)
+        .where(
+            Order.id == order.id,
+            Order.status == "PENDING_REVIEW",
+            Order.payment_review_expires_at.is_not(None),
+            Order.payment_review_expires_at <= now,
+        )
+        .values(status="EXPIRED")
+    )
+    if transitioned.rowcount != 1:
+        raise HTTPException(status_code=409, detail="Order has already been reviewed")
+
+    order.status = "EXPIRED"
+    numbers = (
+        db.query(RaffleNumber)
+        .filter(RaffleNumber.current_order_id == order.id, RaffleNumber.status == "RESERVED")
+        .order_by(RaffleNumber.id)
+        .with_for_update()
+        .all()
+    )
+    for number in numbers:
+        number.status = "AVAILABLE"
+        number.reserved_until = None
+        number.current_order_id = None
+
+    db.add(
+        AuditLog(
+            action="EXPIRE_ORDER",
+            entity_type="ORDER",
+            entity_id=order.id,
+            metadata_json={"reason": "review_timeout"},
+        )
+    )
+    return True
+
+
 def approve_order(db: Session, order_id: int, admin_id: int) -> Order:
+    expire_stale_reservations(db, settings.RAFFLE_ID)
     if db.in_transaction():
         db.commit()
+    review_expired = False
     with db.begin():
         order = (
             db.query(Order)
@@ -292,44 +411,57 @@ def approve_order(db: Session, order_id: int, admin_id: int) -> Order:
         if order.status != "PENDING_REVIEW" or order.receipt is None:
             raise HTTPException(status_code=409, detail="Order is not awaiting payment review")
 
-        transitioned = db.execute(
-            update(Order)
-            .where(Order.id == order.id, Order.status == "PENDING_REVIEW")
-            .values(status="APPROVED")
-        )
-        if transitioned.rowcount != 1:
-            raise HTTPException(status_code=409, detail="Order has already been reviewed")
-        order.status = "APPROVED"
+        now = datetime.now(timezone.utc)
+        if order.payment_review_expires_at is None:
+            raise HTTPException(status_code=409, detail="This order has no payment review deadline")
+        review_expired = _expire_overdue_review_order(db, order, now)
+        if not review_expired:
+            transitioned = db.execute(
+                update(Order)
+                .where(
+                    Order.id == order.id,
+                    Order.status == "PENDING_REVIEW",
+                    Order.payment_review_expires_at > now,
+                )
+                .values(status="APPROVED")
+            )
+            if transitioned.rowcount != 1:
+                raise HTTPException(status_code=409, detail="Order has already been reviewed")
+            order.status = "APPROVED"
 
-        items = db.query(OrderItem).filter(OrderItem.order_id == order.id).all()
-        number_ids = [item.raffle_number_id for item in items]
-        numbers = (
-            db.query(RaffleNumber)
-            .filter(RaffleNumber.id.in_(number_ids))
-            .order_by(RaffleNumber.id)
-            .with_for_update()
-            .all()
-        )
-        if not items or len(numbers) != len(items) or any(
-            number.current_order_id != order.id or number.status != "RESERVED" for number in numbers
-        ):
-            raise HTTPException(status_code=409, detail="The order no longer owns all its numbers")
+            items = db.query(OrderItem).filter(OrderItem.order_id == order.id).all()
+            number_ids = [item.raffle_number_id for item in items]
+            numbers = (
+                db.query(RaffleNumber)
+                .filter(RaffleNumber.id.in_(number_ids))
+                .order_by(RaffleNumber.id)
+                .with_for_update()
+                .all()
+            )
+            if not items or len(numbers) != len(items) or any(
+                number.current_order_id != order.id or number.status != "RESERVED" for number in numbers
+            ):
+                raise HTTPException(status_code=409, detail="The order no longer owns all its numbers")
 
-        for number in numbers:
-            number.status = "SOLD"
-            number.reserved_until = None
+            for number in numbers:
+                number.status = "SOLD"
+                number.reserved_until = None
 
-        order.receipt.status = "REVIEWED"
-        order.receipt.reviewed_at = datetime.now(timezone.utc)
-        order.receipt.reviewed_by = admin_id
-        db.add(AuditLog(admin_id=admin_id, action="APPROVE_ORDER", entity_type="ORDER", entity_id=order.id))
+            order.receipt.status = "REVIEWED"
+            order.receipt.reviewed_at = now
+            order.receipt.reviewed_by = admin_id
+            db.add(AuditLog(admin_id=admin_id, action="APPROVE_ORDER", entity_type="ORDER", entity_id=order.id))
+    if review_expired:
+        raise HTTPException(status_code=409, detail="The payment review period has expired")
     db.refresh(order)
     return order
 
 
 def reject_order(db: Session, order_id: int, admin_id: int) -> Order:
+    expire_stale_reservations(db, settings.RAFFLE_ID)
     if db.in_transaction():
         db.commit()
+    review_expired = False
     with db.begin():
         order = (
             db.query(Order)
@@ -342,37 +474,48 @@ def reject_order(db: Session, order_id: int, admin_id: int) -> Order:
         if order.status != "PENDING_REVIEW" or order.receipt is None:
             raise HTTPException(status_code=409, detail="Order is not awaiting payment review")
 
-        transitioned = db.execute(
-            update(Order)
-            .where(Order.id == order.id, Order.status == "PENDING_REVIEW")
-            .values(status="REJECTED")
-        )
-        if transitioned.rowcount != 1:
-            raise HTTPException(status_code=409, detail="Order has already been reviewed")
-        order.status = "REJECTED"
+        now = datetime.now(timezone.utc)
+        if order.payment_review_expires_at is None:
+            raise HTTPException(status_code=409, detail="This order has no payment review deadline")
+        review_expired = _expire_overdue_review_order(db, order, now)
+        if not review_expired:
+            transitioned = db.execute(
+                update(Order)
+                .where(
+                    Order.id == order.id,
+                    Order.status == "PENDING_REVIEW",
+                    Order.payment_review_expires_at > now,
+                )
+                .values(status="REJECTED")
+            )
+            if transitioned.rowcount != 1:
+                raise HTTPException(status_code=409, detail="Order has already been reviewed")
+            order.status = "REJECTED"
 
-        items = db.query(OrderItem).filter(OrderItem.order_id == order.id).all()
-        number_ids = [item.raffle_number_id for item in items]
-        numbers = (
-            db.query(RaffleNumber)
-            .filter(RaffleNumber.id.in_(number_ids))
-            .order_by(RaffleNumber.id)
-            .with_for_update()
-            .all()
-        )
-        if not items or len(numbers) != len(items) or any(
-            number.current_order_id != order.id or number.status != "RESERVED" for number in numbers
-        ):
-            raise HTTPException(status_code=409, detail="The order no longer owns all its numbers")
+            items = db.query(OrderItem).filter(OrderItem.order_id == order.id).all()
+            number_ids = [item.raffle_number_id for item in items]
+            numbers = (
+                db.query(RaffleNumber)
+                .filter(RaffleNumber.id.in_(number_ids))
+                .order_by(RaffleNumber.id)
+                .with_for_update()
+                .all()
+            )
+            if not items or len(numbers) != len(items) or any(
+                number.current_order_id != order.id or number.status != "RESERVED" for number in numbers
+            ):
+                raise HTTPException(status_code=409, detail="The order no longer owns all its numbers")
 
-        for number in numbers:
-            number.status = "AVAILABLE"
-            number.reserved_until = None
-            number.current_order_id = None
+            for number in numbers:
+                number.status = "AVAILABLE"
+                number.reserved_until = None
+                number.current_order_id = None
 
-        order.receipt.status = "REVIEWED"
-        order.receipt.reviewed_at = datetime.now(timezone.utc)
-        order.receipt.reviewed_by = admin_id
-        db.add(AuditLog(admin_id=admin_id, action="REJECT_ORDER", entity_type="ORDER", entity_id=order.id))
+            order.receipt.status = "REVIEWED"
+            order.receipt.reviewed_at = now
+            order.receipt.reviewed_by = admin_id
+            db.add(AuditLog(admin_id=admin_id, action="REJECT_ORDER", entity_type="ORDER", entity_id=order.id))
+    if review_expired:
+        raise HTTPException(status_code=409, detail="The payment review period has expired")
     db.refresh(order)
     return order

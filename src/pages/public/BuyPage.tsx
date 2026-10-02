@@ -1,9 +1,13 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { api, getApiErrorMessage } from "../../api";
 import { raffleSite } from "../../config/site";
-import type { Order, Raffle, RaffleNumber } from "../../types/purchase";
+import { getRemainingSeconds, parseUtcTimestamp } from "../../utils/countdown";
+import { canContinuePublicOrder } from "../../utils/orderRecovery";
+import { startOrderStatusPolling } from "../../utils/orderStatusPolling";
+import { formatPublicTicketCode } from "../../utils/ticketCode";
+import type { Order, PublicTicketSnapshot, Raffle, RaffleNumber } from "../../types/purchase";
 import { BuyerForm } from "../../components/purchase/BuyerForm";
 import { NumberSelector } from "../../components/purchase/NumberSelector";
 import { PaymentInstructions } from "../../components/purchase/PaymentInstructions";
@@ -13,43 +17,35 @@ import { ReceiptUpload } from "../../components/purchase/ReceiptUpload";
 import styles from "./BuyPage.module.css";
 
 type Step = 1 | 2 | 3 | 4;
-const PURCHASE_STORAGE_KEY = "rifa_solidaria_pending_purchase";
+type RecoveryNotice = "expired" | "unavailable" | "closed" | null;
 
-interface RestoredPurchase {
-  order: Order;
-  step: 3 | 4;
-}
-
-function restorePurchase(): RestoredPurchase | null {
-  try {
-    const raw = sessionStorage.getItem(PURCHASE_STORAGE_KEY);
-    if (!raw) return null;
-    const value: unknown = JSON.parse(raw);
-    if (typeof value !== "object" || value === null || !("order" in value)) return null;
-    const order = value.order as Order;
-    if (!Number.isInteger(order.id) || !Array.isArray(order.items)) return null;
-    if (order.status === "PENDING_PAYMENT" && order.upload_token && order.expires_at && Date.parse(order.expires_at) > Date.now()) {
-      return { order, step: 3 };
-    }
-    if (order.status === "PENDING_REVIEW" && order.receipt) return { order, step: 4 };
-  } catch {
-    // Ignore damaged session state and let the buyer start a fresh purchase.
-  }
-  sessionStorage.removeItem(PURCHASE_STORAGE_KEY);
-  return null;
+function responseStatus(error: unknown): number | undefined {
+  return axios.isAxiosError(error) ? error.response?.status : undefined;
 }
 
 export default function BuyPage() {
   const navigate = useNavigate();
-  const [restoredPurchase] = useState(restorePurchase);
+  const location = useLocation();
   const [numbers, setNumbers] = useState<RaffleNumber[]>([]);
   const [selectedNumbers, setSelectedNumbers] = useState<string[]>([]);
   const [raffle, setRaffle] = useState<Raffle | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
-  const [step, setStep] = useState<Step>(restoredPurchase?.step ?? 1);
-  const [order, setOrder] = useState<Order | null>(restoredPurchase?.order ?? null);
+  const [step, setStep] = useState<Step>(1);
+  const [order, setOrder] = useState<Order | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
+  const [recoveryNotice, setRecoveryNotice] = useState<RecoveryNotice>(null);
+  const [serverTimeOffsetMs, setServerTimeOffsetMs] = useState(0);
+  const [secondsLeft, setSecondsLeft] = useState(0);
+  const [isVerifyingReservation, setIsVerifyingReservation] = useState(false);
+  const [verificationError, setVerificationError] = useState("");
+  const [ticketStatusError, setTicketStatusError] = useState("");
+  const verificationInFlight = useRef(false);
+  const nextVerificationAt = useRef(0);
+  const freshPurchaseNavigation = useRef(
+    (location.state as { startNewPurchase?: boolean } | null)?.startNewPurchase === true,
+  );
+  const freshPurchaseLoadStarted = useRef(false);
 
   const refreshNumbers = useCallback(async () => {
     const response = await api.get<RaffleNumber[]>(`/raffles/${raffleSite.id}/numbers`);
@@ -60,42 +56,193 @@ export default function BuyPage() {
     return response.data;
   }, []);
 
-  const loadPurchaseData = useCallback(async () => {
+  const applyServerOrder = useCallback((serverOrder: Order) => {
+    const serverTime = parseUtcTimestamp(serverOrder.server_time);
+    if (serverTime !== null) {
+      setServerTimeOffsetMs(serverTime - Date.now());
+      setSecondsLeft(getRemainingSeconds(serverOrder.expires_at, serverTime));
+    }
+    setOrder((current) => {
+      if (current?.id !== serverOrder.id) return serverOrder;
+      return {
+        ...serverOrder,
+        buyer_name: serverOrder.buyer_name ?? current.buyer_name,
+        buyer_phone: serverOrder.buyer_phone ?? current.buyer_phone,
+        buyer_email: serverOrder.buyer_email ?? current.buyer_email,
+      };
+    });
+  }, []);
+
+  const handleExpiredReservation = useCallback(() => {
+    setOrder(null);
+    setStep(1);
+    setSelectedNumbers([]);
+    setSecondsLeft(0);
+    setVerificationError("");
+    setRecoveryNotice("expired");
+    void refreshNumbers().catch(() => undefined);
+  }, [refreshNumbers]);
+
+  const handleUnavailableReservation = useCallback(() => {
+    setOrder(null);
+    setStep(1);
+    setSelectedNumbers([]);
+    setSecondsLeft(0);
+    setRecoveryNotice("unavailable");
+    void refreshNumbers().catch(() => undefined);
+  }, [refreshNumbers]);
+
+  const checkReservation = useCallback(async () => {
+    if (verificationInFlight.current) return;
+    verificationInFlight.current = true;
+    setIsVerifyingReservation(true);
+    setVerificationError("");
     try {
-      const [raffleResponse, numbersResponse] = await Promise.all([
-        api.get<Raffle>(`/raffles/${raffleSite.id}`),
-        api.get<RaffleNumber[]>(`/raffles/${raffleSite.id}/numbers`),
-      ]);
-      setRaffle(raffleResponse.data);
-      setNumbers(numbersResponse.data);
-      setSelectedNumbers((current) =>
-        current.filter((number) => numbersResponse.data.some((item) => item.number === number && item.status === "AVAILABLE")),
-      );
+      const response = await api.get<Order>("/orders/recovery");
+      applyServerOrder(response.data);
+      if (response.data.status !== "PENDING_PAYMENT" && response.data.receipt) {
+        setStep(4);
+        setTicketStatusError("");
+      }
+      nextVerificationAt.current = 0;
     } catch (error: unknown) {
-      setLoadError(getApiErrorMessage(error, "No fue posible cargar los números."));
+      if (responseStatus(error) === 410) {
+        handleExpiredReservation();
+      } else if (responseStatus(error) === 404) {
+        handleUnavailableReservation();
+      } else {
+        setVerificationError("No fue posible confirmar la vigencia con el servidor. La carga queda pausada; vuelve a verificar antes de enviar.");
+        nextVerificationAt.current = Date.now() + 5000;
+      }
+    } finally {
+      verificationInFlight.current = false;
+      setIsVerifyingReservation(false);
+    }
+  }, [applyServerOrder, handleExpiredReservation, handleUnavailableReservation]);
+
+  const loadPurchaseData = useCallback(async (skipRecovery = false) => {
+    setLoading(true);
+    setLoadError("");
+    try {
+      const raffleResponse = await api.get<Raffle>(`/raffles/${raffleSite.id}`);
+      setRaffle(raffleResponse.data);
+
+      let recoveredOrder: Order | null = null;
+      let recoveredExpiredOrder = false;
+      let recoveredClosedOrder = false;
+      if (!skipRecovery) {
+        try {
+          recoveredOrder = (await api.get<Order>("/orders/recovery")).data;
+          if (!canContinuePublicOrder(recoveredOrder.status)) {
+            recoveredClosedOrder = true;
+            try {
+              await api.delete("/orders/recovery");
+            } catch {
+              // A new order will rotate this terminal credential if the cleanup request is unavailable.
+            }
+            recoveredOrder = null;
+          }
+        } catch (error: unknown) {
+          if (responseStatus(error) === 410) recoveredExpiredOrder = true;
+          else if (responseStatus(error) !== 404) throw error;
+        }
+      }
+
+      const numbersResponse = await api.get<RaffleNumber[]>(`/raffles/${raffleSite.id}/numbers`);
+      setNumbers(numbersResponse.data);
+      if (recoveredOrder) {
+        applyServerOrder(recoveredOrder);
+        setStep(recoveredOrder.status === "PENDING_PAYMENT" ? 3 : 4);
+      } else if (recoveredExpiredOrder) {
+        setRecoveryNotice("expired");
+      } else if (recoveredClosedOrder) {
+        setRecoveryNotice("closed");
+      }
+    } catch (error: unknown) {
+      setLoadError(getApiErrorMessage(error, "No fue posible cargar la información de la rifa."));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [applyServerOrder]);
 
   const retryPurchaseData = () => {
-    setLoading(true);
-    setLoadError("");
     void loadPurchaseData();
   };
 
   useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect -- loadPurchaseData synchronizes this route with its API response.
-    void loadPurchaseData();
-  }, [loadPurchaseData]);
-
-  useEffect(() => {
-    if (!order) {
-      sessionStorage.removeItem(PURCHASE_STORAGE_KEY);
+    if (freshPurchaseNavigation.current) {
+      navigate("/comprar", { replace: true, state: null });
+      if (!freshPurchaseLoadStarted.current) {
+        freshPurchaseLoadStarted.current = true;
+        void loadPurchaseData(true);
+      }
       return;
     }
-    sessionStorage.setItem(PURCHASE_STORAGE_KEY, JSON.stringify({ order, step }));
-  }, [order, step]);
+    // oxlint-disable-next-line react/set-state-in-effect -- This route restores its state from the server.
+    void loadPurchaseData();
+  }, [loadPurchaseData, navigate]);
+
+  useEffect(() => {
+    if (step !== 3 || order?.status !== "PENDING_PAYMENT") return;
+    const updateTimer = () => {
+      const remaining = getRemainingSeconds(order.expires_at, Date.now() + serverTimeOffsetMs);
+      setSecondsLeft(remaining);
+      if (remaining === 0 && Date.now() >= nextVerificationAt.current) {
+        nextVerificationAt.current = Date.now() + 5000;
+        void checkReservation();
+      }
+    };
+    updateTimer();
+    const timer = window.setInterval(updateTimer, 1000);
+    return () => window.clearInterval(timer);
+  }, [checkReservation, order?.expires_at, order?.status, serverTimeOffsetMs, step]);
+
+  useEffect(() => {
+    const isPaymentStep = step === 3 && order?.status === "PENDING_PAYMENT";
+    const isReviewTicket = step === 4 && order?.status === "PENDING_REVIEW";
+    if ((!isPaymentStep && !isReviewTicket) || !order) return;
+
+    let active = true;
+    const controller = new AbortController();
+    const refreshTicketStatus = async () => {
+      try {
+        const response = await api.post<PublicTicketSnapshot>(
+          "/orders/lookup",
+          { code: formatPublicTicketCode(order) },
+          { signal: controller.signal },
+        );
+        if (!active || response.data.code !== formatPublicTicketCode(order)) return;
+        setTicketStatusError("");
+        if (response.data.status === order.status) return;
+        if (isPaymentStep && response.data.status === "EXPIRED") {
+          handleExpiredReservation();
+          return;
+        }
+        setOrder((current) => current?.id === order.id
+          ? {
+              ...current,
+              status: response.data.status,
+              total_amount: response.data.total_amount,
+              created_at: response.data.created_at,
+              items: response.data.items,
+            }
+          : current);
+        if (isPaymentStep && response.data.status !== "PENDING_PAYMENT") {
+          setStep(4);
+        }
+      } catch {
+        if (active && !controller.signal.aborted) {
+          setTicketStatusError("No pudimos actualizar el estado ahora. Esta boleta muestra el último estado confirmado por el servidor.");
+        }
+      }
+    };
+    const stopPolling = startOrderStatusPolling(refreshTicketStatus);
+    return () => {
+      active = false;
+      controller.abort();
+      stopPolling();
+    };
+  }, [handleExpiredReservation, order, step]);
 
   useEffect(() => {
     if (step !== 1) return;
@@ -110,16 +257,28 @@ export default function BuyPage() {
     };
   }, [refreshNumbers, step]);
 
-  const handleCreateOrder = async (name: string, phone: string, email?: string) => {
+  const handleCreateOrder = async (
+    name: string,
+    phone: string,
+    email: string | undefined,
+    privacyConsent: true,
+  ) => {
     setErrorMessage("");
+    setRecoveryNotice(null);
     try {
       const response = await api.post<Order>("/orders", {
         buyer_name: name,
         buyer_phone: phone,
         buyer_email: email || null,
         numbers: selectedNumbers,
+        privacy_consent: privacyConsent,
       });
-      setOrder(response.data);
+      applyServerOrder({
+        ...response.data,
+        buyer_name: name,
+        buyer_phone: phone,
+        buyer_email: email || null,
+      });
       setStep(3);
     } catch (error: unknown) {
       setErrorMessage(getApiErrorMessage(error, "No fue posible reservar estos números."));
@@ -136,6 +295,7 @@ export default function BuyPage() {
 
   const handleReceiptSuccess = (updatedOrder: Order) => {
     setOrder(updatedOrder);
+    setTicketStatusError("");
     setStep(4);
   };
 
@@ -143,9 +303,26 @@ export default function BuyPage() {
     setOrder(null);
     setSelectedNumbers([]);
     setErrorMessage("");
+    setRecoveryNotice(null);
     setStep(1);
     void refreshNumbers().catch(() => undefined);
     navigate("/");
+  };
+
+  const startNewPurchase = async () => {
+    setErrorMessage("");
+    setOrder(null);
+    setSelectedNumbers([]);
+    setTicketStatusError("");
+    setSecondsLeft(0);
+    setRecoveryNotice(null);
+    setStep(1);
+    try {
+      await refreshNumbers();
+    } catch {
+      setErrorMessage("No pudimos actualizar la disponibilidad. Puedes volver a intentarlo antes de continuar.");
+    }
+    navigate("/comprar", { replace: true });
   };
 
   if (loading) return <div className={styles.container} role="status">Cargando números…</div>;
@@ -153,16 +330,32 @@ export default function BuyPage() {
     return (
       <main className={styles.container}>
         <p className={styles.error} role="alert">{loadError || "No se encontró la rifa."}</p>
-        <button className={styles.retryButton} type="button" onClick={retryPurchaseData}>
-          Intentar de nuevo
-        </button>
+        <button className={styles.retryButton} type="button" onClick={retryPurchaseData}>Intentar de nuevo</button>
       </main>
     );
   }
 
+  const orderNumbers = order?.items.map((item) => item.number) ?? [];
+  const canUpload = step === 3 && secondsLeft > 0 && !isVerifyingReservation;
+
   return (
     <main className={styles.container}>
       <PurchaseProgress currentStep={step} />
+      {recoveryNotice === "expired" && (
+        <div className={styles.notice} role="alert">
+          <strong>Reserva vencida.</strong> Terminó el tiempo para enviar el comprobante. Los números reservados fueron liberados y vuelven a estar disponibles. Elige números nuevamente para iniciar otra compra.
+        </div>
+      )}
+      {recoveryNotice === "unavailable" && (
+        <div className={styles.notice} role="alert">
+          No fue posible recuperar esa reserva. Vuelve a consultar la disponibilidad y elige números para iniciar una nueva compra.
+        </div>
+      )}
+      {recoveryNotice === "closed" && (
+        <div className={styles.notice} role="status">
+          Tu compra anterior ya finalizó. Puedes elegir nuevos números para iniciar otra compra.
+        </div>
+      )}
       {errorMessage && <p className={styles.error} role="alert">{errorMessage}</p>}
       {step === 1 && (
         <NumberSelector
@@ -183,16 +376,34 @@ export default function BuyPage() {
       )}
       {step === 3 && order && (
         <>
-          <PaymentInstructions totalAmount={order.total_amount} expiresAt={order.expires_at} />
+          <PaymentInstructions
+            numbers={orderNumbers}
+            totalAmount={order.total_amount}
+            secondsLeft={secondsLeft}
+            isVerifying={isVerifyingReservation}
+            verificationError={verificationError}
+            onRetryVerification={() => {
+              nextVerificationAt.current = 0;
+              void checkReservation();
+            }}
+          />
           <ReceiptUpload
             orderId={order.id}
-            uploadToken={order.upload_token}
-            expiresAt={order.expires_at}
+            canUpload={canUpload}
+            isCheckingReservation={isVerifyingReservation}
             onSuccess={handleReceiptSuccess}
+            onExpired={handleExpiredReservation}
           />
         </>
       )}
-      {step === 4 && order && <PurchaseSuccess order={order} onBackHome={resetPurchase} />}
+      {step === 4 && order && (
+        <PurchaseSuccess
+          order={order}
+          statusError={ticketStatusError}
+          onBackHome={resetPurchase}
+          onNewPurchase={startNewPurchase}
+        />
+      )}
     </main>
   );
 }

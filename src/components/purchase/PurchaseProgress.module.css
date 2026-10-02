@@ -50,5 +50,4 @@
 
 @media (max-width: 360px) {
   .progressContainer { width: min(100% - 1rem, 760px); }
-  .step { font-size: 0.64rem; }
 }

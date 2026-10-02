@@ -1,29 +1,28 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Check, ClipboardCopy } from "lucide-react";
 import { formatCop, raffleSite } from "../../config/site";
+import { formatCountdown } from "../../utils/countdown";
 import styles from "./PaymentInstructions.module.css";
 
 interface Props {
+  numbers: string[];
   totalAmount: number;
-  expiresAt: string | null;
+  secondsLeft: number;
+  isVerifying: boolean;
+  verificationError: string;
+  onRetryVerification: () => void;
 }
 
-function remainingTime(expiresAt: string | null): number {
-  if (!expiresAt) return 0;
-  return Math.max(0, Math.floor((Date.parse(expiresAt) - Date.now()) / 1000));
-}
-
-export function PaymentInstructions({ totalAmount, expiresAt }: Props) {
+export function PaymentInstructions({
+  numbers,
+  totalAmount,
+  secondsLeft,
+  isVerifying,
+  verificationError,
+  onRetryVerification,
+}: Props) {
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
-  const [secondsLeft, setSecondsLeft] = useState(() => remainingTime(expiresAt));
-
-  useEffect(() => {
-    const update = () => setSecondsLeft(remainingTime(expiresAt));
-    update();
-    const timer = window.setInterval(update, 1000);
-    return () => window.clearInterval(timer);
-  }, [expiresAt]);
 
   const handleCopy = async () => {
     try {
@@ -36,30 +35,70 @@ export function PaymentInstructions({ totalAmount, expiresAt }: Props) {
     }
   };
 
-  const minutes = Math.floor(secondsLeft / 60).toString().padStart(2, "0");
-  const seconds = (secondsLeft % 60).toString().padStart(2, "0");
+  const formattedTime = formatCountdown(secondsLeft);
 
   return (
     <section className={styles.container} aria-labelledby="payment-title">
-      <h2 id="payment-title" className={styles.title}>Realiza el pago</h2>
-      <p className={styles.info}>Tus números quedan reservados durante 15 minutos.</p>
-      <p className={styles.total}>Total a pagar: <strong>{formatCop(totalAmount)}</strong></p>
-      <p className={`${styles.expiration} ${secondsLeft === 0 ? styles.expired : ""}`} role="status" aria-live="polite">
-        {secondsLeft > 0 ? `Tiempo restante para enviar el comprobante: ${minutes}:${seconds}` : "La reserva venció. Vuelve a elegir números disponibles."}
-      </p>
-      <div className={styles.daviplataBox}>
-        <strong className={styles.daviplataLabel}>DaviPlata</strong>
-        <p className={styles.daviplataNumber}>{raffleSite.daviplataNumber}</p>
-        <button type="button" className={styles.copyButton} onClick={handleCopy}>
-          {copied ? <><Check size={16} aria-hidden="true" /> Copiado</> : <><ClipboardCopy size={16} aria-hidden="true" /> Copiar número</>}
-        </button>
-        {copyError && <p className={styles.copyFeedback} role="status">No se pudo copiar; puedes escribir el número manualmente.</p>}
-      </div>
-      <ol className={styles.steps}>
-        <li>Envía el valor exacto a DaviPlata.</li>
-        <li>Guarda el comprobante del pago.</li>
-        <li>Sube el comprobante antes de que termine la reserva.</li>
-      </ol>
+      <h2 id="payment-title" className={styles.title}>Completa tu reserva</h2>
+
+      <section className={styles.step} aria-labelledby="reservation-step-title">
+        <span className={styles.stepNumber}>1</span>
+        <div className={styles.stepContent}>
+          <h3 id="reservation-step-title">Revisa tu reserva</h3>
+          <dl className={styles.summary}>
+            <div><dt>Números</dt><dd>{numbers.join(" · ")}</dd></div>
+            <div><dt>Cantidad</dt><dd>{numbers.length} {numbers.length === 1 ? "número" : "números"}</dd></div>
+            <div><dt>Total exacto</dt><dd>{formatCop(totalAmount)}</dd></div>
+          </dl>
+          <p className={styles.expiration} role="status" aria-live="polite">
+            <strong>Tiempo restante para enviar el comprobante: {formattedTime}</strong>
+            {isVerifying && <span> Estamos verificando el estado de la reserva.</span>}
+          </p>
+          {verificationError && (
+            <div className={styles.verificationError} role="alert">
+              <p>{verificationError}</p>
+              <button type="button" onClick={onRetryVerification}>Volver a verificar</button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className={styles.step} aria-labelledby="payment-step-title">
+        <span className={styles.stepNumber}>2</span>
+        <div className={styles.stepContent}>
+          <h3 id="payment-step-title">Realiza el pago</h3>
+          <div className={styles.paymentOptions}>
+            <div className={styles.paymentOption}>
+              <strong>DaviPlata</strong>
+              <span>Número</span>
+              <p className={styles.paymentNumber}>{raffleSite.daviplataNumber}</p>
+            </div>
+            <div className={styles.paymentOption}>
+              <strong>Bre-B</strong>
+              <span>Transferencia mediante Llave</span>
+              <p className={styles.paymentNumber}>{raffleSite.daviplataNumber}</p>
+              <small>Usa este número como Llave. Bre-B es una transferencia mediante Llave, no una cuenta bancaria.</small>
+            </div>
+          </div>
+          <button type="button" className={styles.copyButton} onClick={handleCopy}>
+            {copied ? <><Check size={16} aria-hidden="true" /> Número copiado</> : <><ClipboardCopy size={16} aria-hidden="true" /> Copiar número / Llave</>}
+          </button>
+          {copyError && <p className={styles.copyFeedback} role="status">No se pudo copiar; puedes escribir el número o Llave manualmente.</p>}
+          <ul className={styles.checks}>
+            <li>Verifica cuidadosamente el número o la Llave.</li>
+            <li>Antes de confirmar, verifica el nombre del destinatario que muestra tu aplicación.</li>
+            <li>Envía el valor exacto de tu reserva: <strong>{formatCop(totalAmount)}</strong>.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section className={styles.step} aria-labelledby="proof-step-title">
+        <span className={styles.stepNumber}>3</span>
+        <div className={styles.stepContent}>
+          <h3 id="proof-step-title">Guarda el comprobante</h3>
+          <p>Después de pagar, conserva el comprobante que genere DaviPlata o Bre-B. Comprueba que corresponda a este pago y que se pueda leer.</p>
+        </div>
+      </section>
     </section>
   );
 }

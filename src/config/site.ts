@@ -7,6 +7,7 @@ export const raffleSite = {
   lottery: "Lotería de Bogotá",
   mainPrizeCop: 1_000_000,
   daviplataNumber: "3123785250",
+  privacyPolicyVersion: "v1",
   whatsappNumber: "573123785250",
 };
 

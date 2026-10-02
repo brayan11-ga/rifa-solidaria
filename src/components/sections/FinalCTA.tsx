@@ -22,13 +22,15 @@ function FinalCTA() {
             disponibles, escríbenos directamente por WhatsApp.
           </p>
 
-          <Link to="/comprar" className={styles.button}>
-            Elegir número
-          </Link>
-          <a href={whatsappUrl} className={styles.button} target="_blank" rel="noopener noreferrer">
-            <MessageCircle size={20} />
-            Contactar por WhatsApp
-          </a>
+          <div className={styles.actions}>
+            <Link to="/comprar" className={styles.button}>
+              Elegir número
+            </Link>
+            <a href={whatsappUrl} className={styles.button} target="_blank" rel="noopener noreferrer">
+              <MessageCircle size={20} />
+              Contactar por WhatsApp
+            </a>
+          </div>
         </div>
       </div>
     </section>

@@ -1,5 +1,5 @@
 import re
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
@@ -50,6 +50,7 @@ class OrderCreate(BaseModel):
     buyer_phone: str = Field(min_length=7, max_length=32)
     buyer_email: EmailStr | None = Field(default=None, max_length=254)
     numbers: list[str] = Field(min_length=1, max_length=900)
+    privacy_consent: Literal[True]
 
     @field_validator("buyer_name")
     @classmethod
@@ -88,26 +89,71 @@ class ReceiptResponse(BaseModel):
     id: int
     filename: str
     url: str
+    mime_type: str | None = None
 
 
 class PurchaseResponse(BaseModel):
     id: int
-    buyer_name: str
+    public_code: str
     status: OrderStatus
+    buyer_name: str | None = None
+    buyer_phone: str | None = None
+    buyer_email: str | None = None
     total_amount: int
     created_at: datetime
     expires_at: datetime | None
+    payment_review_expires_at: datetime | None
+    server_time: datetime
     items: list[PurchaseItemResponse]
     receipt: ReceiptResponse | None = None
-    upload_token: str | None = None
+
+    @field_validator("created_at", "expires_at", "payment_review_expires_at", "server_time")
+    @classmethod
+    def normalize_utc_timestamps(cls, value: datetime | None) -> datetime | None:
+        if value is None:
+            return None
+        if value.tzinfo is None:
+            return value.replace(tzinfo=timezone.utc)
+        return value.astimezone(timezone.utc)
+
+
+class PublicTicketLookupRequest(BaseModel):
+    code: str = Field(min_length=19, max_length=19)
+
+    @field_validator("code", mode="before")
+    @classmethod
+    def normalize_ticket_code(cls, value: object) -> str:
+        if not isinstance(value, str):
+            raise ValueError("Enter a valid ticket code")
+        value = value.strip().upper()
+        if not re.fullmatch(r"RS-[A-HJ-NP-Z2-9]{16}", value):
+            raise ValueError("Enter a valid ticket code")
+        return value
+
+
+class PublicTicketResponse(BaseModel):
+    code: str
+    status: OrderStatus
+    total_amount: int
+    created_at: datetime
+    items: list[PurchaseItemResponse]
+
+    @field_validator("created_at")
+    @classmethod
+    def normalize_created_at(cls, value: datetime) -> datetime:
+        if value.tzinfo is None:
+            return value.replace(tzinfo=timezone.utc)
+        return value.astimezone(timezone.utc)
 
 
 class OrderResponse(BaseModel):
     id: int
+    public_code: str
     buyer_name: str
     status: OrderStatus
     total_amount: int
     created_at: datetime
+    payment_review_expires_at: datetime | None = None
     sale_type: Literal["PUBLIC", "MANUAL"] = "PUBLIC"
     payment_method: Literal["DAVIPLATA", "CASH"] = "DAVIPLATA"
     created_by_admin_id: int | None = None
@@ -115,7 +161,12 @@ class OrderResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class AdminOrderSearchResult(OrderResponse):
+    numbers: list[str]
+
+
 class OrderDetailResponse(OrderResponse):
+    server_time: datetime
     buyer_phone: str
     buyer_email: str | None = None
     items: list[PurchaseItemResponse]

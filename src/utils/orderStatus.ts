@@ -1,12 +1,12 @@
 import type { OrderStatus } from "../types/purchase";
 
 export const orderStatusLabel: Record<OrderStatus, string> = {
-  PENDING_PAYMENT: "Pendiente de pago",
-  PENDING_REVIEW: "Pendiente de revisión",
-  APPROVED: "Aprobada",
-  REJECTED: "Rechazada",
-  EXPIRED: "Vencida",
-  CANCELLED: "Cancelada",
+  PENDING_PAYMENT: "Reserva pendiente de pago",
+  PENDING_REVIEW: "Pago pendiente de confirmación",
+  APPROVED: "Pago confirmado",
+  REJECTED: "Pago rechazado",
+  EXPIRED: "Reserva vencida",
+  CANCELLED: "Orden cancelada",
 };
 
 export function orderStatusClass(status: OrderStatus): string {

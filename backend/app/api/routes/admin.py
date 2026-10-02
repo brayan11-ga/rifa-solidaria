@@ -1,11 +1,12 @@
 from datetime import datetime, timezone
 from pathlib import Path
+import re
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import FileResponse
 from fastapi.responses import Response
-from sqlalchemy import func
+from sqlalchemy import case, cast, func, or_, String
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -21,6 +22,7 @@ from app.models.raffle import RaffleNumber
 from app.schemas.schemas import (
     AdminAuditLogResponse,
     AdminDashboardStats,
+    AdminOrderSearchResult,
     AdminUserCreate,
     AdminUserResponse,
     AdminUserStatusUpdate,
@@ -44,12 +46,15 @@ def _order_detail(order: Order) -> OrderDetailResponse:
     receipt = order.receipt
     return OrderDetailResponse(
         id=order.id,
+        public_code=order.public_code,
+        server_time=datetime.now(timezone.utc),
         buyer_name=order.buyer_name,
         buyer_phone=order.buyer_phone,
         buyer_email=order.buyer_email,
         status=order.status,
         total_amount=order.total_amount,
         created_at=order.created_at,
+        payment_review_expires_at=order.payment_review_expires_at,
         sale_type=order.sale_type,
         payment_method=order.payment_method,
         created_by_admin_id=order.created_by_admin_id,
@@ -62,6 +67,7 @@ def _order_detail(order: Order) -> OrderDetailResponse:
                 id=receipt.id,
                 filename=receipt.original_filename,
                 url=f"/admin/receipts/{receipt.id}/download",
+                mime_type=receipt.mime_type,
             )
             if receipt
             else None
@@ -158,9 +164,10 @@ def get_dashboard_stats(
     )
 
 
-@router.get("/orders", response_model=list[OrderResponse])
+@router.get("/orders", response_model=list[AdminOrderSearchResult])
 def list_orders(
     order_status: OrderStatus | None = None,
+    search: str | None = None,
     db: Session = Depends(get_db),
     current_user: AdminUser = Depends(require_super_admin),
 ):
@@ -169,7 +176,39 @@ def list_orders(
     query = db.query(Order).filter(Order.raffle_id == settings.RAFFLE_ID).order_by(Order.created_at.desc())
     if order_status is not None:
         query = query.filter(Order.status == order_status)
-    return query.limit(200).all()
+    if search and search.strip():
+        term = search.strip()
+        code_match = re.fullmatch(r"RS-([A-HJ-NP-Z2-9]{16})", term, re.IGNORECASE)
+        if code_match:
+            query = query.filter(Order.public_code == term.upper())
+        elif re.fullmatch(r"RS-\d+", term, re.IGNORECASE):
+            # Keep internal order-ID lookup useful for staff without treating it as a public ticket code.
+            query = query.filter(Order.id == int(term[3:]))
+        else:
+            escaped = term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            conditions = [
+                func.lower(Order.buyer_name).like(f"%{escaped.casefold()}%", escape="\\"),
+                func.lower(Order.buyer_phone).like(f"%{escaped.casefold()}%", escape="\\"),
+                func.lower(Order.public_code).like(f"%{escaped.casefold()}%", escape="\\"),
+                cast(Order.id, String).like(f"%{escaped}%"),
+            ]
+            if re.fullmatch(r"\d{3}", term):
+                conditions.append(
+                    Order.items.any(OrderItem.raffle_number.has(RaffleNumber.number == term))
+                )
+                query = query.order_by(None).order_by(
+                    case((Order.status == "APPROVED", 0), else_=1),
+                    Order.created_at.desc(),
+                )
+            query = query.filter(or_(*conditions))
+    orders = query.limit(200).all()
+    return [
+        AdminOrderSearchResult(
+            **OrderResponse.model_validate(order).model_dump(),
+            numbers=[item.raffle_number.number for item in order.items],
+        )
+        for order in orders
+    ]
 
 
 @router.get("/orders/{order_id}", response_model=OrderDetailResponse)
@@ -179,6 +218,7 @@ def get_order(
     current_user: AdminUser = Depends(require_super_admin),
 ):
     del current_user
+    expire_stale_reservations(db, settings.RAFFLE_ID)
     order = db.query(Order).filter(Order.id == order_id, Order.raffle_id == settings.RAFFLE_ID).first()
     if order is None:
         raise HTTPException(status_code=404, detail="No se encontró la orden.")
@@ -385,5 +425,52 @@ def download_receipt(
         media_type=receipt.mime_type,
         filename=receipt.original_filename,
         content_disposition_type="attachment",
+        headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"},
+    )
+
+
+@router.get("/receipts/{receipt_id}/preview")
+def preview_receipt(
+    receipt_id: int,
+    db: Session = Depends(get_db),
+    current_user: AdminUser = Depends(require_super_admin),
+):
+    del current_user
+    receipt = (
+        db.query(PaymentReceipt)
+        .join(Order, PaymentReceipt.order_id == Order.id)
+        .filter(PaymentReceipt.id == receipt_id, Order.raffle_id == settings.RAFFLE_ID)
+        .first()
+    )
+    if receipt is None:
+        raise HTTPException(status_code=404, detail="No se encontró el comprobante.")
+
+    previewable_types = {"image/jpeg", "image/png", "image/webp", "application/pdf"}
+    if receipt.mime_type not in previewable_types:
+        raise HTTPException(status_code=415, detail="Este formato no admite vista previa.")
+
+    headers = {
+        "Content-Disposition": f"inline; filename*=UTF-8''{quote(receipt.original_filename)}",
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+    }
+    if receipt.file_path.startswith("s3://"):
+        try:
+            content = read_receipt_object(receipt.file_path)
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail="No se encontró el comprobante.") from exc
+        except Exception as exc:
+            raise HTTPException(status_code=503, detail="El almacenamiento de comprobantes no está disponible.") from exc
+        return Response(content=content, media_type=receipt.mime_type, headers=headers)
+
+    storage_root = settings.RECEIPT_STORAGE_DIR.resolve()
+    file_path = Path(receipt.file_path).resolve()
+    if storage_root not in file_path.parents or not file_path.is_file():
+        raise HTTPException(status_code=404, detail="No se encontró el archivo en el servidor.")
+    return FileResponse(
+        path=file_path,
+        media_type=receipt.mime_type,
+        filename=receipt.original_filename,
+        content_disposition_type="inline",
         headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"},
     )

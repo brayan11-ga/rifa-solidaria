@@ -5,6 +5,9 @@ import { SuperAdminOnly } from "./SuperAdminOnly";
 const PublicLayout = lazy(() => import("../components/layout/PublicLayout"));
 const HomePage = lazy(() => import("../pages/public/HomePage"));
 const BuyPage = lazy(() => import("../pages/public/BuyPage"));
+const PrivacyPage = lazy(() => import("../pages/public/PrivacyPage"));
+const TermsPage = lazy(() => import("../pages/public/TermsPage"));
+const TicketLookupPage = lazy(() => import("../pages/public/TicketLookupPage"));
 const AdminLayout = lazy(() => import("../pages/admin/AdminLayout"));
 const AdminLogin = lazy(() => import("../pages/admin/AdminLogin"));
 const AdminDashboard = lazy(() => import("../pages/admin/AdminDashboard"));
@@ -23,6 +26,9 @@ function AppRouter() {
         <Route element={<PublicLayout />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/comprar" element={<BuyPage />} />
+          <Route path="/privacidad" element={<PrivacyPage />} />
+          <Route path="/reglas" element={<TermsPage />} />
+          <Route path="/consultar-boleta" element={<TicketLookupPage />} />
         </Route>
 
         <Route path="/admin/login" element={<AdminLogin />} />

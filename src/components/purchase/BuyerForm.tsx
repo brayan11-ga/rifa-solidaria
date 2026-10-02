@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import { getApiErrorMessage } from "../../api";
 import { formatCop } from "../../config/site";
 import styles from "./BuyerForm.module.css";
 
-type SubmitHandler = (name: string, phone: string, email?: string) => Promise<void>;
+type SubmitHandler = (name: string, phone: string, email: string | undefined, privacyConsent: true) => Promise<void>;
 
 interface Props {
   selectedNumbers: string[];
@@ -16,6 +17,7 @@ export function BuyerForm({ selectedNumbers, totalAmount, onBack, onSubmit }: Pr
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [privacyConsent, setPrivacyConsent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -24,7 +26,7 @@ export function BuyerForm({ selectedNumbers, totalAmount, onBack, onSubmit }: Pr
     setSubmitting(true);
     setError("");
     try {
-      await onSubmit(name.trim(), phone.trim(), email.trim() || undefined);
+      await onSubmit(name.trim(), phone.trim(), email.trim() || undefined, true);
     } catch (submitError: unknown) {
       setError(getApiErrorMessage(submitError, "No fue posible reservar los números. Inténtalo de nuevo."));
     } finally {
@@ -82,11 +84,23 @@ export function BuyerForm({ selectedNumbers, totalAmount, onBack, onSubmit }: Pr
             onChange={(event) => setEmail(event.target.value)}
           />
         </div>
+        <label className={styles.consent}>
+          <input
+            type="checkbox"
+            name="privacy-consent"
+            required
+            checked={privacyConsent}
+            onChange={(event) => setPrivacyConsent(event.currentTarget.checked)}
+          />
+          <span>
+            He leído la <Link to="/privacidad" target="_blank" rel="noopener noreferrer">Política de Tratamiento de Datos Personales</Link> y autorizo el tratamiento descrito para gestionar mi reserva, el pago y la revisión del comprobante. Esta casilla no está marcada previamente.
+          </span>
+        </label>
         <div className={styles.actions}>
           <button type="button" className={styles.secondaryButton} onClick={onBack} disabled={submitting}>
             Volver a los números
           </button>
-          <button type="submit" className={styles.button} disabled={submitting || selectedNumbers.length === 0}>
+          <button type="submit" className={styles.button} disabled={submitting || selectedNumbers.length === 0 || !privacyConsent}>
             {submitting ? "Reservando…" : "Reservar y continuar"}
           </button>
         </div>

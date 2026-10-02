@@ -1,7 +1,8 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import DateTime, ForeignKey, Index, Integer, JSON, String
+from sqlalchemy import ForeignKey, Index, Integer, JSON, String
 from datetime import datetime, timezone
 from app.db.base import Base
+from app.db.types import UTCDateTime
 
 class AuditLog(Base):
     __tablename__ = "audit_logs"
@@ -17,6 +18,6 @@ class AuditLog(Base):
     entity_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     metadata_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=lambda: datetime.now(timezone.utc))
 
     admin: Mapped["AdminUser"] = relationship("AdminUser")

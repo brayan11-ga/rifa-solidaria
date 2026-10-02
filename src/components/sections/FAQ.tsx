@@ -47,15 +47,10 @@ function FAQ() {
             </summary>
 
             <p>
-              Los números ganadores se determinarán utilizando las
-              últimas tres cifras del resultado correspondiente de
-              la Lotería de Bogotá.
+              Para el premio mayor se toman las últimas tres cifras del número ganador de cuatro cifras del premio mayor de la Lotería de Bogotá. Para los otros premios se toman, en orden, las últimas tres cifras del primer seco, del siguiente seco y del siguiente seco.
             </p>
 
-            <p>
-              Por ejemplo, si el resultado utilizado termina en
-              882, el número correspondiente será el 882.
-            </p>
+            <p>Si el número correspondiente a cualquiera de los cuatro premios no fue vendido, ese premio no se entrega, no se reasigna y no se realiza otro sorteo automáticamente.</p>
           </details>
 
           <details className={styles.item}>
@@ -74,10 +69,7 @@ function FAQ() {
             </summary>
 
             <p>
-              Las condiciones para este caso serán definidas y
-              publicadas previamente en las reglas de la rifa, para
-              que todos los participantes conozcan el procedimiento
-              antes del sorteo.
+              Si el número correspondiente a un premio resulta ganador pero no fue vendido, ese premio no se entrega. No se reasigna a otro número ni se realiza un nuevo sorteo.
             </p>
           </details>
 
@@ -86,8 +78,7 @@ function FAQ() {
 
             <p>
               Elige números disponibles en la página de compra, completa tus datos,
-              realiza el pago a DaviPlata y sube el comprobante en 15 minutos. La
-              familia revisará el pago antes de confirmar la participación.
+              paga el valor exacto por DaviPlata o por transferencia Bre-B usando la Llave {raffleSite.daviplataNumber} y verifica el destinatario antes de confirmar. Sube el comprobante legible en 15 minutos. Después, los números quedan reservados hasta 24 horas mientras se revisa el pago; si se confirma, quedan asignados oficialmente, y si se rechaza o vence sin confirmación, se liberan.
             </p>
           </details>
         </div>

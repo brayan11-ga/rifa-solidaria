@@ -1,7 +1,13 @@
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+import os
 from pathlib import Path
 from threading import Barrier
+import hashlib
+import re
+
+os.environ.setdefault("ENVIRONMENT", "development")
 
 import pytest
 from fastapi.testclient import TestClient
@@ -14,6 +20,7 @@ from app.db.base import Base
 from app.db.session import get_db
 from app.main import app
 from app.models.admin_user import AdminUser
+from app.models.order import Order
 from app.models.raffle import Raffle, RaffleNumber
 
 
@@ -49,9 +56,11 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClie
             yield db
 
     app.dependency_overrides[get_db] = override_get_db
+    app.state.test_sessions = test_sessions
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+    del app.state.test_sessions
     engine.dispose()
 
 
@@ -68,11 +77,38 @@ def csrf_headers(client: TestClient) -> dict[str, str]:
 
 
 def test_public_number_endpoint_lists_nine_hundred_numbers(client: TestClient) -> None:
+    raffle_response = client.get("/api/raffles/1")
+    assert raffle_response.status_code == 200
+    assert raffle_response.json()["id"] == 1
+
     response = client.get("/api/raffles/1/numbers")
     assert response.status_code == 200
     assert len(response.json()) == 900
     assert response.json()[0]["number"] == "100"
     assert response.json()[-1]["number"] == "999"
+
+
+def test_order_recovery_without_cookie_is_a_controlled_not_found(client: TestClient) -> None:
+    response = client.get("/api/orders/recovery")
+    assert response.status_code == 404
+    assert response.json() == {"detail": "No recoverable order"}
+
+
+def test_clear_recovery_does_not_release_or_forget_an_active_reservation(client: TestClient) -> None:
+    created = client.post(
+        "/api/orders",
+        json={"buyer_name": "Ana Pérez", "buyer_phone": "3001234567", "numbers": ["170"], "privacy_consent": True},
+    )
+    order_id = created.json()["id"]
+
+    untrusted_origin = client.delete("/api/orders/recovery", headers={"Origin": "https://attacker.example"})
+    assert untrusted_origin.status_code == 403
+    response = client.delete("/api/orders/recovery", headers={"Origin": "http://localhost:5173"})
+
+    assert response.status_code == 409
+    assert client.get("/api/orders/recovery").json()["id"] == order_id
+    state = next(item for item in client.get("/api/raffles/1/numbers").json() if item["number"] == "170")
+    assert state["status"] == "RESERVED"
 
 
 def test_concurrent_public_orders_cannot_reserve_the_same_number(client: TestClient) -> None:
@@ -82,7 +118,7 @@ def test_concurrent_public_orders_cannot_reserve_the_same_number(client: TestCli
         gate.wait()
         return client.post(
             "/api/orders",
-            json={"buyer_name": name, "buyer_phone": "3001234567", "numbers": ["170"]},
+            json={"buyer_name": name, "buyer_phone": "3001234567", "numbers": ["170"], "privacy_consent": True},
         ).status_code
 
     with ThreadPoolExecutor(max_workers=2) as pool:
@@ -91,6 +127,441 @@ def test_concurrent_public_orders_cannot_reserve_the_same_number(client: TestCli
     assert statuses == [201, 409]
     number = next(item for item in client.get("/api/raffles/1/numbers").json() if item["number"] == "170")
     assert number["status"] == "RESERVED"
+
+
+def test_order_recovery_survives_a_new_browser_session_without_exposing_token_or_pii(client: TestClient) -> None:
+    created = client.post(
+        "/api/orders",
+        json={"buyer_name": "Ana Pérez", "buyer_phone": "3001234567", "numbers": ["171", "172"], "privacy_consent": True},
+    )
+    assert created.status_code == 201
+    created_data = created.json()
+    assert "upload_token" not in created_data
+    assert "buyer_name" not in created_data
+    assert "buyer_phone" not in created_data
+    cookie = next(item for item in client.cookies.jar if item.name == settings.ORDER_ACCESS_COOKIE)
+    assert cookie.has_nonstandard_attr("HttpOnly")
+    assert cookie.path == "/api/orders"
+    assert cookie.expires is not None
+
+    reopened_browser = TestClient(app)
+    reopened_browser.cookies.update(client.cookies)
+    recovered = reopened_browser.get("/api/orders/recovery")
+    assert recovered.status_code == 200
+    data = recovered.json()
+    assert data["id"] == created_data["id"]
+    assert [item["number"] for item in data["items"]] == ["171", "172"]
+    assert data["total_amount"] == 20_000
+    assert data["status"] == "PENDING_PAYMENT"
+    assert "upload_token" not in data
+    assert "buyer_email" not in data
+    assert datetime.fromisoformat(data["expires_at"].replace("Z", "+00:00")).utcoffset() == timedelta(0)
+    assert datetime.fromisoformat(data["server_time"].replace("Z", "+00:00")).utcoffset() == timedelta(0)
+    remaining = (
+        datetime.fromisoformat(data["expires_at"].replace("Z", "+00:00"))
+        - datetime.fromisoformat(data["server_time"].replace("Z", "+00:00"))
+    ).total_seconds()
+    assert 0 < remaining <= settings.RESERVATION_EXPIRE_MINUTES * 60
+
+
+def test_public_ticket_lookup_uses_random_code_without_private_key_or_personal_data(client: TestClient) -> None:
+    created = client.post(
+        "/api/orders",
+        json={"buyer_name": "Ana Pérez", "buyer_phone": "3001234567", "buyer_email": "ana@example.com", "numbers": ["174"], "privacy_consent": True},
+    )
+    assert created.status_code == 201
+    order = created.json()
+    code = order["public_code"]
+    assert len(code) == 19
+    assert re.fullmatch(r"RS-[A-HJ-NP-Z2-9]{16}", code)
+    assert "ticket_lookup_key" not in order
+
+    public_browser = TestClient(app)
+    lookup = public_browser.post(
+        "/api/orders/lookup",
+        json={"code": code},
+    )
+    assert lookup.status_code == 200
+    assert lookup.json()["code"] == code
+    assert lookup.json()["status"] == "PENDING_PAYMENT"
+    assert [item["number"] for item in lookup.json()["items"]] == ["174"]
+    assert set(lookup.json()) == {"code", "status", "total_amount", "created_at", "items"}
+    assert "buyer_name" not in lookup.json()
+    assert "buyer_phone" not in lookup.json()
+    assert "buyer_email" not in lookup.json()
+    assert "receipt" not in lookup.json()
+    assert "audit" not in lookup.json()
+
+    nonexistent = public_browser.post("/api/orders/lookup", json={"code": "RS-AAAAAAAAAAAAAAAA"})
+    assert nonexistent.status_code == 404
+    old_sequential_code = public_browser.post("/api/orders/lookup", json={"code": f"RS-{order['id']:06d}"})
+    assert old_sequential_code.status_code == 422
+    purchased_number_is_not_a_lookup_code = public_browser.post("/api/orders/lookup", json={"code": "174"})
+    assert purchased_number_is_not_a_lookup_code.status_code == 422
+
+
+def test_ticket_lookup_remains_independent_when_new_order_replaces_recovery_cookie(client: TestClient) -> None:
+    first = client.post(
+        "/api/orders",
+        json={"buyer_name": "Ana Pérez", "buyer_phone": "3001234567", "numbers": ["175"], "privacy_consent": True},
+    ).json()
+    first_upload = client.post(
+        f"/api/orders/{first['id']}/receipt",
+        files={"file": ("proof.jpg", b"\xff\xd8\xfffirst", "image/jpeg")},
+        headers={"Origin": "http://localhost:5173"},
+    )
+    assert first_upload.status_code == 200
+    first_code = first["public_code"]
+    assert first_upload.json()["status"] == "PENDING_REVIEW"
+    assert "ticket_lookup_key" not in first_upload.json()
+
+    second = client.post(
+        "/api/orders",
+        json={"buyer_name": "Ana Pérez", "buyer_phone": "3001234567", "numbers": ["176"], "privacy_consent": True},
+    )
+    assert second.status_code == 201
+    assert second.json()["id"] > first["id"]
+    assert second.json()["public_code"] != first_code
+    assert client.get("/api/orders/recovery").json()["id"] == second.json()["id"]
+
+    historical = TestClient(app).post(
+        "/api/orders/lookup",
+        json={"code": first_code},
+    )
+    assert historical.status_code == 200
+    assert historical.json()["status"] == "PENDING_REVIEW"
+    assert historical.json()["code"] == first_code
+    with client.app.state.test_sessions() as db:
+        assert db.get(Order, first["id"]).status == "PENDING_REVIEW"
+        assert db.get(Order, second.json()["id"]).status == "PENDING_PAYMENT"
+
+
+def test_public_ticket_status_lookup_reflects_approval_rejection_and_review_expiry(client: TestClient) -> None:
+    def create_review_order(number: str) -> dict:
+        created = client.post(
+            "/api/orders",
+            json={"buyer_name": "Ana Pérez", "buyer_phone": "3001234567", "numbers": [number], "privacy_consent": True},
+        )
+        assert created.status_code == 201
+        order = created.json()
+        uploaded = client.post(
+            f"/api/orders/{order['id']}/receipt",
+            files={"file": ("proof.jpg", b"\xff\xd8\xffimage", "image/jpeg")},
+            headers={"Origin": "http://localhost:5173"},
+        )
+        assert uploaded.status_code == 200
+        assert "ticket_lookup_key" not in uploaded.json()
+        return order
+
+    approved_order = create_review_order("180")
+    rejected_order = create_review_order("181")
+    expired_order = create_review_order("182")
+
+    login(client, "super@example.test", "secure-super-test-password")
+    assert client.post(f"/api/admin/orders/{approved_order['id']}/approve", headers=csrf_headers(client)).status_code == 200
+    assert client.post(f"/api/admin/orders/{rejected_order['id']}/reject", headers=csrf_headers(client)).status_code == 200
+    with client.app.state.test_sessions() as db:
+        order = db.get(Order, expired_order["id"])
+        order.payment_review_expires_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+        db.commit()
+
+    public_browser = TestClient(app)
+    def read_status(order: dict) -> str:
+        response = public_browser.post(
+            "/api/orders/lookup",
+            json={"code": order["public_code"]},
+        )
+        assert response.status_code == 200
+        return response.json()["status"]
+
+    assert read_status(approved_order) == "APPROVED"
+    assert read_status(rejected_order) == "REJECTED"
+    assert read_status(expired_order) == "EXPIRED"
+    number_statuses = {item["number"]: item["status"] for item in client.get("/api/raffles/1/numbers").json()}
+    assert number_statuses["180"] == "SOLD"
+    assert number_statuses["181"] == number_statuses["182"] == "AVAILABLE"
+
+
+def test_public_ticket_lookup_shows_initially_expired_order_and_released_number(client: TestClient) -> None:
+    created = client.post(
+        "/api/orders",
+        json={"buyer_name": "Ana Pérez", "buyer_phone": "3001234567", "numbers": ["183"], "privacy_consent": True},
+    )
+    assert created.status_code == 201
+    order = created.json()
+    with client.app.state.test_sessions() as db:
+        stored_order = db.get(Order, order["id"])
+        stored_order.expires_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+        db.commit()
+
+    ticket = TestClient(app).post("/api/orders/lookup", json={"code": order["public_code"]})
+    assert ticket.status_code == 200
+    assert ticket.json()["status"] == "EXPIRED"
+    assert set(ticket.json()) == {"code", "status", "total_amount", "created_at", "items"}
+    number = next(item for item in client.get("/api/raffles/1/numbers").json() if item["number"] == "183")
+    assert number["status"] == "AVAILABLE"
+
+
+def test_receipt_recovery_retains_ticket_and_refreshes_status_after_admin_decision(client: TestClient) -> None:
+    created = client.post(
+        "/api/orders",
+        json={
+            "buyer_name": "Ana Pérez",
+            "buyer_phone": "3001234567",
+            "buyer_email": "ana@example.com",
+            "numbers": ["181", "182"],
+            "privacy_consent": True,
+        },
+    )
+    assert created.status_code == 201
+    assert "buyer_name" not in created.json()
+    order_id = created.json()["id"]
+    raw_cookie = client.cookies.get(settings.ORDER_ACCESS_COOKIE)
+    with client.app.state.test_sessions() as db:
+        order = db.get(Order, order_id)
+        assert order.public_token_hash == hashlib.sha256(raw_cookie.encode()).hexdigest()
+
+    upload = client.post(
+        f"/api/orders/{order_id}/receipt",
+        files={"file": ("proof.jpg", b"\xff\xd8\xffproof", "image/jpeg")},
+        headers={"Origin": "http://localhost:5173"},
+    )
+    assert upload.status_code == 200
+    ticket = upload.json()
+    assert ticket["status"] == "PENDING_REVIEW"
+    assert ticket["buyer_name"] == "Ana Pérez"
+    assert ticket["buyer_phone"] == "3001234567"
+    assert ticket["buyer_email"] == "ana@example.com"
+    assert ticket["payment_review_expires_at"]
+    expected_cookie_age = (settings.PAYMENT_REVIEW_HOURS * 60 + settings.ORDER_RECOVERY_GRACE_MINUTES) * 60
+    assert f"Max-Age={expected_cookie_age}" in upload.headers["set-cookie"]
+
+    reopened_browser = TestClient(app)
+    reopened_browser.cookies.update(client.cookies)
+    recovered = reopened_browser.get("/api/orders/recovery")
+    assert recovered.status_code == 200
+    assert recovered.json()["status"] == "PENDING_REVIEW"
+    assert recovered.json()["buyer_name"] == "Ana Pérez"
+    assert [item["number"] for item in recovered.json()["items"]] == ["181", "182"]
+
+    login(client, "super@example.test", "secure-super-test-password")
+    approved = client.post(f"/api/admin/orders/{order_id}/approve", headers=csrf_headers(client))
+    assert approved.status_code == 200
+    confirmed_ticket = client.get("/api/orders/recovery")
+    assert confirmed_ticket.status_code == 200
+    assert confirmed_ticket.json()["status"] == "APPROVED"
+    assert confirmed_ticket.json()["buyer_name"] == "Ana Pérez"
+    states = {item["number"]: item["status"] for item in client.get("/api/raffles/1/numbers").json()}
+    assert states["181"] == "SOLD"
+    assert states["182"] == "SOLD"
+
+
+def test_expired_payment_review_is_recovered_as_expired_ticket_and_receipt_stays_private(client: TestClient) -> None:
+    created = client.post(
+        "/api/orders",
+        json={"buyer_name": "Ana Pérez", "buyer_phone": "3001234567", "numbers": ["183"], "privacy_consent": True},
+    )
+    order_id = created.json()["id"]
+    upload = client.post(
+        f"/api/orders/{order_id}/receipt",
+        files={"file": ("proof.jpg", b"\xff\xd8\xffproof", "image/jpeg")},
+        headers={"Origin": "http://localhost:5173"},
+    )
+    assert upload.status_code == 200
+    receipt_id = upload.json()["receipt"]["id"]
+    with client.app.state.test_sessions() as db:
+        order = db.get(Order, order_id)
+        order.payment_review_expires_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+        db.commit()
+
+    recovered = client.get("/api/orders/recovery")
+    assert recovered.status_code == 200
+    assert recovered.json()["status"] == "EXPIRED"
+    assert recovered.json()["buyer_name"] == "Ana Pérez"
+    assert recovered.json()["receipt"]["id"] == receipt_id
+    state = next(item for item in client.get("/api/raffles/1/numbers").json() if item["number"] == "183")
+    assert state["status"] == "AVAILABLE"
+    assert client.get(f"/api/admin/receipts/{receipt_id}/download").status_code == 401
+    cleared = client.delete("/api/orders/recovery", headers={"Origin": "http://localhost:5173"})
+    assert cleared.status_code == 204
+    next_order = client.post(
+        "/api/orders",
+        json={"buyer_name": "Ana Pérez", "buyer_phone": "3001234567", "numbers": ["183"], "privacy_consent": True},
+    )
+    assert next_order.status_code == 201
+    assert next_order.json()["id"] > order_id
+    with client.app.state.test_sessions() as db:
+        expired_order = db.get(Order, order_id)
+        assert expired_order.status == "EXPIRED"
+        assert expired_order.receipt is not None
+
+
+def test_approved_order_can_start_a_new_purchase_without_changing_history(client: TestClient) -> None:
+    created = client.post(
+        "/api/orders",
+        json={"buyer_name": "Ana Pérez", "buyer_phone": "3001234567", "numbers": ["184"], "privacy_consent": True},
+    )
+    order_id = created.json()["id"]
+    uploaded = client.post(
+        f"/api/orders/{order_id}/receipt",
+        files={"file": ("proof.pdf", b"%PDF-1.4\nproof", "application/pdf")},
+        headers={"Origin": "http://localhost:5173"},
+    )
+    assert uploaded.status_code == 200
+    login(client, "super@example.test", "secure-super-test-password")
+    approved = client.post(f"/api/admin/orders/{order_id}/approve", headers=csrf_headers(client))
+    assert approved.status_code == 200
+    assert client.get(f"/api/admin/orders/{order_id}").json()["status"] == "APPROVED"
+
+    receipt_id = uploaded.json()["receipt"]["id"]
+    assert TestClient(app).get(f"/api/admin/receipts/{receipt_id}/preview").status_code == 401
+    pdf_preview = client.get(f"/api/admin/receipts/{receipt_id}/preview")
+    assert pdf_preview.status_code == 200
+    assert pdf_preview.headers["content-type"] == "application/pdf"
+    assert pdf_preview.headers["content-disposition"].startswith("inline;")
+    assert pdf_preview.content == b"%PDF-1.4\nproof"
+
+    closed = client.delete("/api/orders/recovery", headers={"Origin": "http://localhost:5173"})
+    assert closed.status_code == 204
+    replacement = client.post(
+        "/api/orders",
+        json={"buyer_name": "Luis Gómez", "buyer_phone": "3007654321", "numbers": ["185"], "privacy_consent": True},
+    )
+    assert replacement.status_code == 201
+    assert replacement.json()["id"] > order_id
+    assert client.get("/api/orders/recovery").json()["id"] == replacement.json()["id"]
+    with client.app.state.test_sessions() as db:
+        previous_order = db.get(Order, order_id)
+        assert previous_order.status == "APPROVED"
+        assert previous_order.receipt is not None
+        assert db.query(RaffleNumber).filter_by(number="184", status="SOLD").count() == 1
+
+
+def test_webp_receipt_is_previewable_only_through_the_admin_route(client: TestClient) -> None:
+    created = client.post(
+        "/api/orders",
+        json={"buyer_name": "Ana Pérez", "buyer_phone": "3001234567", "numbers": ["186"], "privacy_consent": True},
+    )
+    order_id = created.json()["id"]
+    webp_bytes = b"RIFF\x04\x00\x00\x00WEBP"
+    upload = client.post(
+        f"/api/orders/{order_id}/receipt",
+        files={"file": ("proof.webp", webp_bytes, "image/webp")},
+        headers={"Origin": "http://localhost:5173"},
+    )
+    assert upload.status_code == 200
+    receipt_id = upload.json()["receipt"]["id"]
+    assert TestClient(app).get(f"/api/admin/receipts/{receipt_id}/preview").status_code == 401
+
+    login(client, "super@example.test", "secure-super-test-password")
+    preview = client.get(f"/api/admin/receipts/{receipt_id}/preview")
+    assert preview.status_code == 200
+    assert preview.headers["content-type"] == "image/webp"
+    assert preview.headers["content-disposition"].startswith("inline;")
+    assert preview.content == webp_bytes
+
+
+def test_invalid_or_another_orders_cookie_cannot_recover_or_upload(client: TestClient) -> None:
+    first = TestClient(app)
+    second = TestClient(app)
+    first_order = first.post(
+        "/api/orders",
+        json={"buyer_name": "Ana Pérez", "buyer_phone": "3001234567", "numbers": ["173"], "privacy_consent": True},
+    ).json()
+    second_order = second.post(
+        "/api/orders",
+        json={"buyer_name": "Luis Gómez", "buyer_phone": "3007654321", "numbers": ["174"], "privacy_consent": True},
+    ).json()
+
+    wrong_order_upload = first.post(
+        f"/api/orders/{second_order['id']}/receipt",
+        files={"file": ("proof.jpg", b"\xff\xd8\xffproof", "image/jpeg")},
+        headers={"Origin": "http://localhost:5173"},
+    )
+    assert wrong_order_upload.status_code == 401
+    assert first.get("/api/orders/recovery").json()["id"] == first_order["id"]
+    assert second.get("/api/orders/recovery").json()["id"] == second_order["id"]
+
+    invalid = TestClient(app)
+    invalid.cookies.set(settings.ORDER_ACCESS_COOKIE, "not-a-valid-order-secret")
+    assert invalid.get("/api/orders/recovery").status_code == 404
+
+
+def test_expired_recovery_releases_numbers_and_clears_cookie(client: TestClient) -> None:
+    created = client.post(
+        "/api/orders",
+        json={"buyer_name": "Ana Pérez", "buyer_phone": "3001234567", "numbers": ["175"], "privacy_consent": True},
+    )
+    order_id = created.json()["id"]
+    with client.app.state.test_sessions() as db:
+        order = db.get(Order, order_id)
+        order.expires_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+        db.commit()
+
+    response = client.get("/api/orders/recovery")
+    assert response.status_code == 410
+    assert response.json()["detail"]["code"] == "RESERVATION_EXPIRED"
+    state = next(item for item in client.get("/api/raffles/1/numbers").json() if item["number"] == "175")
+    assert state["status"] == "AVAILABLE"
+    with client.app.state.test_sessions() as db:
+        order = db.get(Order, order_id)
+        assert order.status == "EXPIRED"
+        assert order.public_token_hash is None
+
+
+def test_receipt_upload_after_expiry_is_rejected_and_releases_reservation(client: TestClient) -> None:
+    created = client.post(
+        "/api/orders",
+        json={"buyer_name": "Ana Pérez", "buyer_phone": "3001234567", "numbers": ["176"], "privacy_consent": True},
+    )
+    order_id = created.json()["id"]
+    with client.app.state.test_sessions() as db:
+        order = db.get(Order, order_id)
+        order.expires_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+        db.commit()
+
+    upload = client.post(
+        f"/api/orders/{order_id}/receipt",
+        files={"file": ("proof.jpg", b"\xff\xd8\xffproof", "image/jpeg")},
+        headers={"Origin": "http://localhost:5173"},
+    )
+    assert upload.status_code == 410
+    state = next(item for item in client.get("/api/raffles/1/numbers").json() if item["number"] == "176")
+    assert state["status"] == "AVAILABLE"
+
+
+def test_public_order_requires_explicit_privacy_authorization(client: TestClient) -> None:
+    response = client.post(
+        "/api/orders",
+        json={"buyer_name": "Ana Pérez", "buyer_phone": "3001234567", "numbers": ["177"]},
+    )
+    assert response.status_code == 422
+
+
+def test_order_cookie_is_secure_in_production(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(settings, "ENVIRONMENT", "production")
+    response = client.post(
+        "/api/orders",
+        json={"buyer_name": "Ana Pérez", "buyer_phone": "3001234567", "numbers": ["178"], "privacy_consent": True},
+    )
+    assert response.status_code == 201
+    cookie = next(item for item in client.cookies.jar if item.name == settings.ORDER_ACCESS_COOKIE)
+    assert cookie.secure is True
+
+
+def test_receipt_cookie_rejects_untrusted_origin(client: TestClient) -> None:
+    created = client.post(
+        "/api/orders",
+        json={"buyer_name": "Ana Pérez", "buyer_phone": "3001234567", "numbers": ["179"], "privacy_consent": True},
+    )
+    response = client.post(
+        f"/api/orders/{created.json()['id']}/receipt",
+        files={"file": ("proof.jpg", b"\xff\xd8\xffproof", "image/jpeg")},
+        headers={"Origin": "https://attacker.example"},
+    )
+    assert response.status_code == 403
+    state = next(item for item in client.get("/api/raffles/1/numbers").json() if item["number"] == "179")
+    assert state["status"] == "RESERVED"
 
 
 def test_persistent_cookie_session_and_csrf_protection(client: TestClient) -> None:
@@ -133,6 +604,37 @@ def test_manual_sale_creates_approved_order_and_blocks_number(client: TestClient
     assert duplicate.status_code == 409
     sales = client.get("/api/admin/sales").json()
     assert len(sales) == 1
+
+
+def test_concurrent_public_orders_cannot_reserve_the_same_number(client: TestClient) -> None:
+    second_client = TestClient(app)
+    gate = Barrier(2)
+    payload = {
+        "buyer_name": "Comprador de prueba",
+        "buyer_phone": "3001234567",
+        "numbers": ["129", "130"],
+        "privacy_consent": True,
+    }
+
+    def reserve(test_client: TestClient) -> int:
+        gate.wait()
+        return test_client.post("/api/orders", json=payload).status_code
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = [pool.submit(reserve, client), pool.submit(reserve, second_client)]
+        statuses = sorted(future.result() for future in futures)
+
+    assert statuses == [201, 409]
+    with client.app.state.test_sessions() as db:
+        assert db.query(Order).filter(Order.status == "PENDING_PAYMENT").count() == 1
+        for number in ("129", "130"):
+            row = db.query(RaffleNumber).filter_by(raffle_id=1, number=number).one()
+            assert row.status == "RESERVED"
+            assert row.current_order_id is not None
+            assert row.reserved_until is not None
+        assert db.query(RaffleNumber).filter_by(raffle_id=1, number="129").one().current_order_id == db.query(
+            RaffleNumber
+        ).filter_by(raffle_id=1, number="130").one().current_order_id
 
 
 def test_concurrent_manual_sales_cannot_claim_the_same_number(client: TestClient) -> None:
@@ -204,32 +706,54 @@ def test_admin_deactivation_revokes_existing_session(client: TestClient) -> None
 def test_receipt_review_approval_and_rejection_endpoints(client: TestClient) -> None:
     first_order = client.post(
         "/api/orders",
-        json={"buyer_name": "Ana Pérez", "buyer_phone": "3001234567", "numbers": ["123"]},
+        json={"buyer_name": "Ana Pérez", "buyer_phone": "3001234567", "numbers": ["123"], "privacy_consent": True},
     )
     assert first_order.status_code == 201
     order = first_order.json()
     receipt_bytes = b"\xff\xd8\xfftest-image"
-    wrong_token = client.post(
+    assert "upload_token" not in order
+    order_access_cookie = next(cookie for cookie in client.cookies.jar if cookie.name == settings.ORDER_ACCESS_COOKIE)
+    assert order_access_cookie.has_nonstandard_attr("HttpOnly")
+    assert order_access_cookie.path == "/api/orders"
+    assert order_access_cookie.get_nonstandard_attr("SameSite") == "lax"
+    wrong_client = TestClient(app)
+    wrong_client.cookies.set(settings.ORDER_ACCESS_COOKIE, "incorrect-token")
+    wrong_token = wrong_client.post(
         f"/api/orders/{order['id']}/receipt",
         files={"file": ("proof.jpg", receipt_bytes, "image/jpeg")},
-        headers={"X-Order-Token": "incorrect-token"},
+        headers={"Origin": "http://localhost:5173"},
     )
     assert wrong_token.status_code == 401
     uploaded = client.post(
         f"/api/orders/{order['id']}/receipt",
         files={"file": ("proof.jpg", receipt_bytes, "image/jpeg")},
-        headers={"X-Order-Token": order["upload_token"]},
+        headers={"Origin": "http://localhost:5173"},
     )
     assert uploaded.status_code == 200
     assert uploaded.json()["status"] == "PENDING_REVIEW"
+    assert uploaded.json()["buyer_name"] == "Ana Pérez"
+    assert uploaded.json()["payment_review_expires_at"]
     receipt_id = uploaded.json()["receipt"]["id"]
 
     login(client, "super@example.test", "secure-super-test-password")
     pending = client.get("/api/admin/orders?order_status=PENDING_REVIEW")
     assert pending.status_code == 200
     assert pending.json()[0]["id"] == order["id"]
+    detail = client.get(f"/api/admin/orders/{order['id']}")
+    assert detail.status_code == 200
+    assert detail.json()["payment_review_expires_at"]
+    assert detail.json()["server_time"].endswith("Z") or "+00:00" in detail.json()["server_time"]
+    unauthenticated_preview = TestClient(app).get(f"/api/admin/receipts/{receipt_id}/preview")
+    assert unauthenticated_preview.status_code == 401
+    preview = client.get(f"/api/admin/receipts/{receipt_id}/preview")
+    assert preview.status_code == 200
+    assert preview.headers["content-type"] == "image/jpeg"
+    assert preview.headers["content-disposition"].startswith("inline;")
+    assert preview.headers["cache-control"] == "private, no-store"
+    assert preview.content == receipt_bytes
     download = client.get(f"/api/admin/receipts/{receipt_id}/download")
     assert download.status_code == 200
+    assert download.headers["content-disposition"].startswith("attachment;")
     assert download.content == receipt_bytes
 
     created = client.post(
@@ -241,6 +765,7 @@ def test_receipt_review_approval_and_rejection_endpoints(client: TestClient) -> 
     seller = TestClient(app)
     login(seller, "seller@example.com", "secure-seller-test-password")
     assert seller.get(f"/api/admin/receipts/{receipt_id}/download").status_code == 403
+    assert seller.get(f"/api/admin/receipts/{receipt_id}/preview").status_code == 403
 
     approved = client.post(f"/api/admin/orders/{order['id']}/approve", headers=csrf_headers(client))
     assert approved.status_code == 200
@@ -248,21 +773,38 @@ def test_receipt_review_approval_and_rejection_endpoints(client: TestClient) -> 
     assert repeated_approval.status_code == 409
     number_states = {item["number"]: item["status"] for item in client.get("/api/raffles/1/numbers").json()}
     assert number_states["123"] == "SOLD"
+    assert client.get("/api/orders/recovery").json()["status"] == "APPROVED"
 
     second_order = client.post(
         "/api/orders",
-        json={"buyer_name": "Luis Gómez", "buyer_phone": "3007654321", "numbers": ["124"]},
+        json={"buyer_name": "Luis Gómez", "buyer_phone": "3007654321", "numbers": ["124"], "privacy_consent": True},
     ).json()
     second_upload = client.post(
         f"/api/orders/{second_order['id']}/receipt",
         files={"file": ("proof.png", b"\x89PNG\r\n\x1a\nproof", "image/png")},
-        headers={"X-Order-Token": second_order["upload_token"]},
+        headers={"Origin": "http://localhost:5173"},
     )
     assert second_upload.status_code == 200
     rejected = client.post(f"/api/admin/orders/{second_order['id']}/reject", headers=csrf_headers(client))
     assert rejected.status_code == 200
     final_numbers = {item["number"]: item["status"] for item in client.get("/api/raffles/1/numbers").json()}
     assert final_numbers["124"] == "AVAILABLE"
+    assert client.get("/api/orders/recovery").json()["status"] == "REJECTED"
+    closed = client.delete("/api/orders/recovery", headers={"Origin": "http://localhost:5173"})
+    assert closed.status_code == 204
+    assert client.get("/api/orders/recovery").status_code == 404
+    next_order = client.post(
+        "/api/orders",
+        json={"buyer_name": "Luis Gómez", "buyer_phone": "3007654321", "numbers": ["124"], "privacy_consent": True},
+    )
+    assert next_order.status_code == 201
+    assert next_order.json()["id"] > second_order["id"]
+    assert client.get("/api/orders/recovery").json()["id"] == next_order.json()["id"]
+    with client.app.state.test_sessions() as db:
+        previous_order = db.get(Order, second_order["id"])
+        assert previous_order.status == "REJECTED"
+        assert previous_order.public_token_hash is None
+        assert previous_order.receipt is not None
     audit = client.get("/api/admin/audit-logs?limit=100")
     assert audit.status_code == 200
     assert {item["action"] for item in audit.json()} >= {"APPROVE_ORDER", "REJECT_ORDER"}
@@ -271,13 +813,13 @@ def test_receipt_review_approval_and_rejection_endpoints(client: TestClient) -> 
 def test_concurrent_payment_reviews_allow_only_one_transition(client: TestClient) -> None:
     order_response = client.post(
         "/api/orders",
-        json={"buyer_name": "Ana Pérez", "buyer_phone": "3001234567", "numbers": ["150"]},
+        json={"buyer_name": "Ana Pérez", "buyer_phone": "3001234567", "numbers": ["150"], "privacy_consent": True},
     )
     order = order_response.json()
     upload = client.post(
         f"/api/orders/{order['id']}/receipt",
         files={"file": ("proof.jpg", b"\xff\xd8\xffimage", "image/jpeg")},
-        headers={"X-Order-Token": order["upload_token"]},
+        headers={"Origin": "http://localhost:5173"},
     )
     assert upload.status_code == 200
 
@@ -299,3 +841,39 @@ def test_concurrent_payment_reviews_allow_only_one_transition(client: TestClient
     assert statuses == [200, 409]
     numbers = {item["number"]: item["status"] for item in client.get("/api/raffles/1/numbers").json()}
     assert numbers["150"] == "SOLD"
+
+
+def test_admin_order_search_supports_code_name_phone_number_and_status(client: TestClient) -> None:
+    first = client.post(
+        "/api/orders",
+        json={"buyer_name": "María Gómez", "buyer_phone": "3001234567", "numbers": ["109"], "privacy_consent": True},
+    ).json()
+    upload = client.post(
+        f"/api/orders/{first['id']}/receipt",
+        files={"file": ("proof.jpg", b"\xff\xd8\xffimage", "image/jpeg")},
+        headers={"Origin": "http://localhost:5173"},
+    )
+    assert upload.status_code == 200
+    second = client.post(
+        "/api/orders",
+        json={"buyer_name": "Luis Pérez", "buyer_phone": "3117654321", "numbers": ["208"], "privacy_consent": True},
+    ).json()
+
+    assert TestClient(app).get("/api/admin/orders?search=109").status_code == 401
+    login(client, "super@example.test", "secure-super-test-password")
+    approved = client.post(f"/api/admin/orders/{first['id']}/approve", headers=csrf_headers(client))
+    assert approved.status_code == 200
+
+    by_code = client.get(f"/api/admin/orders?search={first['public_code']}")
+    by_name = client.get("/api/admin/orders?search=María")
+    by_phone = client.get("/api/admin/orders?search=3001234567")
+    by_number = client.get("/api/admin/orders?search=109")
+    by_status = client.get("/api/admin/orders?order_status=APPROVED")
+    for response in (by_code, by_name, by_phone, by_number, by_status):
+        assert response.status_code == 200
+        assert any(item["id"] == first["id"] for item in response.json())
+    number_result = next(item for item in by_number.json() if item["id"] == first["id"])
+    assert number_result["status"] == "APPROVED"
+    assert number_result["numbers"] == ["109"]
+    assert first["public_code"] in [item["public_code"] for item in by_code.json()]
+    assert all(item["id"] != second["id"] for item in by_status.json())

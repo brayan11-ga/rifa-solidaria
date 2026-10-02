@@ -29,6 +29,7 @@ function Navbar() {
           {sections.map((section) => (
             <Link key={section.id} to={sectionLink(section.id)} className={styles.link}>{section.label}</Link>
           ))}
+          <Link to="/consultar-boleta" className={styles.link}>Consultar mi boleta</Link>
         </div>
         <Link to="/comprar" className={styles.cta}>Comprar número</Link>
       </nav>

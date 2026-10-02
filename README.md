@@ -1,6 +1,6 @@
 # Rifa Solidaria
 
-Aplicación de compra y administración de una rifa con 900 números, del 100 al 999. La reserva de pago vence después de 15 minutos. Las pruebas de pago se guardan en almacenamiento privado y solo un administrador autenticado puede descargarlas.
+Aplicación de compra y administración de una rifa con 900 números, del 100 al 999. Antes del comprobante, la reserva vence después de 15 minutos. Después de cargarlo, los números permanecen retenidos durante el plazo de revisión administrativa. Los comprobantes se guardan en almacenamiento privado y solo un administrador autenticado puede descargarlos.
 
 ## Requisitos
 
@@ -21,6 +21,8 @@ Vite envía las peticiones `/api` al backend en `http://localhost:8000`. Para ap
 
 Desde `backend/`, crea un entorno virtual, instala `requirements.txt` y copia `.env.example` a `.env`. Cambia `SECRET_KEY`, `ADMIN_PASSWORD` y las credenciales de PostgreSQL antes de usar el entorno fuera de desarrollo. En producción configura `ENVIRONMENT=production`, una URL `postgresql+psycopg2://...` y los orígenes frontend exactos en `CORS_ORIGINS`.
 
+La cookie de recuperación usa `SameSite=Lax`; publica el frontend y la API bajo el mismo sitio HTTPS (pueden ser subdominios del mismo dominio registrable) para que el navegador la envíe en las peticiones de compra. CORS por sí solo no habilita cookies entre sitios distintos.
+
 Una base SQLite local debe indicarse explícitamente, por ejemplo `DATABASE_URL=sqlite:///./rifa-local.db`. No existe una URL SQLite predeterminada. La base de producción es PostgreSQL.
 
 Aplica el esquema y crea los datos iniciales:
@@ -35,9 +37,11 @@ El seed agrega únicamente los números que falten, exige que el total final sea
 
 ## Compra y privacidad
 
-La API valida la selección y mantiene la asignación actual de cada número dentro de la base de datos. El token de carga de comprobante se devuelve una vez al crear una orden y se exige para subir su comprobante. Los comprobantes viven en `backend/storage/receipts` por defecto; esa ruta no se publica como contenido estático.
+La API valida la selección y mantiene la asignación actual de cada número dentro de la base de datos. Cada orden tiene un código público aleatorio `RS-…` para consultar una boleta sin exponer datos personales; los códigos secuenciales anteriores se reemplazan durante la migración `c9f82d71a3e4`. La credencial de recuperación de la orden se almacena como hash y se entrega únicamente en una cookie `HttpOnly`; es independiente del código público. El backend conserva la autoridad sobre los vencimientos. `RESERVATION_EXPIRE_MINUTES` configura la reserva inicial (15 minutos por defecto), `PAYMENT_REVIEW_HOURS` configura el período para revisar el pago (24 horas por defecto) y `ORDER_RECOVERY_GRACE_MINUTES` configura el período adicional de recuperación de la boleta. Los comprobantes viven en `backend/storage/receipts` por defecto; esa ruta no se publica como contenido estático.
 
-La regla para determinar números ganadores cuando no se hayan vendido sigue pendiente de decisión y no está implementada.
+Para el premio mayor se utilizan las últimas tres cifras del número ganador de cuatro cifras del premio mayor de la Lotería de Bogotá. Para el segundo, tercero y cuarto premio se usan, en orden, las últimas tres cifras del primer seco y de los dos siguientes secos. Si el número correspondiente a un premio no fue vendido, ese premio no se entrega, no se reasigna y no se realiza otro sorteo automáticamente. El proyecto no implementa un algoritmo de selección automática de ganadores.
+
+La responsable de la rifa y del tratamiento de los datos es Alix Yanith Vera Leal. El canal para consultas sobre la rifa y el tratamiento de datos es WhatsApp 3123785250. Las páginas `/privacidad` y `/reglas` documentan la información confirmada; los plazos de conservación, los proveedores tecnológicos de producción y la revisión legal externa siguen pendientes.
 
 ## Validación
 

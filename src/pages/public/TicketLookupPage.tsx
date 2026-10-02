@@ -1,0 +1,132 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
+import { api, getApiErrorMessage } from "../../api";
+import { formatCop, raffleSite, whatsappLink } from "../../config/site";
+import type { PublicTicketSnapshot } from "../../types/purchase";
+import { startOrderStatusPolling } from "../../utils/orderStatusPolling";
+import { normalizePublicTicketCode } from "../../utils/ticketCode";
+import { orderStatusLabel } from "../../utils/orderStatus";
+import styles from "./TicketLookupPage.module.css";
+
+function formatLocalDate(value: string): string {
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "No disponible";
+  return new Intl.DateTimeFormat("es-CO", {
+    dateStyle: "long",
+    timeStyle: "short",
+    timeZone: "America/Bogota",
+  }).format(date);
+}
+
+export default function TicketLookupPage() {
+  const [code, setCode] = useState("");
+  const [ticket, setTicket] = useState<PublicTicketSnapshot | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [statusError, setStatusError] = useState("");
+
+  useEffect(() => {
+    if (!ticket || !["PENDING_PAYMENT", "PENDING_REVIEW"].includes(ticket.status)) return;
+    let active = true;
+    const controller = new AbortController();
+    const refreshStatus = async () => {
+      try {
+        const response = await api.post<PublicTicketSnapshot>(
+          "/orders/lookup",
+          { code: ticket.code },
+          { signal: controller.signal },
+        );
+        if (!active) return;
+        setStatusError("");
+        if (response.data.status !== ticket.status) setTicket(response.data);
+      } catch {
+        if (active && !controller.signal.aborted) {
+          setStatusError("No pudimos actualizar el estado ahora. Se muestra el último estado confirmado por el servidor.");
+        }
+      }
+    };
+    const stopPolling = startOrderStatusPolling(refreshStatus);
+    return () => {
+      active = false;
+      controller.abort();
+      stopPolling();
+    };
+  }, [ticket]);
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError("");
+    setStatusError("");
+    setTicket(null);
+    const normalizedCode = normalizePublicTicketCode(code);
+    if (!normalizedCode) {
+      setError("Revisa el formato del código. Debe comenzar con RS- y tener 16 letras o números.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const response = await api.post<PublicTicketSnapshot>("/orders/lookup", { code: normalizedCode });
+      setTicket(response.data);
+    } catch (requestError: unknown) {
+      setError(getApiErrorMessage(requestError, "No encontramos una boleta con ese código. Revisa que esté escrito correctamente e inténtalo de nuevo."));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <main className={styles.container}>
+      <section className={styles.card} aria-labelledby="ticket-lookup-title">
+        <p className={styles.eyebrow}>Rifa Solidaria</p>
+        <h1 id="ticket-lookup-title">Consultar mi boleta</h1>
+        <p className={styles.intro}>¿Ya compraste tus números? Escribe el código que aparece en tu boleta para consultar el estado de tu compra.</p>
+        <form className={styles.form} onSubmit={(event) => void submit(event)}>
+          <label>
+            Código de boleta
+            <input
+              autoComplete="off"
+              autoCapitalize="characters"
+              maxLength={24}
+              placeholder="RS-K7M4P9Q2X6W8D3H5"
+              required
+              spellCheck={false}
+              value={code}
+              onChange={(event) => setCode(event.target.value)}
+            />
+          </label>
+          <p className={styles.hint}>Tu código tiene un formato similar a <strong>RS-K7M4P9Q2X6W8D3H5</strong>.</p>
+          {error && <p className={styles.error} role="alert">{error}</p>}
+          <button type="submit" disabled={loading}>{loading ? "Consultando…" : "Consultar boleta"}</button>
+        </form>
+      </section>
+
+      {ticket && (
+        <article className={styles.ticket} aria-live="polite">
+          {statusError && <p className={styles.error} role="status">{statusError}</p>}
+          <header>
+            <p className={styles.eyebrow}>Rifa Solidaria</p>
+            <h2 className={styles.resultTitle}>Boleta de participación</h2>
+            <strong className={styles.code}>{ticket.code}</strong>
+            <p className={styles.status}>{orderStatusLabel[ticket.status]}</p>
+          </header>
+          <dl>
+            <div><dt>Números</dt><dd>{ticket.items.map((item) => item.number).join(" · ")}</dd></div>
+            <div><dt>Cantidad</dt><dd>{ticket.items.length} {ticket.items.length === 1 ? "número" : "números"}</dd></div>
+            <div><dt>Valor total</dt><dd>{formatCop(ticket.total_amount)}</dd></div>
+            <div><dt>Fecha de compra</dt><dd>{formatLocalDate(ticket.created_at)}</dd></div>
+            <div><dt>Fecha del sorteo</dt><dd>{raffleSite.drawDate}</dd></div>
+            <div><dt>Resultado de referencia</dt><dd>{raffleSite.lottery}</dd></div>
+          </dl>
+          {ticket.status === "APPROVED" && <p className={styles.message}>Pago confirmado. Estos números están asignados oficialmente a la persona compradora.</p>}
+          {ticket.status === "PENDING_REVIEW" && <p className={styles.message}>Recibimos tu comprobante. Tus números siguen reservados mientras verificamos el pago. Cuando confirmemos el pago, estos números quedarán oficialmente asignados a tu nombre.</p>}
+          {ticket.status === "REJECTED" && <p className={styles.message}>El pago no pudo confirmarse y estos números fueron liberados. Si ya realizaste el pago o tienes alguna duda, puedes comunicarte con nosotros por WhatsApp.</p>}
+          {ticket.status === "EXPIRED" && <p className={styles.message}>La reserva venció y los números fueron liberados.</p>}
+          {ticket.status === "PENDING_PAYMENT" && <p className={styles.message}>La reserva está pendiente de pago. Consulta la boleta desde el navegador donde iniciaste la compra para continuar el proceso.</p>}
+          <button type="button" className={styles.printButton} onClick={() => window.print()}>Guardar / imprimir boleta</button>
+          {ticket.status === "REJECTED" && <a href={whatsappLink(`Hola, tengo una consulta sobre la boleta ${ticket.code} de la Rifa Solidaria.`)} target="_blank" rel="noopener noreferrer" className={styles.buyLink}>Contactar por WhatsApp</a>}
+          {ticket.status !== "PENDING_PAYMENT" && <Link to="/comprar" state={{ startNewPurchase: true }} className={styles.buyLink}>Elegir nuevos números</Link>}
+        </article>
+      )}
+    </main>
+  );
+}

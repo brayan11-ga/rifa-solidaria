@@ -1,0 +1,24 @@
+.container {
+  width: min(100% - 2rem, 900px);
+  margin: clamp(2rem, 6vw, 4rem) auto;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.eyebrow { margin: 0 0 0.5rem; color: var(--color-accent); font-size: 0.82rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.title { margin: 0; color: var(--color-primary); font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.12; }
+.version { margin: 0.7rem 0 1.5rem; color: var(--color-text-muted); font-size: 0.9rem; }
+.notice { margin: 1.25rem 0; padding: 1rem 1.1rem; border-left: 4px solid var(--color-accent); border-radius: var(--radius-sm); background: var(--color-background); color: var(--color-text); line-height: 1.55; }
+.section { padding: 1.2rem 0; border-top: 1px solid var(--color-border); }
+.section h2 { margin: 0 0 0.65rem; color: var(--color-primary); font-size: 1.2rem; }
+.section p { margin: 0.5rem 0; color: var(--color-text-muted); line-height: 1.65; }
+.section ul,
+.section ol { display: grid; gap: 0.45rem; margin: 0.65rem 0; padding-left: 1.4rem; color: var(--color-text-muted); line-height: 1.6; }
+.section strong { color: var(--color-text); }
+.link { color: var(--color-primary); font-weight: 700; text-decoration: underline; text-underline-offset: 0.15em; }
+.prizes { display: grid; gap: 0.5rem; }
+.prizes li { padding-left: 0.15rem; }
+.backLink { display: inline-block; margin-top: 1rem; color: var(--color-primary); font-weight: 700; }

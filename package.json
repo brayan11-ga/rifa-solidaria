@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "test:frontend": "node --test src/utils/countdown.test.mjs src/utils/orderRecovery.test.mjs src/utils/orderStatusPolling.test.mjs src/utils/ticketCode.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -24,6 +24,10 @@
   background: white;
 }
 
+.consent { display: grid; grid-template-columns: 1.2rem 1fr; align-items: start; gap: 0.65rem; color: var(--color-text-muted); font-size: 0.9rem; line-height: 1.5; }
+.consent input { width: 1.1rem; height: 1.1rem; margin-top: 0.2rem; accent-color: var(--color-primary); }
+.consent a { color: var(--color-primary); font-weight: 700; text-decoration: underline; text-underline-offset: 0.15em; }
+
 .actions { display: flex; gap: 0.75rem; margin-top: 0.5rem; }
 .button,
 .secondaryButton {

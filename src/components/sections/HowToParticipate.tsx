@@ -117,7 +117,7 @@ function HowToParticipate() {
             <h3>Realiza el pago</h3>
 
             <p>
-              Envía el valor exacto a DaviPlata usando las instrucciones de pago.
+              Paga el valor exacto por DaviPlata o por transferencia Bre-B usando la Llave {raffleSite.daviplataNumber}. Verifica el nombre del destinatario antes de confirmar.
             </p>
           </motion.article>
 
