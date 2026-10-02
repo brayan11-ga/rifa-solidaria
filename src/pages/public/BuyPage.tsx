@@ -14,6 +14,7 @@ import { PaymentInstructions } from "../../components/purchase/PaymentInstructio
 import { PurchaseProgress } from "../../components/purchase/PurchaseProgress";
 import { PurchaseSuccess } from "../../components/purchase/PurchaseSuccess";
 import { ReceiptUpload } from "../../components/purchase/ReceiptUpload";
+import { NumberSelectorSkeleton } from "../../components/skeletons/LoadingSkeletons";
 import styles from "./BuyPage.module.css";
 
 type Step = 1 | 2 | 3 | 4;
@@ -325,7 +326,7 @@ export default function BuyPage() {
     navigate("/comprar", { replace: true });
   };
 
-  if (loading) return <div className={styles.container} role="status">Cargando números…</div>;
+  if (loading) return <main className={styles.container}><NumberSelectorSkeleton /></main>;
   if (loadError || !raffle) {
     return (
       <main className={styles.container}>

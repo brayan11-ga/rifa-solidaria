@@ -6,7 +6,37 @@ import type { PublicTicketSnapshot } from "../../types/purchase";
 import { startOrderStatusPolling } from "../../utils/orderStatusPolling";
 import { normalizePublicTicketCode } from "../../utils/ticketCode";
 import { orderStatusLabel } from "../../utils/orderStatus";
+import { Skeleton, SkeletonButton, SkeletonText } from "../../components/skeletons/Skeleton";
 import styles from "./TicketLookupPage.module.css";
+
+function TicketResultSkeleton() {
+  return (
+    <div role="status" aria-label="Consultando el estado de tu boleta" aria-busy="true">
+      <article className={styles.ticket} aria-hidden="true">
+        <header>
+          <SkeletonText width="7rem" className={styles.eyebrow} />
+          <SkeletonText width="min(75%, 20rem)" height="1.8rem" className={styles.resultTitle} />
+          <SkeletonText width="min(90%, 24rem)" height="2.5rem" className={styles.code} />
+          <Skeleton width="min(70%, 18rem)" height="2.5rem" className={styles.status} />
+        </header>
+        <dl>
+          {Array.from({ length: 6 }, (_, index) => (
+            <div key={index}>
+              <SkeletonText width="6rem" height="0.75rem" />
+              <SkeletonText width={index % 2 === 0 ? "70%" : "85%"} className={styles.ticketValueSkeleton} />
+            </div>
+          ))}
+        </dl>
+        <div className={styles.ticketMessageSkeleton}>
+          <SkeletonText width="100%" />
+          <SkeletonText width="82%" />
+        </div>
+        <SkeletonButton width="100%" className={styles.ticketActionSkeleton} />
+        <SkeletonButton width="100%" className={styles.ticketActionSkeleton} />
+      </article>
+    </div>
+  );
+}
 
 function formatLocalDate(value: string): string {
   const date = new Date(value);
@@ -127,6 +157,7 @@ export default function TicketLookupPage() {
           {ticket.status !== "PENDING_PAYMENT" && <Link to="/comprar" state={{ startNewPurchase: true }} className={styles.buyLink}>Elegir nuevos números</Link>}
         </article>
       )}
+      {loading && <TicketResultSkeleton />}
     </main>
   );
 }

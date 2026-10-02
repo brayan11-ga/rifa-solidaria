@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { api, getApiErrorMessage } from "../../api";
 import type { AdminOrderSummary, OrderStatus } from "../../types/purchase";
+import { AdminRecordListSkeleton } from "../../components/skeletons/LoadingSkeletons";
 import { orderStatusClass, orderStatusLabel } from "../../utils/orderStatus";
 import styles from "./Admin.module.css";
 
@@ -68,7 +69,7 @@ export default function AdminOrders() {
         ))}
       </div>
       {error && <p className={styles.error} role="alert">{error}</p>}
-      {loading ? <p role="status">Cargando órdenes…</p> : orders.length === 0 ? (
+      {loading ? <AdminRecordListSkeleton label="Cargando órdenes" count={5} /> : orders.length === 0 ? (
         <p>No hay órdenes en esta categoría.</p>
       ) : (
         <ul className={styles.recordList}>

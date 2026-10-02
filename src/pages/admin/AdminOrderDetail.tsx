@@ -3,6 +3,8 @@ import { Link, useParams } from "react-router-dom";
 import { api, getApiErrorMessage } from "../../api";
 import { formatCop } from "../../config/site";
 import type { AdminOrder } from "../../types/purchase";
+import { AdminOrderDetailSkeleton } from "../../components/skeletons/LoadingSkeletons";
+import { Skeleton } from "../../components/skeletons/Skeleton";
 import { orderStatusClass, orderStatusLabel } from "../../utils/orderStatus";
 import styles from "./Admin.module.css";
 
@@ -165,7 +167,7 @@ export default function AdminOrderDetail() {
   };
 
   if (!id || !/^\d+$/.test(id)) return <p className={styles.error} role="alert">La orden solicitada no es válida.</p>;
-  if (loading) return <p role="status">Cargando orden…</p>;
+  if (loading) return <AdminOrderDetailSkeleton />;
   if (!order) return <><p className={styles.error} role="alert">{error || "No se encontró la orden."}</p><Link className={styles.tableLink} to="/admin/orders">Volver a órdenes</Link></>;
 
   const statusClass = orderStatusClass(order.status);
@@ -202,7 +204,11 @@ export default function AdminOrderDetail() {
             {!PREVIEWABLE_RECEIPT_TYPES.has(order.receipt.mime_type || "") && (
               <p className={styles.helperText}>Comprobante disponible para descargar. Este formato no tiene vista previa.</p>
             )}
-            {receiptPreviewLoading && <p role="status">Cargando vista previa…</p>}
+            {receiptPreviewLoading && (
+              <div className={styles.receiptFrame} role="status" aria-label="Cargando vista previa del comprobante" aria-busy="true">
+                <Skeleton width="100%" height={receiptMimeType === "application/pdf" ? "min(68vh, 680px)" : "min(52vh, 520px)"} />
+              </div>
+            )}
             {receiptPreviewError && <p className={styles.error} role="alert">{receiptPreviewError}</p>}
             {receiptPreviewUrl && order.receipt.mime_type?.startsWith("image/") && (
               <div className={styles.receiptFrame}>

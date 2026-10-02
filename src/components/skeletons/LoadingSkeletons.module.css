@@ -1,0 +1,29 @@
+.descriptionSkeleton,
+.manualDescription {
+  display: grid;
+  justify-items: center;
+  gap: 0.65rem;
+}
+
+.navigationSkeleton > :first-child { justify-self: start; }
+.navigationSkeleton > :last-child { justify-self: end; }
+.summaryButton { flex: 0 0 140px; }
+.manualSelector { min-width: 0; }
+.manualDescription { justify-items: start; margin: 0 0 1rem; }
+.dashboardActionSkeleton { margin-bottom: 1.25rem; border-radius: var(--radius-md); }
+.recordLine { margin-top: 0.55rem; }
+.orderCode { margin: 0 0 1rem; }
+.detailLines { display: grid; align-content: start; gap: 1.1rem; padding-block: 0.25rem; }
+
+@media (max-width: 560px) {
+  .summaryButton { flex: 1 1 auto; width: 100%; }
+}
+
+@media (max-width: 420px) {
+  .navigationSkeleton { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .navigationSkeleton > :first-child,
+  .navigationSkeleton > :last-child { width: 100%; justify-self: stretch; }
+  .navigationSkeleton > :nth-child(2) { grid-column: 1 / -1; grid-row: 1; justify-self: center; }
+  .navigationSkeleton > :first-child { grid-column: 1; grid-row: 2; }
+  .navigationSkeleton > :last-child { grid-column: 2; grid-row: 2; }
+}

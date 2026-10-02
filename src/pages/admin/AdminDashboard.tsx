@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import { api, getApiErrorMessage } from "../../api";
 import type { AdminDashboardStats, AdminUser } from "../../types/purchase";
+import { AdminDashboardSkeleton } from "../../components/skeletons/LoadingSkeletons";
 import styles from "./Admin.module.css";
 
 const activityLabels: Record<string, string> = {
@@ -27,7 +28,7 @@ export default function AdminDashboard() {
   }, []);
 
   if (error) return <p className={styles.error} role="alert">{error}</p>;
-  if (!stats) return <p role="status">Cargando resumen…</p>;
+  if (!stats) return <AdminDashboardSkeleton cardCount={user.role === "SUPER_ADMIN" ? 6 : 4} />;
 
   const cards: Array<{ label: string; value: string | number; highlight?: boolean }> = user.role === "SUPER_ADMIN"
     ? [

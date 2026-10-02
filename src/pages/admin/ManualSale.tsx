@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ManualSaleBuyerForm } from "../../components/admin/ManualSaleBuyerForm";
 import { ManualSaleNumberSelector } from "../../components/admin/ManualSaleNumberSelector";
+import { ManualSaleSelectorSkeleton } from "../../components/skeletons/LoadingSkeletons";
 import { api, getApiErrorMessage } from "../../api";
 import { raffleSite } from "../../config/site";
 import type { AdminOrder, ManualSaleValues, Raffle, RaffleNumber } from "../../types/purchase";
@@ -81,7 +82,7 @@ export default function ManualSale() {
     await loadData();
   };
 
-  if (loading) return <p role="status">Cargando números…</p>;
+  if (loading) return <ManualSaleSelectorSkeleton />;
   if (!raffle) return <section><h1 className={styles.pageTitle}>Venta manual</h1><p className={styles.error} role="alert">{error || "No se encontró la rifa."}</p><button className={styles.secondaryButton} onClick={() => { setLoading(true); void loadData(); }}>Intentar de nuevo</button></section>;
 
   if (sale) {

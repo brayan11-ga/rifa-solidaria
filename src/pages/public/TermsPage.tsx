@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { api, getApiErrorMessage } from "../../api";
 import { formatCop, raffleSite } from "../../config/site";
 import { prizes } from "../../data/prizes";
+import { SkeletonText } from "../../components/skeletons/Skeleton";
 import type { Raffle } from "../../types/purchase";
 import styles from "./LegalPage.module.css";
 
@@ -30,7 +31,7 @@ export default function TermsPage() {
 
       <section className={styles.section}>
         <h2>Números y valor</h2>
-        <p>La rifa tiene 900 números, desde el 100 hasta el 999. {raffle ? <>El valor configurado actualmente es <strong>{formatCop(raffle.price_per_number)}</strong> por número.</> : loadError ? loadError : "Consultando el valor configurado…"}</p>
+        <p>La rifa tiene 900 números, desde el 100 hasta el 999. {raffle ? <>El valor configurado actualmente es <strong>{formatCop(raffle.price_per_number)}</strong> por número.</> : loadError ? loadError : <span className={styles.loadingInline} role="status" aria-label="Consultando el valor por número" aria-busy="true"><SkeletonText width="100%" /></span>}</p>
       </section>
 
       <section className={styles.section}>

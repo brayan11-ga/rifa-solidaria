@@ -21,5 +21,8 @@
 .message { color: var(--color-text-muted); line-height: 1.6; }
 .printButton { width: 100%; min-height: 48px; padding: 0.7rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-text); font: inherit; font-weight: 800; cursor: pointer; }
 .buyLink { width: 100%; margin-top: 0.5rem; }
+.ticketValueSkeleton { margin-top: 0.35rem; }
+.ticketMessageSkeleton { display: grid; gap: 0.55rem; margin: 0.4rem 0 1rem; }
+.ticketActionSkeleton { margin-top: 0.5rem; }
 @media (max-width: 540px) { .ticket dl { grid-template-columns: 1fr; } }
 @media print { .container { width: 100%; margin: 0; } .card, .buyLink, .printButton { display: none; } .ticket { box-shadow: none; } }

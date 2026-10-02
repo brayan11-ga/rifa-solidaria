@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, getApiErrorMessage } from "../../api";
 import type { AdminActivity } from "../../types/purchase";
+import { AdminRecordListSkeleton } from "../../components/skeletons/LoadingSkeletons";
 import styles from "./Admin.module.css";
 
 const labels: Record<string, string> = {
@@ -32,7 +33,7 @@ export default function AdminAudit() {
       <h1 id="admin-audit-title" className={styles.pageTitle}>Actividad administrativa</h1>
       <p className={styles.helperText}>Las acciones recientes quedan registradas para consulta.</p>
       {error && <p className={styles.error} role="alert">{error}</p>}
-      {loading ? <p role="status">Cargando actividad…</p> : logs.length === 0 ? <p>No hay actividad registrada.</p> : (
+      {loading ? <AdminRecordListSkeleton label="Cargando actividad administrativa" count={5} /> : logs.length === 0 ? <p>No hay actividad registrada.</p> : (
         <ul className={styles.recordList}>
           {logs.map((log) => (
             <li className={styles.recordCard} key={log.id}>

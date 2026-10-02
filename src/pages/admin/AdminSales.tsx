@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, getApiErrorMessage } from "../../api";
 import type { AdminOrder } from "../../types/purchase";
+import { AdminRecordListSkeleton } from "../../components/skeletons/LoadingSkeletons";
 import styles from "./Admin.module.css";
 
 export default function AdminSales() {
@@ -19,7 +20,7 @@ export default function AdminSales() {
     <section aria-labelledby="admin-sales-title">
       <h1 id="admin-sales-title" className={styles.pageTitle}>Mis ventas manuales</h1>
       {error && <p className={styles.error} role="alert">{error}</p>}
-      {loading ? <p role="status">Cargando ventas…</p> : sales.length === 0 ? (
+      {loading ? <AdminRecordListSkeleton label="Cargando ventas" count={4} /> : sales.length === 0 ? (
         <div className={styles.detailCard}><p>Todavía no has registrado ventas manuales.</p></div>
       ) : (
         <ul className={styles.recordList}>

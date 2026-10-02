@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { api, getApiErrorMessage } from "../../api";
 import type { AdminUser } from "../../types/purchase";
+import { AdminRecordListSkeleton } from "../../components/skeletons/LoadingSkeletons";
 import styles from "./Admin.module.css";
 
 interface NewAdminValues { display_name: string; email: string; password: string; }
@@ -75,7 +76,7 @@ export default function AdminAdmins() {
         <button className={styles.approveButton} type="submit" disabled={working}>{working ? "Creando…" : "Crear administrador"}</button>
       </form>
       <h2 className={styles.subheading}>Accesos existentes</h2>
-      {loading ? <p role="status">Cargando administradores…</p> : (
+      {loading ? <AdminRecordListSkeleton label="Cargando administradores" count={3} /> : (
         <ul className={styles.recordList}>
           {admins.map((admin) => (
             <li className={styles.recordCard} key={admin.id}>

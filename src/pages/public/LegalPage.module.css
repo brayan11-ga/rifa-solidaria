@@ -11,6 +11,7 @@
 .eyebrow { margin: 0 0 0.5rem; color: var(--color-accent); font-size: 0.82rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
 .title { margin: 0; color: var(--color-primary); font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.12; }
 .version { margin: 0.7rem 0 1.5rem; color: var(--color-text-muted); font-size: 0.9rem; }
+.loadingInline { display: inline-block; width: min(100%, 20rem); vertical-align: middle; }
 .notice { margin: 1.25rem 0; padding: 1rem 1.1rem; border-left: 4px solid var(--color-accent); border-radius: var(--radius-sm); background: var(--color-background); color: var(--color-text); line-height: 1.55; }
 .section { padding: 1.2rem 0; border-top: 1px solid var(--color-border); }
 .section h2 { margin: 0 0 0.65rem; color: var(--color-primary); font-size: 1.2rem; }
