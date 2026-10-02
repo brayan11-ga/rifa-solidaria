@@ -79,6 +79,7 @@ class SettingsTests(unittest.TestCase):
                 with self.assertRaises(ValidationError):
                     self.make_settings(
                         ENVIRONMENT="production",
+                        RIFA_PROXY_SECRET="test-proxy-secret-with-more-than-32-bytes",
                         DATABASE_URL="postgresql+psycopg2://user:password@db.example.com/rifa",
                         SECRET_KEY="production-test-secret-with-more-than-32-bytes",
                         CORS_ORIGINS=origins,
@@ -92,6 +93,7 @@ class SettingsTests(unittest.TestCase):
         production = self.make_settings(
             ENVIRONMENT="production",
             DATABASE_URL="postgresql+psycopg2://user:password@db.example.com/rifa",
+            RIFA_PROXY_SECRET="test-proxy-secret-with-more-than-32-bytes",
             SECRET_KEY="production-test-secret-with-more-than-32-bytes",
             CORS_ORIGINS="https://rifa.example.com",
             RECEIPT_STORAGE_BACKEND="s3",

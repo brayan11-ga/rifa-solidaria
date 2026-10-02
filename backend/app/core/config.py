@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     ENVIRONMENT: Literal["development", "production"]
     DATABASE_URL: str
     SECRET_KEY: str
+    RIFA_PROXY_SECRET: str | None = None
     ADMIN_SESSION_DAYS: int = 30
     ADMIN_SESSION_COOKIE: str = "rifa_admin_session"
     ADMIN_CSRF_COOKIE: str = "rifa_admin_csrf"
@@ -77,6 +78,11 @@ class Settings(BaseSettings):
         ):
             raise ValueError("S3 receipt storage requires endpoint, bucket, access key, and secret key")
         is_production = self.ENVIRONMENT.casefold() == "production"
+        if is_production:
+            if not self.RIFA_PROXY_SECRET:
+                raise ValueError("Production requires RIFA_PROXY_SECRET")
+            if len(self.RIFA_PROXY_SECRET.encode("utf-8")) < 32:
+                raise ValueError("RIFA_PROXY_SECRET must be at least 32 bytes")
         if is_production and self.RECEIPT_STORAGE_BACKEND != "s3":
             raise ValueError("Production requires persistent S3-compatible receipt storage")
         if is_production:

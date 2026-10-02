@@ -533,19 +533,44 @@ def test_receipt_upload_after_expiry_is_rejected_and_releases_reservation(client
 def test_public_order_requires_explicit_privacy_authorization(client: TestClient) -> None:
     response = client.post(
         "/api/orders",
-        json={"buyer_name": "Ana Pérez", "buyer_phone": "3001234567", "numbers": ["177"]},
+        json={"buyer_name": "Ana Pérez", "buyer_phone": "3001234567", "numbers": ["177"], "privacy_consent": False},
+        headers={
+            "X-Rifa-Proxy-Secret": "test-proxy-secret-with-more-than-32-bytes",
+        },
     )
     assert response.status_code == 422
 
 
 def test_order_cookie_is_secure_in_production(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "ENVIRONMENT", "production")
+
+    monkeypatch.setattr(
+        settings,
+        "RIFA_PROXY_SECRET",
+        "test-proxy-secret-with-more-than-32-bytes",
+    )
+
     response = client.post(
         "/api/orders",
-        json={"buyer_name": "Ana Pérez", "buyer_phone": "3001234567", "numbers": ["178"], "privacy_consent": True},
+        json={
+            "buyer_name": "Ana Pérez",
+            "buyer_phone": "3001234567",
+            "numbers": ["178"],
+            "privacy_consent": True,
+        },
+        headers={
+            "X-Rifa-Proxy-Secret": "test-proxy-secret-with-more-than-32-bytes",
+        },
     )
+
     assert response.status_code == 201
-    cookie = next(item for item in client.cookies.jar if item.name == settings.ORDER_ACCESS_COOKIE)
+
+    cookie = next(
+        item
+        for item in client.cookies.jar
+        if item.name == settings.ORDER_ACCESS_COOKIE
+    )
+
     assert cookie.secure is True
 
 

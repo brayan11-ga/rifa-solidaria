@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+import hmac
 
 from fastapi import APIRouter, Depends, File, HTTPException, Request, Response, UploadFile, status
 from fastapi.responses import JSONResponse
@@ -25,7 +26,7 @@ from app.services.orders import (
 )
 
 
-router = APIRouter()
+
 
 
 ORDER_COOKIE_PATH = "/api/orders"
@@ -61,6 +62,24 @@ def _validate_order_origin(request: Request) -> None:
     origin = request.headers.get("origin", "").rstrip("/")
     if not origin or origin not in settings.cors_origins:
         raise HTTPException(status_code=403, detail="Request origin is not allowed")
+def _validate_order_origin(request: Request) -> None:
+    origin = request.headers.get("origin", "").rstrip("/")
+    if not origin or origin not in settings.cors_origins:
+        raise HTTPException(status_code=403, detail="Request origin is not allowed")
+
+
+def _validate_proxy_secret(request: Request) -> None:
+    if settings.ENVIRONMENT.casefold() != "production":
+        return
+
+    expected_secret = settings.RIFA_PROXY_SECRET
+    received_secret = request.headers.get("X-Rifa-Proxy-Secret", "")
+
+    if not expected_secret or not hmac.compare_digest(received_secret, expected_secret):
+        raise HTTPException(status_code=403, detail="Invalid proxy authentication")
+router = APIRouter(
+    dependencies=[Depends(_validate_proxy_secret)],
+)
 
 
 def _purchase_response(
