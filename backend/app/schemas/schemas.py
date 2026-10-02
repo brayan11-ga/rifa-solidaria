@@ -49,7 +49,7 @@ class OrderCreate(BaseModel):
     buyer_name: str = Field(min_length=2, max_length=120)
     buyer_phone: str = Field(min_length=7, max_length=32)
     buyer_email: EmailStr | None = Field(default=None, max_length=254)
-    numbers: list[str] = Field(min_length=1, max_length=900)
+    numbers: list[str] = Field(min_length=1, max_length=5)
     privacy_consent: Literal[True]
 
     @field_validator("buyer_name")

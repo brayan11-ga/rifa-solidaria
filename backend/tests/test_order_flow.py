@@ -201,12 +201,38 @@ class OrderFlowTests(unittest.TestCase):
         self.assertTrue(all(number.current_order_id == order.id for number in numbers))
 
     def test_duplicate_and_out_of_range_numbers_are_rejected(self) -> None:
+
         with self.assertRaises(ValidationError):
-            OrderCreate(buyer_name="Ana", buyer_phone="3001234567", numbers=["582", "582"], privacy_consent=True)
+            OrderCreate(
+            buyer_name="Ana",
+            buyer_phone="3001234567",
+            numbers=["582", "582"],
+            privacy_consent=True,
+        )
+
         with self.assertRaises(ValidationError):
-            OrderCreate(buyer_name="Ana", buyer_phone="3001234567", numbers=["099"], privacy_consent=True)
+            OrderCreate(
+            buyer_name="Ana",
+            buyer_phone="3001234567",
+            numbers=["099"],
+            privacy_consent=True,
+        )
+
         with self.assertRaises(ValidationError):
-            OrderCreate(buyer_name="Ana", buyer_phone="3001234567", numbers=["1000"], privacy_consent=True)
+            OrderCreate(
+            buyer_name="Ana",
+            buyer_phone="3001234567",
+            numbers=["1000"],
+            privacy_consent=True,
+        )
+
+        with self.assertRaises(ValidationError):
+            OrderCreate(
+            buyer_name="Ana",
+            buyer_phone="3001234567",
+            numbers=["100", "101", "102", "103", "104", "105"],
+            privacy_consent=True,
+        )
 
     def test_second_buyer_cannot_claim_a_reserved_number(self) -> None:
         self.make_order(["582"])
