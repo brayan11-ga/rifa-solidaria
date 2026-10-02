@@ -34,3 +34,8 @@ private_assets/
 *.njsproj
 *.sln
 *.sw?
+
+# Test and runtime caches
+.pytest_cache/
+backend/.pytest_cache/
+backend/.tmp/

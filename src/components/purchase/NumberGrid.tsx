@@ -4,6 +4,7 @@ import styles from "./NumberGrid.module.css";
 interface Props {
   numbers: RaffleNumber[];
   selectedNumbers: string[];
+  selectionLimitReached?: boolean;
   onSelect: (number: string, status: RaffleNumber["status"]) => void;
   ariaLabel?: string;
 }
@@ -14,7 +15,7 @@ const statusLabels: Record<RaffleNumber["status"], string> = {
   SOLD: "vendido",
 };
 
-export function NumberGrid({ numbers, selectedNumbers, onSelect, ariaLabel = "Números de la rifa" }: Props) {
+export function NumberGrid({ numbers, selectedNumbers, selectionLimitReached = false, onSelect, ariaLabel = "Números de la rifa" }: Props) {
   return (
     <div className={styles.grid} role="group" aria-label={ariaLabel}>
       {numbers.map((number) => {
@@ -25,7 +26,7 @@ export function NumberGrid({ numbers, selectedNumbers, onSelect, ariaLabel = "N�
             type="button"
             className={`${styles.numberButton} ${styles[number.status.toLowerCase()]} ${isSelected ? styles.selected : ""}`}
             onClick={() => onSelect(number.number, number.status)}
-            disabled={number.status !== "AVAILABLE" && !isSelected}
+            disabled={(number.status !== "AVAILABLE" && !isSelected) || (selectionLimitReached && !isSelected)}
             aria-pressed={isSelected}
             aria-label={`Número ${number.number}, ${isSelected ? "seleccionado" : statusLabels[number.status]}`}
           >

@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+import ipaddress
 import hmac
 
 from fastapi import APIRouter, Depends, File, HTTPException, Request, Response, UploadFile, status
@@ -6,6 +7,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.core.rate_limiter import InMemoryRateLimiter
 from app.db.session import get_db
 from app.models.order import Order
 from app.models.raffle import Raffle, RaffleNumber
@@ -81,6 +83,40 @@ router = APIRouter(
     dependencies=[Depends(_validate_proxy_secret)],
 )
 
+order_creation_rate_limiter = InMemoryRateLimiter(
+    settings.RATE_LIMIT_ORDERS,
+    settings.RATE_LIMIT_WINDOW_SECONDS,
+)
+
+
+def _request_rate_limit_key(request: Request) -> str:
+    if settings.ENVIRONMENT.casefold() == "production":
+        forwarded_ip = request.headers.get("CF-Connecting-IP", "").strip()
+        try:
+            return str(ipaddress.ip_address(forwarded_ip))
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=400,
+                detail="No se pudo verificar la dirección de origen.",
+            ) from exc
+
+    if request.client is None or not request.client.host:
+        raise HTTPException(status_code=400, detail="No se pudo verificar la dirección de origen.")
+    return request.client.host
+
+
+def _enforce_order_creation_rate_limit(
+    request: Request,
+    _proxy_validated: None = Depends(_validate_proxy_secret),
+) -> None:
+    retry_after = order_creation_rate_limiter.consume(_request_rate_limit_key(request))
+    if retry_after is not None:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Has realizado varias solicitudes de compra. Espera antes de intentarlo de nuevo.",
+            headers={"Retry-After": str(retry_after)},
+        )
+
 
 def _purchase_response(
     order: Order,
@@ -138,6 +174,7 @@ def get_numbers(raffle_id: int, db: Session = Depends(get_db)):
 
 @router.post(
     "/orders",
+    dependencies=[Depends(_enforce_order_creation_rate_limit)],
     response_model=PurchaseResponse,
     response_model_exclude_none=True,
     status_code=status.HTTP_201_CREATED,

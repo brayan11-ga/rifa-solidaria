@@ -4,6 +4,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
+from app.core.limits import MAX_ORDER_NUMBERS
+
 
 NumberStatus = Literal["AVAILABLE", "RESERVED", "SOLD"]
 OrderStatus = Literal[
@@ -49,7 +51,7 @@ class OrderCreate(BaseModel):
     buyer_name: str = Field(min_length=2, max_length=120)
     buyer_phone: str = Field(min_length=7, max_length=32)
     buyer_email: EmailStr | None = Field(default=None, max_length=254)
-    numbers: list[str] = Field(min_length=1, max_length=5)
+    numbers: list[str] = Field(min_length=1, max_length=MAX_ORDER_NUMBERS)
     privacy_consent: Literal[True]
 
     @field_validator("buyer_name")

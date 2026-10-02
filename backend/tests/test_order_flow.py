@@ -26,6 +26,8 @@ from app.core.config import BACKEND_ROOT, Settings, settings
 from app.core.dependencies import get_current_admin_user, require_super_admin
 from app.api.routes.admin import router as admin_router
 from app.api.routes.public import router as public_router
+from app.core.limits import MAX_ORDER_NUMBERS
+from app.core.rate_limiter import InMemoryRateLimiter
 from app.db.base import Base
 from app.db.seed import seed_numbers
 from app.models.audit_log import AuditLog
@@ -72,6 +74,17 @@ class SettingsTests(unittest.TestCase):
             self.make_settings().cors_origins,
             ["http://localhost:5173", "http://127.0.0.1:5173"],
         )
+
+    def test_order_rate_limit_settings_must_be_positive(self) -> None:
+        defaults = self.make_settings()
+        self.assertEqual(defaults.RATE_LIMIT_ORDERS, 5)
+        self.assertEqual(defaults.RATE_LIMIT_WINDOW_SECONDS, 600)
+
+        for name in ("RATE_LIMIT_ORDERS", "RATE_LIMIT_WINDOW_SECONDS"):
+            with self.subTest(setting=name):
+                for invalid in (0, -1):
+                    with self.assertRaises(ValidationError):
+                        self.make_settings(**{name: invalid})
 
     def test_production_requires_real_https_origins(self) -> None:
         for origins in ("", "http://localhost:5173", "https://localhost:5173", "https://example.com/path"):
@@ -203,38 +216,47 @@ class OrderFlowTests(unittest.TestCase):
         self.assertTrue(all(number.current_order_id == order.id for number in numbers))
 
     def test_duplicate_and_out_of_range_numbers_are_rejected(self) -> None:
+        self.assertEqual(MAX_ORDER_NUMBERS, 5)
+        for count in (1, MAX_ORDER_NUMBERS):
+            request = OrderCreate(
+                buyer_name="Ana Pérez",
+                buyer_phone="3001234567",
+                numbers=[str(580 + index) for index in range(count)],
+                privacy_consent=True,
+            )
+            self.assertEqual(len(request.numbers), count)
 
         with self.assertRaises(ValidationError):
             OrderCreate(
-            buyer_name="Ana",
-            buyer_phone="3001234567",
-            numbers=["582", "582"],
-            privacy_consent=True,
-        )
+                buyer_name="Ana",
+                buyer_phone="3001234567",
+                numbers=["582", "582"],
+                privacy_consent=True,
+            )
 
         with self.assertRaises(ValidationError):
             OrderCreate(
-            buyer_name="Ana",
-            buyer_phone="3001234567",
-            numbers=["099"],
-            privacy_consent=True,
-        )
+                buyer_name="Ana",
+                buyer_phone="3001234567",
+                numbers=["099"],
+                privacy_consent=True,
+            )
 
         with self.assertRaises(ValidationError):
             OrderCreate(
-            buyer_name="Ana",
-            buyer_phone="3001234567",
-            numbers=["1000"],
-            privacy_consent=True,
-        )
+                buyer_name="Ana",
+                buyer_phone="3001234567",
+                numbers=["1000"],
+                privacy_consent=True,
+            )
 
         with self.assertRaises(ValidationError):
             OrderCreate(
-            buyer_name="Ana",
-            buyer_phone="3001234567",
-            numbers=["100", "101", "102", "103", "104", "105"],
-            privacy_consent=True,
-        )
+                buyer_name="Ana",
+                buyer_phone="3001234567",
+                numbers=["100", "101", "102", "103", "104", "105"],
+                privacy_consent=True,
+            )
 
     def test_second_buyer_cannot_claim_a_reserved_number(self) -> None:
         self.make_order(["582"])
@@ -539,6 +561,31 @@ class OrderFlowTests(unittest.TestCase):
         self.assertEqual(count, 900)
         self.assertEqual(numbers, {str(number) for number in range(100, 1000)})
         self.assertEqual(admins, 1)
+
+
+class InMemoryRateLimiterTests(unittest.TestCase):
+    def test_allows_limit_then_returns_retry_after_until_window_expires(self) -> None:
+        now = 100.0
+        limiter = InMemoryRateLimiter(5, 600, clock=lambda: now)
+
+        for _ in range(5):
+            self.assertIsNone(limiter.consume("203.0.113.1"))
+        self.assertEqual(limiter.consume("203.0.113.1"), 600)
+
+        now += 600
+        self.assertIsNone(limiter.consume("203.0.113.1"))
+
+    def test_separates_keys_and_handles_concurrent_requests_atomically(self) -> None:
+        from concurrent.futures import ThreadPoolExecutor
+
+        limiter = InMemoryRateLimiter(5, 600, clock=lambda: 100.0)
+        self.assertIsNone(limiter.consume("203.0.113.1"))
+        self.assertIsNone(limiter.consume("203.0.113.2"))
+
+        with ThreadPoolExecutor(max_workers=20) as pool:
+            results = list(pool.map(lambda _index: limiter.consume("198.51.100.1"), range(20)))
+        self.assertEqual(sum(result is None for result in results), 5)
+        self.assertEqual(sum(result is not None for result in results), 15)
 
 
 class MigrationTests(unittest.TestCase):

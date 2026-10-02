@@ -28,6 +28,8 @@ class Settings(BaseSettings):
 
     RAFFLE_ID: int = 1
     RESERVATION_EXPIRE_MINUTES: int = 15
+    RATE_LIMIT_ORDERS: int = 5
+    RATE_LIMIT_WINDOW_SECONDS: int = 600
     CORS_ORIGINS: str = ""
     MAX_RECEIPT_SIZE_BYTES: int = 5 * 1024 * 1024
     RECEIPT_STORAGE_BACKEND: str = "local"
@@ -54,6 +56,8 @@ class Settings(BaseSettings):
     @field_validator(
         "ADMIN_SESSION_DAYS",
         "RESERVATION_EXPIRE_MINUTES",
+        "RATE_LIMIT_ORDERS",
+        "RATE_LIMIT_WINDOW_SECONDS",
         "ORDER_RECOVERY_GRACE_MINUTES",
         "PAYMENT_REVIEW_HOURS",
         "MAX_RECEIPT_SIZE_BYTES",

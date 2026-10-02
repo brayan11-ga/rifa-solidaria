@@ -15,7 +15,9 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 
 from app.core.config import settings
+from app.core.rate_limiter import InMemoryRateLimiter
 from app.core.security import get_password_hash
+from app.api.routes import public as public_routes
 from app.db.base import Base
 from app.db.session import get_db
 from app.main import app
@@ -50,6 +52,11 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClie
             )
         )
     monkeypatch.setattr(settings, "RECEIPT_STORAGE_DIR", tmp_path / "private-receipts")
+    monkeypatch.setattr(
+        public_routes,
+        "order_creation_rate_limiter",
+        InMemoryRateLimiter(settings.RATE_LIMIT_ORDERS, settings.RATE_LIMIT_WINDOW_SECONDS),
+    )
 
     def override_get_db():
         with test_sessions() as db:
@@ -92,6 +99,131 @@ def test_order_recovery_without_cookie_is_a_controlled_not_found(client: TestCli
     response = client.get("/api/orders/recovery")
     assert response.status_code == 404
     assert response.json() == {"detail": "No recoverable order"}
+
+
+def test_public_order_accepts_one_and_five_numbers_and_rejects_six_atomically(client: TestClient) -> None:
+    def payload(numbers: list[str]) -> dict[str, object]:
+        return {
+            "buyer_name": "Ana Pérez",
+            "buyer_phone": "3001234567",
+            "numbers": numbers,
+            "privacy_consent": True,
+        }
+
+    one = client.post("/api/orders", json=payload(["200"]))
+    five = client.post("/api/orders", json=payload(["201", "202", "203", "204", "205"]))
+    rejected = client.post("/api/orders", json=payload(["206", "207", "208", "209", "210", "211"]))
+
+    assert one.status_code == 201
+    assert five.status_code == 201
+    assert rejected.status_code == 422
+    with client.app.state.test_sessions() as db:
+        assert db.query(Order).count() == 2
+        assert len(db.get(Order, five.json()["id"]).items) == 5
+    available = {item["number"]: item["status"] for item in client.get("/api/raffles/1/numbers").json()}
+    assert all(available[number] == "AVAILABLE" for number in ("206", "207", "208", "209", "210", "211"))
+
+
+def test_order_creation_rate_limit_is_per_client_and_only_applies_to_post(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(public_routes, "order_creation_rate_limiter", InMemoryRateLimiter(5, 600))
+    for number in range(220, 225):
+        response = client.post(
+            "/api/orders",
+            json={"buyer_name": "Ana Pérez", "buyer_phone": "3001234567", "numbers": [str(number)], "privacy_consent": True},
+        )
+        assert response.status_code == 201
+
+    limited = client.post(
+        "/api/orders",
+        json={"buyer_name": "Ana Pérez", "buyer_phone": "3001234567", "numbers": ["225"], "privacy_consent": True},
+    )
+    assert limited.status_code == 429
+    assert int(limited.headers["retry-after"]) > 0
+    assert client.get("/api/raffles/1/numbers").status_code == 200
+    with client.app.state.test_sessions() as db:
+        assert db.query(Order).count() == 5
+        assert db.query(RaffleNumber).filter_by(raffle_id=1, number="225").one().status == "AVAILABLE"
+
+
+def test_production_rate_limit_uses_cloudflare_ip_only_after_proxy_validation(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    proxy_secret = "test-proxy-secret-with-more-than-32-bytes"
+    monkeypatch.setattr(settings, "ENVIRONMENT", "production")
+    monkeypatch.setattr(settings, "RIFA_PROXY_SECRET", proxy_secret)
+    monkeypatch.setattr(public_routes, "order_creation_rate_limiter", InMemoryRateLimiter(1, 600))
+    payload = lambda number: {
+        "buyer_name": "Ana Pérez",
+        "buyer_phone": "3001234567",
+        "numbers": [str(number)],
+        "privacy_consent": True,
+    }
+
+    rejected_proxy = client.post(
+        "/api/orders",
+        json=payload(230),
+        headers={"CF-Connecting-IP": "198.51.100.44", "X-Rifa-Proxy-Secret": "incorrect"},
+    )
+    assert rejected_proxy.status_code == 403
+
+    trusted_ip_headers = {
+        "CF-Connecting-IP": "198.51.100.44",
+        "X-Forwarded-For": "198.51.100.99",
+        "X-Rifa-Proxy-Secret": proxy_secret,
+    }
+    first = client.post("/api/orders", json=payload(231), headers=trusted_ip_headers)
+    second_same_ip = client.post("/api/orders", json=payload(232), headers=trusted_ip_headers)
+    other_ip = client.post(
+        "/api/orders",
+        json=payload(233),
+        headers={"CF-Connecting-IP": "198.51.100.45", "X-Rifa-Proxy-Secret": proxy_secret},
+    )
+    assert first.status_code == 201
+    assert second_same_ip.status_code == 429
+    assert other_ip.status_code == 201
+    with client.app.state.test_sessions() as db:
+        assert db.query(Order).count() == 2
+        assert db.query(RaffleNumber).filter_by(raffle_id=1, number="232").one().status == "AVAILABLE"
+
+
+def test_production_rejects_missing_or_invalid_cloudflare_ip_without_creating_order(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "ENVIRONMENT", "production")
+    proxy_secret = "test-proxy-secret-with-more-than-32-bytes"
+    monkeypatch.setattr(settings, "RIFA_PROXY_SECRET", proxy_secret)
+    payload = {
+        "buyer_name": "Ana Pérez",
+        "buyer_phone": "3001234567",
+        "numbers": ["235"],
+        "privacy_consent": True,
+    }
+
+    missing_ip = client.post("/api/orders", json=payload, headers={"X-Rifa-Proxy-Secret": proxy_secret})
+    invalid_ip = client.post(
+        "/api/orders",
+        json=payload,
+        headers={"X-Rifa-Proxy-Secret": proxy_secret, "CF-Connecting-IP": "not-an-ip"},
+    )
+    assert missing_ip.status_code == 400
+    assert invalid_ip.status_code == 400
+    with client.app.state.test_sessions() as db:
+        assert db.query(Order).count() == 0
+        assert db.query(RaffleNumber).filter_by(raffle_id=1, number="235").one().status == "AVAILABLE"
+
+
+def test_production_order_without_proxy_secret_is_rejected_before_reserving(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(settings, "ENVIRONMENT", "production")
+    monkeypatch.setattr(settings, "RIFA_PROXY_SECRET", "test-proxy-secret-with-more-than-32-bytes")
+    response = client.post(
+        "/api/orders",
+        json={"buyer_name": "Ana Pérez", "buyer_phone": "3001234567", "numbers": ["234"], "privacy_consent": True},
+        headers={"CF-Connecting-IP": "198.51.100.46"},
+    )
+    assert response.status_code == 403
+    with client.app.state.test_sessions() as db:
+        assert db.query(Order).count() == 0
+        assert db.query(RaffleNumber).filter_by(raffle_id=1, number="234").one().status == "AVAILABLE"
 
 
 def test_clear_recovery_does_not_release_or_forget_an_active_reservation(client: TestClient) -> None:
@@ -560,6 +692,7 @@ def test_order_cookie_is_secure_in_production(client: TestClient, monkeypatch: p
         },
         headers={
             "X-Rifa-Proxy-Secret": "test-proxy-secret-with-more-than-32-bytes",
+            "CF-Connecting-IP": "198.51.100.47",
         },
     )
 

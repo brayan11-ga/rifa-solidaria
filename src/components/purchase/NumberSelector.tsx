@@ -1,5 +1,7 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
 import type { RaffleNumber } from "../../types/purchase";
+import { MAX_ORDER_NUMBERS } from "../../config/purchase";
+import { toggleNumberSelection } from "../../utils/numberSelection";
 import styles from "./NumberSelector.module.css";
 import { NumberGrid } from "./NumberGrid";
 import { NumberBlockNavigation } from "./NumberBlockNavigation";
@@ -28,10 +30,7 @@ export function NumberSelector({
   const [blockIndex, setBlockIndex] = useState(0);
 
   const handleSelect = (number: string, status: RaffleNumber["status"]) => {
-    setSelectedNumbers((current) => {
-      if (current.includes(number)) return current.filter((item) => item !== number);
-      return status === "AVAILABLE" ? [...current, number] : current;
-    });
+    setSelectedNumbers((current) => toggleNumberSelection(current, number, status, MAX_ORDER_NUMBERS));
   };
 
   const blockStart = 100 + blockIndex * 100;
@@ -53,7 +52,7 @@ export function NumberSelector({
       <h1 id="number-selector-title" className={styles.title}>Elige tus números</h1>
       <p className={styles.description}>
         Cada número cuesta <strong>{pricePerNumber.toLocaleString("es-CO")} COP</strong>.
-        Elige uno o varios números disponibles.
+        Elige hasta {MAX_ORDER_NUMBERS} números disponibles.
       </p>
 
       <div className={styles.controls}>
@@ -102,12 +101,19 @@ export function NumberSelector({
 
       <NumberBlockNavigation blockIndex={blockIndex} onChange={setBlockIndex} />
 
+      <p className={styles.selectionLimit} role="status" aria-live="polite">
+        {selectedNumbers.length >= MAX_ORDER_NUMBERS
+          ? `Alcanzaste el máximo de ${MAX_ORDER_NUMBERS} números. Quita uno si quieres elegir otro.`
+          : `Puedes elegir hasta ${MAX_ORDER_NUMBERS} números. ${selectedNumbers.length} de ${MAX_ORDER_NUMBERS} seleccionados.`}
+      </p>
+
       {filteredNumbers.length === 0 ? (
         <p className={styles.empty} role="status">No hay números que coincidan en este bloque.</p>
       ) : (
         <NumberGrid
           numbers={filteredNumbers}
           selectedNumbers={selectedNumbers}
+          selectionLimitReached={selectedNumbers.length >= MAX_ORDER_NUMBERS}
           onSelect={handleSelect}
           ariaLabel={`Números del ${blockStart} al ${Math.min(blockStart + 99, 999)}`}
         />
