@@ -33,28 +33,24 @@ export default function AdminDashboard() {
   }, []);
 
   if (error) return <p className={styles.error} role="alert">{error}</p>;
-  if (!stats) return <AdminDashboardSkeleton cardCount={user.role === "SUPER_ADMIN" ? 6 : 4} />;
+  if (!stats) return <AdminDashboardSkeleton cardCount={6} />;
 
-  const cards: Array<{ label: string; value: string | number; highlight?: boolean }> = user.role === "SUPER_ADMIN"
-    ? [
-        { label: "Recaudo aprobado", value: `${stats.total_revenue.toLocaleString("es-CO")} COP` },
-        { label: "Órdenes por revisar", value: stats.pending_orders, highlight: true },
-        { label: "Números disponibles", value: stats.available_numbers },
-        { label: "Números vendidos", value: stats.sold_numbers },
-        { label: "Números reservados", value: stats.pending_numbers + stats.active_reservations },
-        { label: "Ventas aprobadas", value: stats.approved_sales },
-      ]
-    : [
-        { label: "Números disponibles", value: stats.available_numbers },
-        { label: "Números vendidos", value: stats.sold_numbers },
-        { label: "Mis ventas registradas", value: stats.approved_sales },
-        { label: "Total de mis ventas", value: `${stats.total_revenue.toLocaleString("es-CO")} COP` },
-      ];
+  const cards: Array<{ label: string; value: string | number; highlight?: boolean }> = [
+    { label: "Órdenes por revisar", value: stats.pending_orders, highlight: stats.pending_orders > 0 },
+    { label: "Números apartados o en revisión", value: stats.pending_numbers + stats.active_reservations },
+    { label: "Números disponibles", value: stats.available_numbers },
+    { label: "Números vendidos", value: stats.sold_numbers },
+    { label: "Ventas aprobadas", value: stats.approved_sales },
+    { label: "Recaudo aprobado", value: `${stats.total_revenue.toLocaleString("es-CO")} COP` },
+  ];
 
   return (
     <section aria-labelledby="admin-dashboard-title">
       <h1 id="admin-dashboard-title" className={styles.pageTitle}>Resumen de la rifa</h1>
-      <Link className={styles.sellAction} to="/admin/sales/manual">Vender números</Link>
+      <div className={styles.dashboardActions}>
+        <Link className={styles.sellAction} to="/admin/orders">Ver órdenes y participantes</Link>
+        <Link className={styles.dashboardSecondaryAction} to="/admin/sales">Ventas y apartados</Link>
+      </div>
       <div className={styles.cardGrid}>
         {cards.map((card) => (
           <article key={card.label} className={`${styles.card} ${card.highlight ? styles.highlightCard : ""}`}>
@@ -65,7 +61,7 @@ export default function AdminDashboard() {
       </div>
       <section className={styles.activitySection} aria-labelledby="activity-title">
         <div className={styles.sectionHeading}>
-          <h2 id="activity-title">Actividad reciente</h2>
+          <h2 id="activity-title">{user.role === "SUPER_ADMIN" ? "Actividad reciente" : "Mi actividad reciente"}</h2>
           {user.role === "SUPER_ADMIN" && <Link className={styles.tableLink} to="/admin/audit">Ver toda la actividad</Link>}
         </div>
         {stats.recent_activity.length === 0 ? <p>Aún no hay actividad para mostrar.</p> : (

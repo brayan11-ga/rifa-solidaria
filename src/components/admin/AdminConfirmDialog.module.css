@@ -1,0 +1,23 @@
+.confirmation { display: grid; gap: 1.25rem; }
+.heading { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 0.9rem; padding-right: 2.6rem; }
+.heading h2 { margin: 0; color: var(--color-primary-dark); font-size: clamp(1.2rem, 2.4vw, 1.55rem); line-height: 1.25; }
+.heading p { margin: 0.45rem 0 0; color: var(--color-text-muted); line-height: 1.55; }
+.icon { display: grid; width: 46px; height: 46px; flex: none; place-items: center; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-background); color: var(--color-primary); }
+.danger .icon { border-color: color-mix(in srgb, var(--color-error) 24%, white); background: color-mix(in srgb, var(--color-error) 8%, white); color: var(--color-error); }
+.positive .icon { border-color: color-mix(in srgb, var(--color-success) 24%, white); background: color-mix(in srgb, var(--color-success) 8%, white); color: var(--color-success); }
+.details { display: grid; gap: 0.35rem; padding: 0.9rem 1rem; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-background); color: var(--color-text); line-height: 1.5; }
+.details p { margin: 0; }
+.error { margin: 0; padding: 0.8rem 0.9rem; border-radius: 10px; background: color-mix(in srgb, var(--color-error) 8%, white); color: var(--color-error); }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.75rem; }
+.cancelButton, .confirmButton { min-height: 48px; padding: 0.7rem 1rem; border: 1px solid var(--color-border); border-radius: 10px; font: inherit; font-weight: 750; cursor: pointer; }
+.cancelButton { background: var(--color-surface); color: var(--color-primary); }
+.confirmButton { border-color: var(--color-primary); background: var(--color-primary); color: white; }
+.confirmButton.danger { border-color: var(--color-error); background: var(--color-error); }
+.confirmButton.positive { border-color: var(--color-success); background: var(--color-success); }
+.cancelButton:focus-visible, .confirmButton:focus-visible { outline: 3px solid color-mix(in srgb, var(--color-accent) 65%, white); outline-offset: 2px; }
+.cancelButton:disabled, .confirmButton:disabled { opacity: 0.58; cursor: wait; }
+
+@media (max-width: 600px) {
+  .actions { flex-direction: column-reverse; }
+  .cancelButton, .confirmButton { width: 100%; }
+}

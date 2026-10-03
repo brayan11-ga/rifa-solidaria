@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 import { api, getApiErrorMessage } from "../../api";
-import type { AdminOrderSummary, OrderStatus } from "../../types/purchase";
+import type { AdminOrderSummary, AdminUser, OrderStatus } from "../../types/purchase";
 import { AdminRecordListSkeleton } from "../../components/skeletons/LoadingSkeletons";
 import { orderStatusClass, orderStatusLabel } from "../../utils/orderStatus";
 import styles from "./Admin.module.css";
@@ -17,14 +17,19 @@ const filters: Array<{ value: OrderStatus | "ALL"; label: string }> = [
   { value: "EXPIRED", label: "Vencidas" },
   { value: "CANCELLED", label: "Canceladas" },
 ];
+const PAGE_SIZE = 50;
 
 export default function AdminOrders() {
+  const user = useOutletContext<AdminUser>();
   const [orders, setOrders] = useState<AdminOrderSummary[]>([]);
-  const [filter, setFilter] = useState<OrderStatus | "ALL">("PENDING_REVIEW");
+  const [filter, setFilter] = useState<OrderStatus | "ALL">("ALL");
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
+  const [offset, setOffset] = useState(0);
   const [searchRevision, setSearchRevision] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -32,31 +37,50 @@ export default function AdminOrders() {
     const params = new URLSearchParams();
     if (filter !== "ALL") params.set("order_status", filter);
     if (search) params.set("search", search);
+    params.set("limit", String(PAGE_SIZE));
+    params.set("offset", String(offset));
     const query = params.size ? `?${params.toString()}` : "";
     api.get<AdminOrderSummary[]>(`/admin/orders${query}`)
-      .then((response) => { if (active) setOrders(response.data); })
+      .then((response) => {
+        if (!active) return;
+        setOrders((current) => offset === 0
+          ? response.data
+          : [...current, ...response.data.filter((item) => !current.some((existing) => existing.id === item.id))]);
+        setHasMore(response.data.length === PAGE_SIZE);
+      })
       .catch((requestError: unknown) => { if (active) setError(getApiErrorMessage(requestError, "No fue posible cargar las órdenes.")); })
-      .finally(() => { if (active) setLoading(false); });
+      .finally(() => {
+        if (!active) return;
+        setLoading(false);
+        setLoadingMore(false);
+      });
     return () => { active = false; };
-  }, [filter, search, searchRevision]);
+  }, [filter, offset, search, searchRevision]);
 
   const submitSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setLoading(true);
     setError("");
     setSearch(searchInput.trim());
+    setOrders([]);
+    setHasMore(false);
+    setOffset(0);
     setSearchRevision((current) => current + 1);
   };
 
   const changeFilter = (value: OrderStatus | "ALL") => {
     setLoading(true);
     setError("");
+    setOrders([]);
+    setHasMore(false);
+    setOffset(0);
     setFilter(value);
   };
 
   return (
     <section aria-labelledby="admin-orders-title">
-      <h1 id="admin-orders-title" className={styles.pageTitle}>Órdenes de compra</h1>
+      <h1 id="admin-orders-title" className={styles.pageTitle}>Órdenes y participantes</h1>
+      {user.role === "ADMIN" && <p className={styles.helperText}>Tienes acceso de consulta a las órdenes de toda la rifa. Las acciones para modificar o confirmar pagos siguen limitadas por tu rol.</p>}
       <form className={styles.orderSearch} onSubmit={submitSearch} role="search">
         <label htmlFor="admin-order-search">Buscar por código, nombre, teléfono o número</label>
         <div>
@@ -88,6 +112,14 @@ export default function AdminOrders() {
             );
           })}
         </ul>
+      )}
+      {!loading && hasMore && (
+        <div className={styles.paginationActions}>
+          <p className={styles.recordMuted}>Se muestran {orders.length} órdenes. Puedes cargar el siguiente grupo.</p>
+          <button type="button" className={styles.secondaryButton} disabled={loadingMore} onClick={() => { setLoadingMore(true); setOffset((current) => current + PAGE_SIZE); }}>
+            {loadingMore ? "Cargando…" : `Cargar siguientes ${PAGE_SIZE}`}
+          </button>
+        </div>
       )}
     </section>
   );

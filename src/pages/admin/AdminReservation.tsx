@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Link, useOutletContext } from "react-router-dom";
+import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import { api, getApiErrorMessage } from "../../api";
 import { raffleSite } from "../../config/site";
+import { AdminDialog } from "../../components/admin/AdminDialog";
 import { ManualSaleNumberSelector } from "../../components/admin/ManualSaleNumberSelector";
 import { ManualSaleSelectorSkeleton } from "../../components/skeletons/LoadingSkeletons";
 import type { AdminReservationCreated, AdminUser, Raffle, RaffleNumber } from "../../types/purchase";
@@ -20,6 +21,7 @@ function formatDeadline(value: string | null): string {
 
 export default function AdminReservation() {
   const user = useOutletContext<AdminUser>();
+  const navigate = useNavigate();
   const [numbers, setNumbers] = useState<RaffleNumber[]>([]);
   const [raffle, setRaffle] = useState<Raffle | null>(null);
   const [selectedNumbers, setSelectedNumbers] = useState<string[]>([]);
@@ -94,12 +96,13 @@ export default function AdminReservation() {
     }
   };
 
-  if (loading) return <ManualSaleSelectorSkeleton />;
-  if (!raffle) return <section><h1 className={styles.pageTitle}>Crear apartado</h1><p className={styles.error} role="alert">{error || "No se encontró la rifa."}</p></section>;
+  if (loading) return <AdminDialog open title="Crear apartado" closeDisabled={working} onClose={() => navigate("/admin/sales")}><ManualSaleSelectorSkeleton /></AdminDialog>;
+  if (!raffle) return <AdminDialog open title="Crear apartado" onClose={() => navigate("/admin/sales")}><section><h1 className={styles.pageTitle}>Crear apartado</h1><p className={styles.error} role="alert">{error || "No se encontró la rifa."}</p></section></AdminDialog>;
 
   if (created) {
     const order = created.order;
     return (
+      <AdminDialog open title="Apartado creado" onClose={() => navigate("/admin/sales")}>
       <section className={styles.detailCard} aria-labelledby="admin-reservation-created">
         <p className={styles.successKicker}>APARTADO · PAGO PENDIENTE</p>
         <h1 id="admin-reservation-created" className={styles.pageTitle}>Apartado creado</h1>
@@ -123,15 +126,32 @@ export default function AdminReservation() {
           )}
         </div>
       </section>
+      </AdminDialog>
     );
   }
 
   return (
+    <AdminDialog open title="Crear apartado" closeDisabled={working} onClose={() => navigate("/admin/sales")}>
     <section aria-busy={working}>
       <h1 className={styles.pageTitle}>Crear apartado</h1>
       <p className={styles.helperText}>Apartar no significa vender ni participar. La persona debe pagar y tener el pago confirmado antes del sorteo.</p>
       {error && <p className={styles.error} role="alert">{error}</p>}
-      {step === 1 ? (
+      {confirmOpen ? (
+        <section className={styles.reservationReview} aria-labelledby="reservation-confirm-title">
+          <h2 id="reservation-confirm-title">¿Crear este apartado?</h2>
+          <p><strong>Persona:</strong> {buyer.buyer_name}</p>
+          <p><strong>Teléfono:</strong> {buyer.buyer_phone}</p>
+          {buyer.buyer_email.trim() && <p><strong>Correo:</strong> {buyer.buyer_email}</p>}
+          <p><strong>Números:</strong> {[...selectedNumbers].sort().join(" · ")}</p>
+          <p><strong>Total:</strong> {(selectedNumbers.length * raffle.price_per_number).toLocaleString("es-CO")} COP</p>
+          <p><strong>Vencimiento:</strong> inicio del {raffleSite.drawDate}, hora de Colombia.</p>
+          <p>Quedará como <strong>APARTADO — PAGO PENDIENTE</strong>. No se marcará como vendido.</p>
+          <div className={styles.manualActions}>
+            <button type="button" className={styles.secondaryButton} onClick={() => setConfirmOpen(false)} disabled={working}>Volver al formulario</button>
+            <button type="button" className={styles.approveButton} onClick={() => void createReservation()} disabled={working}>{working ? "Creando apartado…" : "Crear apartado"}</button>
+          </div>
+        </section>
+      ) : step === 1 ? (
         <>
           <ManualSaleNumberSelector numbers={numbers} selectedNumbers={selectedNumbers} onSelect={toggleNumber} maxNumbers={5} purpose="reservation" />
           <div className={styles.manualActions}>
@@ -168,24 +188,7 @@ export default function AdminReservation() {
           </div>
         </form>
       )}
-      {confirmOpen && (
-        <div className={styles.actionModalBackdrop}>
-          <section className={styles.actionModal} role="dialog" aria-modal="true" aria-labelledby="reservation-confirm-title">
-            <h2 id="reservation-confirm-title">¿Crear este apartado?</h2>
-            <p><strong>Persona:</strong> {buyer.buyer_name}</p>
-            <p><strong>Teléfono:</strong> {buyer.buyer_phone}</p>
-            {buyer.buyer_email.trim() && <p><strong>Correo:</strong> {buyer.buyer_email}</p>}
-            <p><strong>Números:</strong> {[...selectedNumbers].sort().join(" · ")}</p>
-            <p><strong>Total:</strong> {(selectedNumbers.length * raffle.price_per_number).toLocaleString("es-CO")} COP</p>
-            <p><strong>Vencimiento:</strong> inicio del {raffleSite.drawDate}, hora de Colombia.</p>
-            <p>Quedará como <strong>APARTADO — PAGO PENDIENTE</strong>. No se marcará como vendido.</p>
-            <div className={styles.manualActions}>
-              <button type="button" className={styles.secondaryButton} onClick={() => setConfirmOpen(false)} disabled={working}>Cancelar</button>
-              <button type="button" className={styles.approveButton} onClick={() => void createReservation()} disabled={working}>{working ? "Creando apartado…" : "Crear apartado"}</button>
-            </div>
-          </section>
-        </div>
-      )}
     </section>
+    </AdminDialog>
   );
 }

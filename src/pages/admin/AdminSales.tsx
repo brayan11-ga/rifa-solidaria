@@ -1,18 +1,22 @@
 import { useCallback, useEffect, useState } from "react";
-import { useOutletContext } from "react-router-dom";
+import { Link, Outlet, useLocation, useOutletContext } from "react-router-dom";
 import { api, getApiErrorMessage } from "../../api";
 import type { AdminOrder, AdminReservationRecoveryLink, AdminUser } from "../../types/purchase";
+import { AdminConfirmDialog } from "../../components/admin/AdminConfirmDialog";
 import { AdminRecordListSkeleton } from "../../components/skeletons/LoadingSkeletons";
 import { OrderManagementActions } from "../../components/admin/OrderManagementActions";
 import styles from "./Admin.module.css";
 
 export default function AdminSales() {
   const actor = useOutletContext<AdminUser>();
+  const location = useLocation();
   const [sales, setSales] = useState<AdminOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [recoveryLinks, setRecoveryLinks] = useState<Record<number, string>>({});
   const [issuingFor, setIssuingFor] = useState<number | null>(null);
+  const [saleForNewLink, setSaleForNewLink] = useState<AdminOrder | null>(null);
+  const [recoveryLinkError, setRecoveryLinkError] = useState("");
 
   const loadSales = useCallback(async () => {
     try {
@@ -29,19 +33,22 @@ export default function AdminSales() {
   useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect -- Load the authenticated admin's records from the server on entry.
     void loadSales();
-  }, [loadSales]);
+  }, [loadSales, location.key]);
 
-  const issueRecoveryLink = async (sale: AdminOrder) => {
-    if (!window.confirm(`Generar un nuevo enlace para ${sale.public_code}? El enlace anterior dejará de funcionar.`)) return;
+  const issueRecoveryLink = async () => {
+    if (!saleForNewLink) return;
+    const sale = saleForNewLink;
     setIssuingFor(sale.id);
+    setRecoveryLinkError("");
     setError("");
     try {
       const response = await api.post<AdminReservationRecoveryLink>(`/admin/orders/${sale.id}/recovery-link`);
       const link = new URL("/continuar-reserva", window.location.origin);
       link.hash = `${response.data.public_code}.${response.data.recovery_token}`;
       setRecoveryLinks((current) => ({ ...current, [sale.id]: link.toString() }));
+      setSaleForNewLink(null);
     } catch (requestError: unknown) {
-      setError(getApiErrorMessage(requestError, "No se pudo generar un nuevo enlace."));
+      setRecoveryLinkError(getApiErrorMessage(requestError, "No se pudo generar un nuevo enlace."));
     } finally {
       setIssuingFor(null);
     }
@@ -59,10 +66,15 @@ export default function AdminSales() {
 
   return (
     <section aria-labelledby="admin-sales-title">
-      <h1 id="admin-sales-title" className={styles.pageTitle}>{actor.role === "SUPER_ADMIN" ? "Ventas y apartados manuales" : "Mis ventas y apartados"}</h1>
+      <h1 id="admin-sales-title" className={styles.pageTitle}>{actor.role === "SUPER_ADMIN" ? "Ventas y apartados" : "Mis ventas y apartados"}</h1>
+      <p className={styles.helperText}>{actor.role === "SUPER_ADMIN" ? "Consulta los registros manuales y crea una venta o un apartado." : "Consulta tus registros y crea una venta o un apartado."} Cada operación conserva su propio historial.</p>
+      <div className={styles.operationActions}>
+        <Link className={styles.primaryButton} to="manual">Registrar venta manual</Link>
+        <Link className={styles.secondaryButton} to="reservations/new">Crear apartado</Link>
+      </div>
       {error && <p className={styles.error} role="alert">{error}</p>}
       {loading ? <AdminRecordListSkeleton label="Cargando ventas" count={4} /> : sales.length === 0 ? (
-        <div className={styles.detailCard}><p>Todavía no has registrado ventas ni apartados.</p></div>
+        <div className={styles.detailCard}><p>{actor.role === "SUPER_ADMIN" ? "No hay ventas ni apartados manuales registrados." : "Todavía no has registrado ventas ni apartados."}</p></div>
       ) : (
         <ul className={styles.recordList}>
           {sales.map((sale) => (
@@ -80,7 +92,7 @@ export default function AdminSales() {
               )}
               {sale.status === "RESERVATION" && (
                 <div className={styles.manualActions}>
-                  <button type="button" className={styles.secondaryButton} disabled={issuingFor !== null} onClick={() => void issueRecoveryLink(sale)}>
+                  <button type="button" className={styles.secondaryButton} disabled={issuingFor !== null} onClick={() => { setRecoveryLinkError(""); setSaleForNewLink(sale); }}>
                     {issuingFor === sale.id ? "Generando enlace…" : "Volver a generar enlace"}
                   </button>
                 </div>
@@ -97,6 +109,25 @@ export default function AdminSales() {
           ))}
         </ul>
       )}
+      <Outlet context={actor} />
+      <AdminConfirmDialog
+        open={saleForNewLink !== null}
+        title="¿Renovar el enlace del apartado?"
+        description="La persona recibirá un enlace nuevo para continuar con su apartado."
+        confirmLabel="Renovar enlace"
+        busyLabel="Generando enlace…"
+        busy={issuingFor !== null}
+        error={recoveryLinkError}
+        onCancel={() => { setSaleForNewLink(null); setRecoveryLinkError(""); }}
+        onConfirm={issueRecoveryLink}
+      >
+        {saleForNewLink && <>
+          <p><strong>Boleta:</strong> {saleForNewLink.public_code}</p>
+          <p><strong>Persona:</strong> {saleForNewLink.buyer_name}</p>
+          <p><strong>Números:</strong> {saleForNewLink.items.map((item) => item.number).join(" · ")}</p>
+          <p>El enlace anterior dejará de funcionar en cuanto se genere el nuevo.</p>
+        </>}
+      </AdminConfirmDialog>
     </section>
   );
 }

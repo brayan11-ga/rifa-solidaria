@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ManualSaleBuyerForm } from "../../components/admin/ManualSaleBuyerForm";
+import { AdminDialog } from "../../components/admin/AdminDialog";
 import { ManualSaleNumberSelector } from "../../components/admin/ManualSaleNumberSelector";
 import { ManualSaleSelectorSkeleton } from "../../components/skeletons/LoadingSkeletons";
 import { api, getApiErrorMessage } from "../../api";
@@ -11,6 +12,7 @@ import styles from "./Admin.module.css";
 const emptyBuyer = { buyer_name: "", buyer_phone: "", buyer_email: "", payment_method: "CASH" as const };
 
 export default function ManualSale() {
+  const navigate = useNavigate();
   const [numbers, setNumbers] = useState<RaffleNumber[]>([]);
   const [raffle, setRaffle] = useState<Raffle | null>(null);
   const [selectedNumbers, setSelectedNumbers] = useState<string[]>([]);
@@ -82,11 +84,12 @@ export default function ManualSale() {
     await loadData();
   };
 
-  if (loading) return <ManualSaleSelectorSkeleton />;
-  if (!raffle) return <section><h1 className={styles.pageTitle}>Venta manual</h1><p className={styles.error} role="alert">{error || "No se encontró la rifa."}</p><button className={styles.secondaryButton} onClick={() => { setLoading(true); void loadData(); }}>Intentar de nuevo</button></section>;
+  if (loading) return <AdminDialog open title="Registrar venta manual" closeDisabled={working} onClose={() => navigate("/admin/sales")}><ManualSaleSelectorSkeleton /></AdminDialog>;
+  if (!raffle) return <AdminDialog open title="Registrar venta manual" onClose={() => navigate("/admin/sales")}><section><h1 className={styles.pageTitle}>Venta manual</h1><p className={styles.error} role="alert">{error || "No se encontró la rifa."}</p><button className={styles.secondaryButton} onClick={() => { setLoading(true); void loadData(); }}>Intentar de nuevo</button></section></AdminDialog>;
 
   if (sale) {
     return (
+      <AdminDialog open title="Venta registrada" onClose={() => navigate("/admin/sales")}>
       <section aria-labelledby="sale-complete-title" className={styles.detailCard}>
         <p className={styles.successKicker}>Venta registrada</p>
         <h1 id="sale-complete-title" className={styles.pageTitle}>¡Listo! La venta quedó guardada.</h1>
@@ -102,10 +105,12 @@ export default function ManualSale() {
           <Link className={styles.secondaryButton} to="/admin/sales">Ver mis ventas</Link>
         </div>
       </section>
+      </AdminDialog>
     );
   }
 
   return (
+    <AdminDialog open title="Registrar venta manual" closeDisabled={working} onClose={() => navigate("/admin/sales")}>
     <section aria-busy={working}>
       <p className={styles.stepLabel}>Paso {step} de 2</p>
       {error && <p className={styles.error} role="alert">{error}</p>}
@@ -130,5 +135,6 @@ export default function ManualSale() {
         />
       )}
     </section>
+    </AdminDialog>
   );
 }

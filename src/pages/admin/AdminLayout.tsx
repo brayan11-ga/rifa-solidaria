@@ -1,13 +1,21 @@
 import { useEffect, useState } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Menu } from "lucide-react";
+import { Outlet, useNavigate } from "react-router-dom";
 import { api } from "../../api";
+import { AdminConfirmDialog } from "../../components/admin/AdminConfirmDialog";
 import type { AdminUser } from "../../types/purchase";
-import styles from "./Admin.module.css";
+import { AdminSidebar } from "../../components/admin/AdminSidebar";
+import styles from "./AdminShell.module.css";
 
 export default function AdminLayout() {
   const navigate = useNavigate();
   const [user, setUser] = useState<AdminUser | null>(null);
   const [loading, setLoading] = useState(true);
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [logoutOpen, setLogoutOpen] = useState(false);
+  const [logoutWorking, setLogoutWorking] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -30,32 +38,51 @@ export default function AdminLayout() {
   }, [navigate]);
 
   const logout = async () => {
+    setLogoutWorking(true);
+    setLogoutError("");
     try {
       await api.post("/admin/auth/logout");
       navigate("/admin/login", { replace: true });
     } catch {
-      // Keep the active page visible if the server could not revoke the session.
+      setLogoutError("No fue posible cerrar la sesión. Inténtalo de nuevo.");
+    } finally {
+      setLogoutWorking(false);
     }
   };
 
-  if (loading || !user) return <main className={styles.main} role="status">Verificando sesión…</main>;
+  if (loading || !user) return <main className={styles.loading} role="status">Verificando sesión…</main>;
 
   return (
-    <div className={styles.shell}>
-      <header className={styles.header}>
-        <span className={styles.brand}>Rifa Solidaria · Administración</span>
-        <nav className={styles.navigation} aria-label="Administración">
-          <NavLink to="/admin" end className={({ isActive }) => `${styles.navLink} ${isActive ? styles.activeNavLink : ""}`}>Resumen</NavLink>
-          <NavLink to="/admin/sales/manual" className={({ isActive }) => `${styles.navLink} ${styles.saleNavLink} ${isActive ? styles.activeNavLink : ""}`}>Vender números</NavLink>
-          <NavLink to="/admin/reservations/new" className={({ isActive }) => `${styles.navLink} ${isActive ? styles.activeNavLink : ""}`}>Crear apartado</NavLink>
-          <NavLink to="/admin/sales" className={({ isActive }) => `${styles.navLink} ${isActive ? styles.activeNavLink : ""}`}>Mis ventas</NavLink>
-          {user.role === "SUPER_ADMIN" && <NavLink to="/admin/orders" className={({ isActive }) => `${styles.navLink} ${isActive ? styles.activeNavLink : ""}`}>Órdenes</NavLink>}
-          {user.role === "SUPER_ADMIN" && <NavLink to="/admin/admins" className={({ isActive }) => `${styles.navLink} ${isActive ? styles.activeNavLink : ""}`}>Administradores</NavLink>}
-          {user.role === "SUPER_ADMIN" && <NavLink to="/admin/audit" className={({ isActive }) => `${styles.navLink} ${isActive ? styles.activeNavLink : ""}`}>Actividad</NavLink>}
-          <button type="button" className={styles.logoutButton} onClick={() => void logout()}>Cerrar sesión</button>
-        </nav>
+    <div className={`${styles.shell} ${collapsed ? styles.collapsed : ""}`}>
+      <header className={styles.mobileHeader}>
+        <button type="button" className={styles.menuButton} aria-label="Abrir menú" aria-expanded={mobileOpen} aria-controls="admin-navigation" onClick={() => setMobileOpen(true)}>
+          <Menu size={21} aria-hidden="true" />
+        </button>
+        <strong>Rifa Solidaria</strong>
+        <span>Administración</span>
       </header>
+      <AdminSidebar
+        user={user}
+        collapsed={collapsed}
+        mobileOpen={mobileOpen}
+        onToggleCollapsed={() => setCollapsed((value) => !value)}
+        onCloseMobile={() => setMobileOpen(false)}
+        onLogout={() => { setLogoutError(""); setLogoutOpen(true); }}
+      />
       <main className={styles.main}><Outlet context={user} /></main>
+      <AdminConfirmDialog
+        open={logoutOpen}
+        title="¿Cerrar sesión?"
+        description="Se cerrará tu acceso al panel de administración en este dispositivo."
+        confirmLabel="Cerrar sesión"
+        busyLabel="Cerrando sesión…"
+        busy={logoutWorking}
+        error={logoutError}
+        onCancel={() => { setLogoutOpen(false); setLogoutError(""); }}
+        onConfirm={logout}
+      >
+        <p>Para volver a administrar la rifa, tendrás que iniciar sesión nuevamente.</p>
+      </AdminConfirmDialog>
     </div>
   );
 }

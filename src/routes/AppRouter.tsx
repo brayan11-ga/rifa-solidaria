@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { SuperAdminOnly } from "./SuperAdminOnly";
 
 const PublicLayout = lazy(() => import("../components/layout/PublicLayout"));
@@ -37,11 +37,13 @@ function AppRouter() {
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<AdminDashboard />} />
-          <Route path="sales/manual" element={<ManualSale />} />
-          <Route path="reservations/new" element={<AdminReservation />} />
-          <Route path="sales" element={<AdminSales />} />
-          <Route path="orders" element={<SuperAdminOnly><AdminOrders /></SuperAdminOnly>} />
-          <Route path="orders/:id" element={<SuperAdminOnly><AdminOrderDetail /></SuperAdminOnly>} />
+          <Route path="sales" element={<AdminSales />}>
+            <Route path="manual" element={<ManualSale />} />
+            <Route path="reservations/new" element={<AdminReservation />} />
+          </Route>
+          <Route path="reservations/new" element={<Navigate to="/admin/sales/reservations/new" replace />} />
+          <Route path="orders" element={<AdminOrders />} />
+          <Route path="orders/:id" element={<AdminOrderDetail />} />
           <Route path="admins" element={<SuperAdminOnly><AdminAdmins /></SuperAdminOnly>} />
           <Route path="audit" element={<SuperAdminOnly><AdminAudit /></SuperAdminOnly>} />
         </Route>

@@ -1,0 +1,64 @@
+.sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  width: 260px;
+  height: 100dvh;
+  flex-direction: column;
+  padding: 1rem 0.8rem;
+  border-right: 1px solid var(--color-border);
+  background: var(--color-surface);
+  transition: width 160ms ease;
+}
+
+.brandRow { display: flex; min-height: 56px; align-items: center; gap: 0.7rem; padding: 0 0.35rem; }
+.brandMark { display: grid; width: 38px; height: 38px; flex: 0 0 auto; place-items: center; border-radius: 12px; background: var(--color-primary); color: white; font-size: 0.82rem; font-weight: 900; }
+.brandName { display: grid; min-width: 0; color: var(--color-primary); font-size: 0.9rem; font-weight: 900; line-height: 1.2; }
+.brandName span { margin-top: 0.2rem; color: var(--color-text-muted); font-size: 0.76rem; font-weight: 600; }
+.collapseButton { display: grid; width: 38px; height: 38px; flex: 0 0 auto; place-items: center; margin-left: auto; border: 1px solid var(--color-border); border-radius: 10px; background: white; color: var(--color-primary); cursor: pointer; }
+.mobileClose { display: none; }
+.groupLabel { margin: 2rem 0 0.65rem 0.65rem; color: var(--color-text-muted); font-size: 0.7rem; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; }
+.navigation { display: grid; gap: 0.35rem; }
+.navLink { display: flex; min-height: 48px; align-items: center; gap: 0.75rem; padding: 0.65rem 0.75rem; border-radius: 10px; color: var(--color-text-muted); font-weight: 750; text-decoration: none; }
+.navLink svg { flex: 0 0 auto; }
+.navLink:hover { background: #f0f2ef; color: var(--color-primary); }
+.active { background: #e8efed; color: var(--color-primary); }
+.account { display: grid; gap: 0.8rem; margin-top: auto; padding: 0.9rem 0.35rem 0.2rem; border-top: 1px solid var(--color-border); }
+.accountText { display: grid; min-width: 0; gap: 0.2rem; }
+.accountText strong { overflow: hidden; color: var(--color-text); text-overflow: ellipsis; white-space: nowrap; }
+.accountText span { color: var(--color-text-muted); font-size: 0.82rem; }
+.logoutButton { display: flex; min-height: 46px; align-items: center; gap: 0.75rem; padding: 0.6rem 0.75rem; border: 1px solid var(--color-border); border-radius: 10px; background: white; color: var(--color-primary); font: inherit; font-weight: 750; cursor: pointer; }
+.collapsed { width: 78px; padding-inline: 0.55rem; }
+.collapsed .brandName,
+.collapsed .groupLabel,
+.collapsed .navLink span,
+.collapsed .accountText,
+.collapsed .logoutButton span { display: none; }
+.collapsed .brandRow { flex-wrap: wrap; justify-content: center; padding: 0; }
+.collapsed .collapseButton { margin-left: 0; }
+.collapsed .navLink,
+.collapsed .logoutButton { justify-content: center; padding-inline: 0; }
+.backdrop { display: none; }
+
+@media (max-width: 800px) {
+  .collapseButton { display: none; }
+  .mobileClose { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border: 1px solid var(--color-border); border-radius: 10px; background: white; color: var(--color-primary); cursor: pointer; }
+  .sidebar { position: fixed; z-index: 1201; left: 0; width: min(86vw, 310px); visibility: hidden; transform: translateX(-105%); transition: transform 180ms ease, visibility 180ms; box-shadow: var(--shadow-md); }
+  .collapsed { width: min(86vw, 310px); padding-inline: 0.8rem; }
+  .collapsed .brandName,
+  .collapsed .groupLabel,
+  .collapsed .navLink span,
+  .collapsed .accountText,
+  .collapsed .logoutButton span { display: initial; }
+  .collapsed .groupLabel { display: block; }
+  .collapsed .brandRow { justify-content: flex-start; padding-inline: 0.35rem; }
+  .collapsed .collapseButton { margin-left: auto; }
+  .collapsed .navLink,
+  .collapsed .logoutButton { justify-content: flex-start; padding-inline: 0.75rem; }
+  .mobileOpen { visibility: visible; transform: translateX(0); }
+  .backdropOpen { position: fixed; z-index: 1200; inset: 0; display: block; border: 0; background: rgb(23 33 36 / 48%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar { transition: none; }
+}

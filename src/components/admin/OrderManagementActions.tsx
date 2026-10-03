@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { api, getApiErrorMessage } from "../../api";
 import { raffleSite } from "../../config/site";
 import type { AdminOrder, AdminUser, RaffleNumber } from "../../types/purchase";
+import { AdminDialog } from "./AdminDialog";
 import {
   canCancelOrder,
   canEditOrderBuyer,
@@ -110,8 +111,7 @@ export function OrderManagementActions({ order, actor, working: parentWorking, o
       </div>
 
       {mode && (
-        <div className={styles.actionModalBackdrop}>
-          <section className={styles.actionModal} role="dialog" aria-modal="true" aria-labelledby="order-edit-title" aria-busy={working || loadingNumbers}>
+        <AdminDialog open title={mode === "buyer" ? "Corregir datos del comprador" : mode === "numbers" ? "Cambiar números de la orden" : "Cancelar orden"} closeDisabled={working} onClose={close}>
             {mode === "buyer" ? (
               <form className={styles.adminCreateForm} onSubmit={(event) => void runAction(event)}>
                 <h2 id="order-edit-title">Corregir datos del comprador</h2>
@@ -161,8 +161,7 @@ export function OrderManagementActions({ order, actor, working: parentWorking, o
                 <ModalActions working={working} disabled={needsPhrase && confirmation !== "CANCELAR"} onCancel={close} submitLabel={needsPhrase ? "Anular venta y liberar números" : "Sí, cancelar apartado"} danger />
               </form>
             )}
-          </section>
-        </div>
+        </AdminDialog>
       )}
     </>
   );

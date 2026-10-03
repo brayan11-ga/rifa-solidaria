@@ -1,20 +1,14 @@
-.shell { min-height: 100vh; background: var(--color-background); }
-.header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.9rem max(1rem, calc((100vw - 1200px) / 2)); background: var(--color-primary); color: white; }
-.brand { color: white; font-weight: 800; }
-.navigation { display: flex; align-items: center; gap: 0.5rem; }
-.navLink,
-.logoutButton { min-height: 44px; padding: 0.6rem 0.8rem; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: white; font: inherit; font-weight: 700; }
-.activeNavLink { border-color: rgba(255,255,255,.35); background: rgba(255,255,255,.12); }
-.saleNavLink { background: white; color: var(--color-primary); }
-.logoutButton { border-color: rgba(255,255,255,.45); cursor: pointer; }
-.main { width: min(100% - 2rem, 1200px); margin: 0 auto; padding: 2rem 0 4rem; }
 .pageTitle { margin: 0 0 1.5rem; color: var(--color-primary); font-size: clamp(1.6rem, 4vw, 2.2rem); }
 .cardGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 1rem; }
 .card { min-width: 0; padding: 1.25rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-sm); }
 .highlightCard { border-color: #e7c1a7; background: #fbf0e8; }
 .cardLabel { margin: 0 0 0.5rem; color: var(--color-text-muted); font-size: 0.9rem; font-weight: 700; }
 .cardValue { overflow-wrap: anywhere; color: var(--color-primary); font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 800; }
-.sellAction { display: flex; min-height: 58px; align-items: center; justify-content: center; margin: 0 0 1.25rem; padding: 0.9rem 1.2rem; border-radius: var(--radius-md); background: var(--color-primary); color: white; font-size: 1.1rem; font-weight: 800; text-align: center; text-decoration: none; box-shadow: var(--shadow-sm); }
+.dashboardActions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0 0 1.25rem; }
+.sellAction,
+.dashboardSecondaryAction { display: inline-flex; min-height: 52px; align-items: center; justify-content: center; padding: 0.8rem 1.1rem; border: 1px solid var(--color-primary); border-radius: var(--radius-md); font-weight: 850; text-align: center; text-decoration: none; }
+.sellAction { background: var(--color-primary); color: white; box-shadow: var(--shadow-sm); }
+.dashboardSecondaryAction { background: white; color: var(--color-primary); }
 .activitySection { margin-top: 2rem; padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
 .sectionHeading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .sectionHeading h2 { margin: 0; color: var(--color-primary); font-size: 1.2rem; }
@@ -105,12 +99,12 @@
 .reservationConsent input { width: 1.1rem; height: 1.1rem; flex: 0 0 auto; margin-top: 0.2rem; accent-color: var(--color-primary); }
 .shareLinkLabel { display: block; margin-top: 1rem; font-weight: 800; }
 .shareLinkInput { width: 100%; min-height: 48px; margin-top: 0.4rem; padding: 0.65rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font: inherit; }
-.actionModalBackdrop { position: fixed; z-index: 1000; inset: 0; display: grid; place-items: center; overflow-y: auto; padding: 1rem; background: rgb(23 33 36 / 55%); }
-.actionModal { width: min(100%, 620px); max-height: min(90dvh, 820px); overflow: auto; padding: clamp(1rem, 4vw, 1.5rem); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-md); }
-.actionModal h2 { margin-top: 0; color: var(--color-primary); }
-.actionModal p { overflow-wrap: anywhere; }
-.actionModal textarea { width: 100%; min-height: 5.5rem; padding: 0.7rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font: inherit; }
-.actionModal .manualActions { justify-content: flex-end; }
+.reservationReview { display: grid; gap: 0.3rem; padding: clamp(1rem, 4vw, 1.5rem); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: white; }
+.reservationReview h2 { margin: 0 0 0.5rem; color: var(--color-primary); }
+.reservationReview p { margin: 0.45rem 0; overflow-wrap: anywhere; }
+.operationActions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0 0 1.3rem; }
+.operationActions > * { display: inline-flex; min-height: 50px; align-items: center; justify-content: center; text-decoration: none; }
+.paginationActions { display: grid; justify-items: center; gap: 0.5rem; margin: 1.25rem 0; }
 .subheading { margin-bottom: 0.9rem; }
 .orderFilters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1rem; }
 .orderSearch { display: grid; gap: 0.45rem; max-width: 680px; margin: 0 0 1.1rem; }
@@ -131,18 +125,17 @@
 @media (max-width: 680px) {
   .orderSearch > div { flex-direction: column; }
   .orderSearch button { min-height: 46px; }
-  .header { align-items: flex-start; flex-direction: column; padding: 0.8rem 1rem; }
-  .navigation { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
-  .navLink,
-  .logoutButton { min-width: 0; padding-inline: 0.4rem; text-align: center; }
   .detailGrid { grid-template-columns: 1fr; gap: 0; }
   .actions > button,
   .actions > a { flex: 1 1 100%; text-align: center; }
   .activityList li { align-items: flex-start; flex-direction: column; gap: 0.25rem; }
   .sectionHeading { align-items: flex-start; flex-direction: column; }
-  .main { width: min(100% - 1.25rem, 1200px); padding-top: 1.25rem; }
   .manualActions { flex-direction: column; }
   .manualActions > * { flex: 1 1 100%; }
   .saleConfirmation { grid-template-columns: 1fr; }
   .recordHeader, .recordFooter { align-items: flex-start; flex-direction: column; }
+  .dashboardActions,
+  .operationActions { flex-direction: column; }
+  .dashboardActions > *,
+  .operationActions > * { width: 100%; }
 }

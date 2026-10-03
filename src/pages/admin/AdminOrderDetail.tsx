@@ -3,6 +3,7 @@ import { Link, useOutletContext, useParams } from "react-router-dom";
 import { api, getApiErrorMessage } from "../../api";
 import { formatCop } from "../../config/site";
 import type { AdminActivity, AdminOrder, AdminUser } from "../../types/purchase";
+import { AdminConfirmDialog } from "../../components/admin/AdminConfirmDialog";
 import { AdminOrderDetailSkeleton } from "../../components/skeletons/LoadingSkeletons";
 import { Skeleton } from "../../components/skeletons/Skeleton";
 import { OrderManagementActions } from "../../components/admin/OrderManagementActions";
@@ -28,6 +29,7 @@ export default function AdminOrderDetail() {
   const [order, setOrder] = useState<AdminOrder | null>(null);
   const [loading, setLoading] = useState(true);
   const [working, setWorking] = useState(false);
+  const [reviewAction, setReviewAction] = useState<"approve" | "reject" | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [auditLogs, setAuditLogs] = useState<AdminActivity[]>([]);
@@ -39,14 +41,16 @@ export default function AdminOrderDetail() {
   const [showFullReceipt, setShowFullReceipt] = useState(false);
   const [reviewRemainingMs, setReviewRemainingMs] = useState<number | null>(null);
 
-  const loadOrder = useCallback(async () => {
-    if (!id || !/^\d+$/.test(id)) return;
+  const loadOrder = useCallback(async (): Promise<AdminOrder | null> => {
+    if (!id || !/^\d+$/.test(id)) return null;
     try {
       const response = await api.get<AdminOrder>(`/admin/orders/${id}`);
       setOrder(response.data);
       setError("");
+      return response.data;
     } catch (requestError: unknown) {
       setError(getApiErrorMessage(requestError, "No fue posible cargar esta orden."));
+      return null;
     } finally {
       setLoading(false);
     }
@@ -68,9 +72,15 @@ export default function AdminOrderDetail() {
   }, [id]);
 
   const loadOrderAndAudit = useCallback(async () => {
-    await loadOrder();
-    await loadAudit();
-  }, [loadAudit, loadOrder]);
+    const loadedOrder = await loadOrder();
+    if (loadedOrder && (actor.role === "SUPER_ADMIN" || loadedOrder.created_by_admin_id === actor.id)) {
+      await loadAudit();
+      return;
+    }
+    setAuditLogs([]);
+    setAuditError("");
+    setAuditLoading(false);
+  }, [actor.id, actor.role, loadAudit, loadOrder]);
 
   useEffect(() => {
     if (!id || !/^\d+$/.test(id)) return;
@@ -151,19 +161,20 @@ export default function AdminOrderDetail() {
     };
   }, [receiptId, receiptMimeType]);
 
-  const reviewOrder = async (action: "approve" | "reject") => {
-    if (!order || !window.confirm(action === "approve"
-      ? "¿Confirmas que el pago de esta orden fue verificado?"
-      : "¿Confirmas el rechazo del pago? Los números se liberarán.")) return;
+  const reviewOrder = async () => {
+    if (!order || !reviewAction) return;
+    const action = reviewAction;
     setWorking(true);
     setError("");
     setNotice("");
     try {
       await api.post(`/admin/orders/${order.id}/${action}`);
       setNotice(action === "approve" ? "Pago aprobado y números marcados como vendidos." : "Pago rechazado y números liberados.");
+      setReviewAction(null);
       await loadOrderAndAudit();
     } catch (requestError: unknown) {
       setError(getApiErrorMessage(requestError, "No fue posible actualizar la orden."));
+      setReviewAction(null);
       await loadOrderAndAudit();
     } finally {
       setWorking(false);
@@ -196,6 +207,7 @@ export default function AdminOrderDetail() {
   if (!order) return <><p className={styles.error} role="alert">{error || "No se encontró la orden."}</p><Link className={styles.tableLink} to="/admin/orders">Volver a órdenes</Link></>;
 
   const statusClass = orderStatusClass(order.status);
+  const canViewAudit = actor.role === "SUPER_ADMIN" || order.created_by_admin_id === actor.id;
   return (
     <section aria-labelledby="order-detail-title" aria-busy={working}>
       <h1 id="order-detail-title" className={styles.pageTitle}>Orden #{order.id}</h1>
@@ -283,18 +295,22 @@ export default function AdminOrderDetail() {
           </dialog>
         )}
 
-        {order.status === "PENDING_REVIEW" && (
+        {actor.role === "SUPER_ADMIN" && order.status === "PENDING_REVIEW" && (
           <div className={styles.actions}>
-            <button type="button" className={styles.approveButton} onClick={() => void reviewOrder("approve")} disabled={working}>
-              {working ? "Actualizando…" : "Aprobar pago"}
+            <button type="button" className={styles.approveButton} onClick={() => { setError(""); setReviewAction("approve"); }} disabled={working}>
+              Aprobar pago
             </button>
-            <button type="button" className={styles.rejectButton} onClick={() => void reviewOrder("reject")} disabled={working}>
-              {working ? "Actualizando…" : "Rechazar pago"}
+            <button type="button" className={styles.rejectButton} onClick={() => { setError(""); setReviewAction("reject"); }} disabled={working}>
+              Rechazar pago
             </button>
           </div>
         )}
+        {actor.role === "ADMIN" && order.status === "PENDING_REVIEW" && (
+          <p className={styles.helperText}>El comprobante está protegido. La aprobación o el rechazo corresponden a SUPER_ADMIN.</p>
+        )}
         <OrderManagementActions order={order} actor={actor} working={working} onUpdated={loadOrderAndAudit} />
-        <section className={styles.receiptSection} aria-labelledby="order-audit-title">
+        {canViewAudit && (
+          <section className={styles.receiptSection} aria-labelledby="order-audit-title">
           <h2 id="order-audit-title" className={styles.subheading}>Historial de cambios</h2>
           {auditError && <p className={styles.error} role="alert">{auditError}</p>}
           {auditLoading ? <p role="status">Cargando historial…</p> : auditLogs.length === 0 ? <p>No hay cambios administrativos registrados para esta orden.</p> : (
@@ -308,9 +324,28 @@ export default function AdminOrderDetail() {
               ))}
             </ul>
           )}
-        </section>
+          </section>
+        )}
         <div className={styles.actions}><Link className={styles.tableLink} to="/admin/orders">Volver a órdenes</Link></div>
       </article>
+      <AdminConfirmDialog
+        open={reviewAction !== null}
+        title={reviewAction === "approve" ? "¿Confirmar el pago?" : "¿Rechazar el pago?"}
+        description={reviewAction === "approve"
+          ? "Confirma únicamente si verificaste que el dinero fue recibido. Al aprobar, los números quedarán vendidos a nombre del comprador."
+          : "Al rechazar, los números de esta orden volverán a estar disponibles. La orden y su historial se conservarán."}
+        confirmLabel={reviewAction === "approve" ? "Confirmar pago" : "Rechazar y liberar números"}
+        busyLabel={reviewAction === "approve" ? "Confirmando pago…" : "Rechazando pago…"}
+        busy={working}
+        tone={reviewAction === "approve" ? "positive" : "danger"}
+        onCancel={() => setReviewAction(null)}
+        onConfirm={reviewOrder}
+      >
+        <p><strong>Boleta:</strong> {order.public_code}</p>
+        <p><strong>Comprador:</strong> {order.buyer_name}</p>
+        <p><strong>Números:</strong> {order.items.map((item) => item.number).join(" · ")}</p>
+        <p><strong>Total:</strong> {formatCop(order.total_amount)}</p>
+      </AdminConfirmDialog>
     </section>
   );
 }
