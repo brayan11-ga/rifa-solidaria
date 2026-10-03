@@ -47,6 +47,7 @@ export default function AdminLayout() {
         <nav className={styles.navigation} aria-label="Administración">
           <NavLink to="/admin" end className={({ isActive }) => `${styles.navLink} ${isActive ? styles.activeNavLink : ""}`}>Resumen</NavLink>
           <NavLink to="/admin/sales/manual" className={({ isActive }) => `${styles.navLink} ${styles.saleNavLink} ${isActive ? styles.activeNavLink : ""}`}>Vender números</NavLink>
+          <NavLink to="/admin/reservations/new" className={({ isActive }) => `${styles.navLink} ${isActive ? styles.activeNavLink : ""}`}>Crear apartado</NavLink>
           <NavLink to="/admin/sales" className={({ isActive }) => `${styles.navLink} ${isActive ? styles.activeNavLink : ""}`}>Mis ventas</NavLink>
           {user.role === "SUPER_ADMIN" && <NavLink to="/admin/orders" className={({ isActive }) => `${styles.navLink} ${isActive ? styles.activeNavLink : ""}`}>Órdenes</NavLink>}
           {user.role === "SUPER_ADMIN" && <NavLink to="/admin/admins" className={({ isActive }) => `${styles.navLink} ${isActive ? styles.activeNavLink : ""}`}>Administradores</NavLink>}

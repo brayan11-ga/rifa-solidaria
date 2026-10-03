@@ -3,7 +3,7 @@ from pathlib import Path
 import re
 from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import FileResponse
 from fastapi.responses import Response
 from sqlalchemy import case, cast, func, or_, String
@@ -22,7 +22,13 @@ from app.models.raffle import RaffleNumber
 from app.schemas.schemas import (
     AdminAuditLogResponse,
     AdminDashboardStats,
+    AdminOrderBuyerUpdate,
+    AdminOrderCancel,
+    AdminOrderNumbersUpdate,
     AdminOrderSearchResult,
+    AdminReservationCreate,
+    AdminReservationCreateResponse,
+    AdminReservationRecoveryLinkResponse,
     AdminUserCreate,
     AdminUserResponse,
     AdminUserStatusUpdate,
@@ -35,6 +41,13 @@ from app.schemas.schemas import (
     RecentActivityResponse,
 )
 from app.services.admin_sales import create_manual_sale
+from app.services.admin_orders import (
+    cancel_order,
+    create_admin_reservation,
+    issue_admin_reservation_recovery_link,
+    update_order_buyer,
+    update_order_numbers,
+)
 from app.services.orders import approve_order, expire_stale_reservations, reject_order
 from app.services.receipt_storage import read_receipt_object
 
@@ -236,6 +249,78 @@ def post_approve_order(
     return {"message": "Pago aprobado."}
 
 
+@router.post(
+    "/orders/reservations",
+    response_model=AdminReservationCreateResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def post_admin_reservation(
+    body: AdminReservationCreate,
+    response: Response,
+    current_user: AdminUser = Depends(get_current_admin_user),
+    db: Session = Depends(get_db),
+):
+    order, recovery_token = create_admin_reservation(db, body, current_user.id)
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["Pragma"] = "no-cache"
+    return AdminReservationCreateResponse(order=_order_detail(order), recovery_token=recovery_token)
+
+
+@router.post("/orders/{order_id}/recovery-link", response_model=AdminReservationRecoveryLinkResponse)
+def post_admin_reservation_recovery_link(
+    order_id: int,
+    response: Response,
+    current_user: AdminUser = Depends(get_current_admin_user),
+    db: Session = Depends(get_db),
+):
+    order, recovery_token = issue_admin_reservation_recovery_link(
+        db,
+        order_id,
+        current_user.id,
+        current_user.role,
+    )
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["Pragma"] = "no-cache"
+    return AdminReservationRecoveryLinkResponse(
+        public_code=order.public_code,
+        recovery_token=recovery_token,
+        expires_at=order.expires_at,
+    )
+
+
+@router.patch("/orders/{order_id}/buyer", response_model=OrderDetailResponse)
+def patch_order_buyer(
+    order_id: int,
+    body: AdminOrderBuyerUpdate,
+    current_user: AdminUser = Depends(get_current_admin_user),
+    db: Session = Depends(get_db),
+):
+    order = update_order_buyer(db, order_id, body, current_user.id, current_user.role)
+    return _order_detail(order)
+
+
+@router.put("/orders/{order_id}/numbers", response_model=OrderDetailResponse)
+def put_order_numbers(
+    order_id: int,
+    body: AdminOrderNumbersUpdate,
+    current_user: AdminUser = Depends(get_current_admin_user),
+    db: Session = Depends(get_db),
+):
+    order = update_order_numbers(db, order_id, body.numbers, body.reason, current_user.id, current_user.role)
+    return _order_detail(order)
+
+
+@router.post("/orders/{order_id}/cancel", response_model=OrderDetailResponse)
+def post_cancel_order(
+    order_id: int,
+    body: AdminOrderCancel,
+    current_user: AdminUser = Depends(get_current_admin_user),
+    db: Session = Depends(get_db),
+):
+    order = cancel_order(db, order_id, body.reason, body.confirmation, current_user.id, current_user.role)
+    return _order_detail(order)
+
+
 @router.post("/orders/{order_id}/reject")
 def post_reject_order(
     order_id: int,
@@ -263,6 +348,7 @@ def list_manual_sales(
     current_user: AdminUser = Depends(get_current_admin_user),
     db: Session = Depends(get_db),
 ):
+    expire_stale_reservations(db, settings.RAFFLE_ID)
     if not 1 <= limit <= 200 or offset < 0:
         raise HTTPException(status_code=422, detail="El rango de resultados no es válido.")
     query = db.query(Order).filter(
@@ -361,20 +447,31 @@ def update_admin_status(
 def list_audit_logs(
     limit: int = 100,
     offset: int = 0,
+    entity_type: str | None = Query(default=None, max_length=40),
+    entity_id: int | None = Query(default=None, ge=1),
     db: Session = Depends(get_db),
-    current_user: AdminUser = Depends(require_super_admin),
+    current_user: AdminUser = Depends(get_current_admin_user),
 ):
-    del current_user
     if not 1 <= limit <= 200 or offset < 0:
         raise HTTPException(status_code=422, detail="El rango de resultados no es válido.")
-    rows = (
-        db.query(AuditLog, AdminUser.display_name)
-        .outerjoin(AdminUser, AuditLog.admin_id == AdminUser.id)
-        .order_by(AuditLog.created_at.desc(), AuditLog.id.desc())
-        .offset(offset)
-        .limit(limit)
-        .all()
-    )
+    if current_user.role == "ADMIN":
+        if entity_type != "ORDER" or entity_id is None:
+            raise HTTPException(status_code=403, detail="Solo SUPER_ADMIN puede consultar la auditoría global.")
+        owned_order = (
+            db.query(Order.id)
+            .filter(Order.id == entity_id, Order.created_by_admin_id == current_user.id)
+            .first()
+        )
+        if owned_order is None:
+            raise HTTPException(status_code=403, detail="No tienes permiso para consultar esta auditoría.")
+    elif current_user.role != "SUPER_ADMIN":
+        raise HTTPException(status_code=403, detail="No tienes permiso para consultar la auditoría.")
+    query = db.query(AuditLog, AdminUser.display_name).outerjoin(AdminUser, AuditLog.admin_id == AdminUser.id)
+    if entity_type is not None:
+        query = query.filter(AuditLog.entity_type == entity_type)
+    if entity_id is not None:
+        query = query.filter(AuditLog.entity_id == entity_id)
+    rows = query.order_by(AuditLog.created_at.desc(), AuditLog.id.desc()).offset(offset).limit(limit).all()
     return [
         AdminAuditLogResponse(
             **_activity_response(log, name).model_dump(),

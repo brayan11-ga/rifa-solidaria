@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useOutletContext, useParams } from "react-router-dom";
 import { api, getApiErrorMessage } from "../../api";
 import { formatCop } from "../../config/site";
-import type { AdminOrder } from "../../types/purchase";
+import type { AdminActivity, AdminOrder, AdminUser } from "../../types/purchase";
 import { AdminOrderDetailSkeleton } from "../../components/skeletons/LoadingSkeletons";
 import { Skeleton } from "../../components/skeletons/Skeleton";
+import { OrderManagementActions } from "../../components/admin/OrderManagementActions";
 import { orderStatusClass, orderStatusLabel } from "../../utils/orderStatus";
 import styles from "./Admin.module.css";
 
@@ -22,12 +23,16 @@ function formatReviewRemaining(milliseconds: number | null): string {
 }
 
 export default function AdminOrderDetail() {
+  const actor = useOutletContext<AdminUser>();
   const { id } = useParams();
   const [order, setOrder] = useState<AdminOrder | null>(null);
   const [loading, setLoading] = useState(true);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [auditLogs, setAuditLogs] = useState<AdminActivity[]>([]);
+  const [auditLoading, setAuditLoading] = useState(true);
+  const [auditError, setAuditError] = useState("");
   const [receiptPreviewUrl, setReceiptPreviewUrl] = useState<string | null>(null);
   const [receiptPreviewLoading, setReceiptPreviewLoading] = useState(false);
   const [receiptPreviewError, setReceiptPreviewError] = useState("");
@@ -47,11 +52,31 @@ export default function AdminOrderDetail() {
     }
   }, [id]);
 
+  const loadAudit = useCallback(async () => {
+    if (!id || !/^\d+$/.test(id)) return;
+    const params = new URLSearchParams({ entity_type: "ORDER", entity_id: id, limit: "100" });
+    setAuditLoading(true);
+    setAuditError("");
+    try {
+      const response = await api.get<AdminActivity[]>(`/admin/audit-logs?${params.toString()}`);
+      setAuditLogs(response.data);
+    } catch (requestError: unknown) {
+      setAuditError(getApiErrorMessage(requestError, "No fue posible cargar el historial de la orden."));
+    } finally {
+      setAuditLoading(false);
+    }
+  }, [id]);
+
+  const loadOrderAndAudit = useCallback(async () => {
+    await loadOrder();
+    await loadAudit();
+  }, [loadAudit, loadOrder]);
+
   useEffect(() => {
     if (!id || !/^\d+$/.test(id)) return;
-    // oxlint-disable-next-line react/set-state-in-effect -- loadOrder synchronizes the detail route with its API response.
-    void loadOrder();
-  }, [id, loadOrder]);
+    // oxlint-disable-next-line react/set-state-in-effect -- Load the order first, then its audit trail after expiry maintenance.
+    void loadOrderAndAudit();
+  }, [id, loadOrderAndAudit]);
 
   useEffect(() => {
     if (order?.status !== "PENDING_REVIEW" || !order.payment_review_expires_at) {
@@ -136,10 +161,10 @@ export default function AdminOrderDetail() {
     try {
       await api.post(`/admin/orders/${order.id}/${action}`);
       setNotice(action === "approve" ? "Pago aprobado y números marcados como vendidos." : "Pago rechazado y números liberados.");
-      await loadOrder();
+      await loadOrderAndAudit();
     } catch (requestError: unknown) {
       setError(getApiErrorMessage(requestError, "No fue posible actualizar la orden."));
-      await loadOrder();
+      await loadOrderAndAudit();
     } finally {
       setWorking(false);
     }
@@ -195,8 +220,8 @@ export default function AdminOrderDetail() {
           <div>
             <p><strong>Estado:</strong> <span className={`${styles.status} ${styles[statusClass]}`}>{orderStatusLabel[order.status]}</span></p>
             <p><strong>Total:</strong> {formatCop(order.total_amount)}</p>
-            <p><strong>Tipo:</strong> {order.sale_type === "MANUAL" ? "Venta presencial/manual" : "Compra en línea"}</p>
-            <p><strong>Pago:</strong> {order.sale_type === "PUBLIC" ? "DaviPlata o Bre-B (método utilizado no registrado)" : order.payment_method === "CASH" ? "Efectivo" : "DaviPlata"}</p>
+            <p><strong>Tipo:</strong> {order.status === "RESERVATION" && order.sale_type === "MANUAL" ? "Apartado creado desde administración" : order.sale_type === "MANUAL" ? "Venta presencial/manual" : "Compra en línea"}</p>
+            <p><strong>Pago:</strong> {order.status === "RESERVATION" || order.status === "PENDING_PAYMENT" ? "Pendiente; todavía no recibido" : order.sale_type === "PUBLIC" ? "DaviPlata o Bre-B (método utilizado no registrado)" : order.payment_method === "CASH" ? "Efectivo" : "DaviPlata"}</p>
             <p><strong>Números:</strong> {order.items.map((item) => item.number).join(", ")}</p>
           </div>
         </div>
@@ -268,8 +293,61 @@ export default function AdminOrderDetail() {
             </button>
           </div>
         )}
+        <OrderManagementActions order={order} actor={actor} working={working} onUpdated={loadOrderAndAudit} />
+        <section className={styles.receiptSection} aria-labelledby="order-audit-title">
+          <h2 id="order-audit-title" className={styles.subheading}>Historial de cambios</h2>
+          {auditError && <p className={styles.error} role="alert">{auditError}</p>}
+          {auditLoading ? <p role="status">Cargando historial…</p> : auditLogs.length === 0 ? <p>No hay cambios administrativos registrados para esta orden.</p> : (
+            <ul className={styles.recordList}>
+              {auditLogs.map((log) => (
+                <li className={styles.recordCard} key={log.id}>
+                  <div className={styles.recordHeader}><strong>{orderAuditLabels[log.action] || log.action}</strong><time dateTime={log.created_at}>{new Date(log.created_at).toLocaleString("es-CO")}</time></div>
+                  <p className={styles.recordMuted}>{log.admin_name || "Cuenta desactivada"}</p>
+                  {auditSummary(log) && <p className={styles.recordMuted}>{auditSummary(log)}</p>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
         <div className={styles.actions}><Link className={styles.tableLink} to="/admin/orders">Volver a órdenes</Link></div>
       </article>
     </section>
   );
+}
+
+const orderAuditLabels: Record<string, string> = {
+  ADMIN_RESERVATION: "Apartado administrativo creado",
+  ADMIN_RESERVATION_LINK_ROTATED: "Enlace seguro renovado",
+  ADMIN_ORDER_BUYER_UPDATED: "Datos del comprador corregidos",
+  ADMIN_ORDER_NUMBERS_UPDATED: "Números asociados corregidos",
+  ADMIN_ORDER_CANCELLED: "Orden cancelada",
+  MANUAL_SALE: "Venta manual registrada",
+  APPROVE_ORDER: "Pago aprobado",
+  REJECT_ORDER: "Pago rechazado",
+  EXPIRE_ORDER: "Orden vencida",
+};
+
+function auditSummary(log: AdminActivity): string | null {
+  const metadata = log.metadata_json;
+  if (!metadata) return null;
+  if (log.action === "ADMIN_RESERVATION") {
+    const numbers = Array.isArray(metadata.numbers) ? metadata.numbers.join(" · ") : "—";
+    return `Números: ${numbers} · Total: ${formatCop(Number(metadata.total_amount) || 0)} · Vence: ${metadata.expires_at || "—"}`;
+  }
+  if (log.action === "ADMIN_ORDER_NUMBERS_UPDATED") {
+    const previous = Array.isArray(metadata.old_numbers) ? metadata.old_numbers.join(" · ") : "—";
+    const current = Array.isArray(metadata.new_numbers) ? metadata.new_numbers.join(" · ") : "—";
+    return `Números: ${previous} → ${current}${metadata.reason ? ` · Motivo: ${metadata.reason}` : ""}`;
+  }
+  if (log.action === "ADMIN_ORDER_BUYER_UPDATED") {
+    const fields = Array.isArray(metadata.changed_fields) ? metadata.changed_fields.join(", ") : "datos del comprador";
+    return `Campos: ${fields}${metadata.reason ? ` · Motivo: ${metadata.reason}` : ""}`;
+  }
+  if (log.action === "ADMIN_ORDER_CANCELLED") {
+    const numbers = Array.isArray(metadata.numbers_released) ? metadata.numbers_released.join(" · ") : "—";
+    return `Números liberados: ${numbers}${metadata.reason ? ` · Motivo: ${metadata.reason}` : ""}`;
+  }
+  if (log.action === "ADMIN_RESERVATION_LINK_ROTATED") return "El enlace anterior quedó invalidado.";
+  if (log.action === "EXPIRE_ORDER") return `Motivo: ${metadata.reason || "venció el plazo"}`;
+  return null;
 }

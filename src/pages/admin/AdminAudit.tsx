@@ -14,6 +14,11 @@ const labels: Record<string, string> = {
   ACTIVATE_ADMIN: "Administrador activado",
   DEACTIVATE_ADMIN: "Administrador desactivado",
   EXPIRE_ORDER: "Reserva vencida",
+  ADMIN_RESERVATION: "Apartado administrativo creado",
+  ADMIN_ORDER_BUYER_UPDATED: "Datos del comprador corregidos",
+  ADMIN_ORDER_NUMBERS_UPDATED: "Números de la orden corregidos",
+  ADMIN_ORDER_CANCELLED: "Orden cancelada",
+  ADMIN_RESERVATION_LINK_ROTATED: "Enlace de apartado renovado",
 };
 
 export default function AdminAudit() {

@@ -84,6 +84,85 @@ class OrderCreate(BaseModel):
         return values
 
 
+class AdminReservationCreate(OrderCreate):
+    purchase_mode: Literal["RESERVE"] = "RESERVE"
+    model_config = ConfigDict(extra="forbid")
+
+
+class AdminOrderBuyerUpdate(BaseModel):
+    buyer_name: str = Field(min_length=2, max_length=120)
+    buyer_phone: str = Field(min_length=7, max_length=32)
+    buyer_email: EmailStr | None = Field(default=None, max_length=254)
+    reason: str = Field(min_length=5, max_length=500)
+
+    model_config = ConfigDict(extra="forbid")
+
+    @field_validator("buyer_name")
+    @classmethod
+    def validate_buyer_name(cls, value: str) -> str:
+        value = " ".join(value.split())
+        if len(value) < 2 or any(ord(char) < 32 for char in value):
+            raise ValueError("Enter a valid buyer name")
+        return value
+
+    @field_validator("buyer_phone")
+    @classmethod
+    def validate_buyer_phone(cls, value: str) -> str:
+        value = value.strip()
+        digits = re.sub(r"[\s()+-]", "", value)
+        if not digits.isdigit() or not 7 <= len(digits) <= 15:
+            raise ValueError("Enter a valid phone number")
+        return value
+
+    @field_validator("reason")
+    @classmethod
+    def validate_reason(cls, value: str) -> str:
+        value = " ".join(value.split())
+        if len(value) < 5:
+            raise ValueError("Describe why this correction is needed")
+        return value
+
+
+class AdminOrderNumbersUpdate(BaseModel):
+    numbers: list[str] = Field(min_length=1, max_length=900)
+    reason: str = Field(min_length=5, max_length=500)
+
+    model_config = ConfigDict(extra="forbid")
+
+    @field_validator("numbers")
+    @classmethod
+    def validate_numbers(cls, values: list[str]) -> list[str]:
+        if len(values) != len(set(values)):
+            raise ValueError("Numbers must not contain duplicates")
+        for value in values:
+            if not re.fullmatch(r"\d{3}", value) or not 100 <= int(value) <= 999:
+                raise ValueError("Every number must be between 100 and 999")
+        return values
+
+    @field_validator("reason")
+    @classmethod
+    def validate_reason(cls, value: str) -> str:
+        value = " ".join(value.split())
+        if len(value) < 5:
+            raise ValueError("Describe why these numbers are being changed")
+        return value
+
+
+class AdminOrderCancel(BaseModel):
+    reason: str = Field(min_length=5, max_length=500)
+    confirmation: str | None = Field(default=None, max_length=20)
+
+    model_config = ConfigDict(extra="forbid")
+
+    @field_validator("reason")
+    @classmethod
+    def validate_reason(cls, value: str) -> str:
+        value = " ".join(value.split())
+        if len(value) < 5:
+            raise ValueError("Describe why this order is being cancelled")
+        return value
+
+
 class PurchaseItemResponse(BaseModel):
     number: str
     unit_price: int
@@ -127,6 +206,23 @@ class PublicTicketLookupRequest(BaseModel):
     @field_validator("code", mode="before")
     @classmethod
     def normalize_ticket_code(cls, value: object) -> str:
+        if not isinstance(value, str):
+            raise ValueError("Enter a valid ticket code")
+        value = value.strip().upper()
+        if not re.fullmatch(r"RS-[A-HJ-NP-Z2-9]{16}", value):
+            raise ValueError("Enter a valid ticket code")
+        return value
+
+
+class PublicReservationClaimRequest(BaseModel):
+    code: str = Field(min_length=19, max_length=19)
+    recovery_token: str = Field(min_length=40, max_length=128)
+
+    model_config = ConfigDict(extra="forbid")
+
+    @field_validator("code", mode="before")
+    @classmethod
+    def normalize_code(cls, value: object) -> str:
         if not isinstance(value, str):
             raise ValueError("Enter a valid ticket code")
         value = value.strip().upper()
@@ -179,6 +275,17 @@ class OrderDetailResponse(OrderResponse):
     buyer_email: str | None = None
     items: list[PurchaseItemResponse]
     receipt: ReceiptResponse | None = None
+
+
+class AdminReservationCreateResponse(BaseModel):
+    order: OrderDetailResponse
+    recovery_token: str
+
+
+class AdminReservationRecoveryLinkResponse(BaseModel):
+    public_code: str
+    recovery_token: str
+    expires_at: datetime
 
 
 class RecentActivityResponse(BaseModel):

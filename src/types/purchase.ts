@@ -73,6 +73,17 @@ export interface AdminOrder {
   receipt: PaymentReceipt | null;
 }
 
+export interface AdminReservationCreated {
+  order: AdminOrder;
+  recovery_token: string;
+}
+
+export interface AdminReservationRecoveryLink {
+  public_code: string;
+  recovery_token: string;
+  expires_at: string;
+}
+
 export interface AdminOrderSummary {
   id: number;
   public_code: string;

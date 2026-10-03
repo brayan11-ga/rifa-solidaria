@@ -22,6 +22,7 @@ from app.db.base import Base
 from app.db.session import get_db
 from app.main import app
 from app.models.admin_user import AdminUser
+from app.models.audit_log import AuditLog
 from app.models.order import Order
 from app.models.raffle import Raffle, RaffleNumber
 
@@ -1109,3 +1110,579 @@ def test_admin_order_search_supports_code_name_phone_number_and_status(client: T
     assert number_result["numbers"] == ["109"]
     assert first["public_code"] in [item["public_code"] for item in by_code.json()]
     assert all(item["id"] != second["id"] for item in by_status.json())
+
+
+def test_admin_can_create_reservations_and_backend_enforces_number_rules(client: TestClient) -> None:
+    assert client.post(
+        "/api/admin/orders/reservations",
+        json={
+            "buyer_name": "No autenticada",
+            "buyer_phone": "3001234567",
+            "numbers": ["299"],
+            "privacy_consent": True,
+        },
+    ).status_code == 401
+    login(client, "super@example.test", "secure-super-test-password")
+    one = client.post(
+        "/api/admin/orders/reservations",
+        json={
+            "buyer_name": "Ana Pérez",
+            "buyer_phone": "3001234567",
+            "numbers": ["300"],
+            "privacy_consent": True,
+        },
+        headers=csrf_headers(client),
+    )
+    five = client.post(
+        "/api/admin/orders/reservations",
+        json={
+            "buyer_name": "Luis Gómez",
+            "buyer_phone": "3007654321",
+            "numbers": ["301", "302", "303", "304", "305"],
+            "privacy_consent": True,
+        },
+        headers=csrf_headers(client),
+    )
+    six = client.post(
+        "/api/admin/orders/reservations",
+        json={
+            "buyer_name": "Rosa Díaz",
+            "buyer_phone": "3005551234",
+            "numbers": ["306", "307", "308", "309", "310", "311"],
+            "privacy_consent": True,
+        },
+        headers=csrf_headers(client),
+    )
+    duplicate = client.post(
+        "/api/admin/orders/reservations",
+        json={
+            "buyer_name": "Rosa Díaz",
+            "buyer_phone": "3005551234",
+            "numbers": ["312", "312"],
+            "privacy_consent": True,
+        },
+        headers=csrf_headers(client),
+    )
+
+    assert one.status_code == five.status_code == 201
+    assert six.status_code == duplicate.status_code == 422
+    assert one.headers["cache-control"] == "private, no-store"
+
+    sold = client.post(
+        "/api/admin/sales/manual",
+        json={
+            "buyer_name": "Venta aprobada",
+            "buyer_phone": "3007778899",
+            "numbers": ["313"],
+            "payment_method": "CASH",
+        },
+        headers=csrf_headers(client),
+    )
+    assert sold.status_code == 201
+    reserved_conflict = client.post(
+        "/api/admin/orders/reservations",
+        json={
+            "buyer_name": "Intento reservado",
+            "buyer_phone": "3007778899",
+            "numbers": ["300", "315"],
+            "privacy_consent": True,
+        },
+        headers=csrf_headers(client),
+    )
+    sold_conflict = client.post(
+        "/api/admin/orders/reservations",
+        json={
+            "buyer_name": "Intento vendido",
+            "buyer_phone": "3007778899",
+            "numbers": ["313", "316"],
+            "privacy_consent": True,
+        },
+        headers=csrf_headers(client),
+    )
+    assert reserved_conflict.status_code == sold_conflict.status_code == 409
+    for response in (one, five):
+        created = response.json()
+        order = created["order"]
+        assert order["status"] == "RESERVATION"
+        assert order["sale_type"] == "MANUAL"
+        assert order["created_by_admin_id"] is not None
+        assert order["public_code"].startswith("RS-")
+        assert created["recovery_token"]
+        assert "recovery_token" not in order
+        assert order["expires_at"]
+    with client.app.state.test_sessions() as db:
+        assert db.query(Order).count() == 3
+        logs = db.query(AuditLog).filter(AuditLog.action == "ADMIN_RESERVATION").all()
+        assert len(logs) == 2
+        assert all(log.admin_id is not None for log in logs)
+        assert {log.entity_id for log in logs} == {one.json()["order"]["id"], five.json()["order"]["id"]}
+        assert db.query(RaffleNumber).filter(
+            RaffleNumber.raffle_id == 1,
+            RaffleNumber.number.in_(["299", "306", "307", "308", "309", "310", "311", "312", "314", "315", "316"]),
+            RaffleNumber.status == "RESERVED",
+        ).count() == 0
+        for number in ("314", "315", "316"):
+            row = db.query(RaffleNumber).filter_by(raffle_id=1, number=number).one()
+            assert row.status == "AVAILABLE" and row.current_order_id is None
+        for number in ("300", "301", "302", "303", "304", "305"):
+            row = db.query(RaffleNumber).filter_by(raffle_id=1, number=number).one()
+            assert row.status == "RESERVED"
+            assert row.current_order_id is not None
+            assert row.reserved_until is not None
+
+
+def test_admin_reservation_can_be_claimed_in_buyer_browser_and_completed(client: TestClient) -> None:
+    login(client, "super@example.test", "secure-super-test-password")
+    created = client.post(
+        "/api/admin/orders/reservations",
+        json={
+            "buyer_name": "Ana Pérez",
+            "buyer_phone": "3001234567",
+            "numbers": ["320"],
+            "privacy_consent": True,
+        },
+        headers=csrf_headers(client),
+    )
+    assert created.status_code == 201
+    order = created.json()["order"]
+    renewed_link = client.post(
+        f"/api/admin/orders/{order['id']}/recovery-link",
+        headers=csrf_headers(client),
+    )
+    assert renewed_link.status_code == 200
+    assert renewed_link.headers["cache-control"] == "private, no-store"
+    assert renewed_link.json()["public_code"] == order["public_code"]
+    assert renewed_link.json()["recovery_token"] != created.json()["recovery_token"]
+    buyer = TestClient(app)
+    old_link = buyer.post(
+        "/api/orders/recovery/claim",
+        json={"code": order["public_code"], "recovery_token": created.json()["recovery_token"]},
+        headers={"Origin": "http://localhost:5173"},
+    )
+    assert old_link.status_code == 404
+    invalid_claim = buyer.post(
+        "/api/orders/recovery/claim",
+        json={"code": order["public_code"], "recovery_token": "x" * 43},
+        headers={"Origin": "http://localhost:5173"},
+    )
+    assert invalid_claim.status_code == 404
+    assert not any(cookie.name == settings.ORDER_ACCESS_COOKIE for cookie in buyer.cookies.jar)
+    claim = buyer.post(
+        "/api/orders/recovery/claim",
+        json={"code": order["public_code"], "recovery_token": renewed_link.json()["recovery_token"]},
+        headers={"Origin": "http://localhost:5173"},
+    )
+    assert claim.status_code == 200
+    assert claim.headers["cache-control"] == "no-store"
+    assert "recovery_token" not in claim.json()
+    assert "public_token_hash" not in claim.json()
+    with client.app.state.test_sessions() as db:
+        rotation = db.query(AuditLog).filter_by(action="ADMIN_RESERVATION_LINK_ROTATED", entity_id=order["id"]).one()
+        assert rotation.admin_id is not None
+        assert rotation.metadata_json == {"previous_link_invalidated": True}
+    access_cookie = next(cookie for cookie in buyer.cookies.jar if cookie.name == settings.ORDER_ACCESS_COOKIE)
+    assert access_cookie.has_nonstandard_attr("HttpOnly")
+    assert access_cookie.get_nonstandard_attr("SameSite") == "lax"
+    assert buyer.get("/api/orders/recovery").json()["status"] == "RESERVATION"
+
+    uploaded = buyer.post(
+        f"/api/orders/{order['id']}/receipt",
+        files={"file": ("proof.jpg", b"\xff\xd8\xffproof", "image/jpeg")},
+        headers={"Origin": "http://localhost:5173"},
+    )
+    assert uploaded.status_code == 200
+    assert uploaded.json()["status"] == "PENDING_REVIEW"
+    approved = client.post(f"/api/admin/orders/{order['id']}/approve", headers=csrf_headers(client))
+    assert approved.status_code == 200
+    with client.app.state.test_sessions() as db:
+        number = db.query(RaffleNumber).filter_by(raffle_id=1, number="320").one()
+        assert number.status == "SOLD"
+        assert number.current_order_id == order["id"]
+
+
+def test_concurrent_admin_reservations_cannot_claim_the_same_numbers(client: TestClient) -> None:
+    login(client, "super@example.test", "secure-super-test-password")
+    second_client = TestClient(app)
+    login(second_client, "super@example.test", "secure-super-test-password")
+    gate = Barrier(2)
+    payload = {
+        "buyer_name": "Apartado concurrente",
+        "buyer_phone": "3001234567",
+        "numbers": ["325", "326"],
+        "privacy_consent": True,
+    }
+
+    def reserve(test_client: TestClient) -> int:
+        gate.wait()
+        return test_client.post(
+            "/api/admin/orders/reservations",
+            json=payload,
+            headers=csrf_headers(test_client),
+        ).status_code
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = [pool.submit(reserve, client), pool.submit(reserve, second_client)]
+        statuses = sorted(future.result() for future in futures)
+
+    assert statuses == [201, 409]
+    with client.app.state.test_sessions() as db:
+        orders = db.query(Order).filter(Order.status == "RESERVATION").all()
+        assert len(orders) == 1
+        assert db.query(AuditLog).filter_by(action="ADMIN_RESERVATION").count() == 1
+        for number in ("325", "326"):
+            row = db.query(RaffleNumber).filter_by(raffle_id=1, number=number).one()
+            assert row.status == "RESERVED" and row.current_order_id == orders[0].id
+
+
+def test_admin_order_number_update_is_atomic_and_audited(client: TestClient) -> None:
+    login(client, "super@example.test", "secure-super-test-password")
+    reservation = client.post(
+        "/api/admin/orders/reservations",
+        json={
+            "buyer_name": "Ana Pérez",
+            "buyer_phone": "3001234567",
+            "numbers": ["330", "331"],
+            "privacy_consent": True,
+        },
+        headers=csrf_headers(client),
+    ).json()["order"]
+
+    updated = client.put(
+        f"/api/admin/orders/{reservation['id']}/numbers",
+        json={"numbers": ["332", "333"], "reason": "Corrección solicitada por la persona"},
+        headers=csrf_headers(client),
+    )
+    assert updated.status_code == 200, updated.text
+    assert {item["number"] for item in updated.json()["items"]} == {"332", "333"}
+    assert updated.json()["total_amount"] == 20_000
+    with client.app.state.test_sessions() as db:
+        old_rows = db.query(RaffleNumber).filter(
+            RaffleNumber.raffle_id == 1,
+            RaffleNumber.number.in_(["330", "331"]),
+        ).all()
+        new_rows = db.query(RaffleNumber).filter(
+            RaffleNumber.raffle_id == 1,
+            RaffleNumber.number.in_(["332", "333"]),
+        ).all()
+        assert all(row.status == "AVAILABLE" and row.current_order_id is None for row in old_rows)
+        assert all(row.status == "RESERVED" and row.current_order_id == reservation["id"] for row in new_rows)
+        log = db.query(AuditLog).filter_by(action="ADMIN_ORDER_NUMBERS_UPDATED", entity_id=reservation["id"]).one()
+        assert log.admin_id is not None
+        assert log.metadata_json["old_numbers"] == ["330", "331"]
+        assert log.metadata_json["new_numbers"] == ["332", "333"]
+
+    one_number = client.put(
+        f"/api/admin/orders/{reservation['id']}/numbers",
+        json={"numbers": ["332"], "reason": "La persona pidió un número"},
+        headers=csrf_headers(client),
+    )
+    assert one_number.status_code == 200
+    assert one_number.json()["total_amount"] == 10_000
+    five_numbers = client.put(
+        f"/api/admin/orders/{reservation['id']}/numbers",
+        json={"numbers": ["332", "334", "335", "336", "337"], "reason": "Se amplió a cinco números"},
+        headers=csrf_headers(client),
+    )
+    assert five_numbers.status_code == 200
+    assert len(five_numbers.json()["items"]) == 5
+    six_numbers = client.put(
+        f"/api/admin/orders/{reservation['id']}/numbers",
+        json={"numbers": [str(number) for number in range(340, 346)], "reason": "No debe aceptar seis"},
+        headers=csrf_headers(client),
+    )
+    repeated_numbers = client.put(
+        f"/api/admin/orders/{reservation['id']}/numbers",
+        json={"numbers": ["338", "338"], "reason": "No debe aceptar repetidos"},
+        headers=csrf_headers(client),
+    )
+    assert six_numbers.status_code == repeated_numbers.status_code == 422
+
+    blocked = client.post(
+        "/api/admin/sales/manual",
+        json={
+            "buyer_name": "Otra persona",
+            "buyer_phone": "3007654321",
+            "numbers": ["340"],
+            "payment_method": "CASH",
+        },
+        headers=csrf_headers(client),
+    )
+    assert blocked.status_code == 201
+    failed = client.put(
+        f"/api/admin/orders/{reservation['id']}/numbers",
+        json={"numbers": ["340", "341"], "reason": "Intento con número ocupado"},
+        headers=csrf_headers(client),
+    )
+    assert failed.status_code == 409
+    with client.app.state.test_sessions() as db:
+        still_current = db.query(RaffleNumber).filter_by(raffle_id=1, number="332").one()
+        sold_blocker = db.query(RaffleNumber).filter_by(raffle_id=1, number="340").one()
+        still_new = db.query(RaffleNumber).filter_by(raffle_id=1, number="341").one()
+        assert still_current.status == "RESERVED" and still_current.current_order_id == reservation["id"]
+        assert sold_blocker.status == "SOLD"
+        assert still_new.status == "AVAILABLE" and still_new.current_order_id is None
+        assert {item.raffle_number.number for item in db.get(Order, reservation["id"]).items} == {"332", "334", "335", "336", "337"}
+
+
+def test_admin_can_correct_approved_manual_sale_numbers_but_not_public_order(client: TestClient) -> None:
+    login(client, "super@example.test", "secure-super-test-password")
+    manual = client.post(
+        "/api/admin/sales/manual",
+        json={
+            "buyer_name": "Yuli Carrillo",
+            "buyer_phone": "3001234567",
+            "numbers": ["340", "341"],
+            "payment_method": "CASH",
+        },
+        headers=csrf_headers(client),
+    ).json()
+    public = client.post(
+        "/api/orders",
+        json={"buyer_name": "Luis Gómez", "buyer_phone": "3007654321", "numbers": ["342"], "privacy_consent": True},
+    ).json()
+    public_upload = client.post(
+        f"/api/orders/{public['id']}/receipt",
+        files={"file": ("proof.jpg", b"\xff\xd8\xffproof", "image/jpeg")},
+        headers={"Origin": "http://localhost:5173"},
+    )
+    assert public_upload.status_code == 200
+    cannot_cancel_review = client.post(
+        f"/api/admin/orders/{public['id']}/cancel",
+        json={"reason": "La orden conserva un comprobante"},
+        headers=csrf_headers(client),
+    )
+    assert cannot_cancel_review.status_code == 409
+    assert client.post(f"/api/admin/orders/{public['id']}/approve", headers=csrf_headers(client)).status_code == 200
+
+    edited = client.put(
+        f"/api/admin/orders/{manual['id']}/numbers",
+        json={"numbers": ["343", "344"], "reason": "Corrección de digitación"},
+        headers=csrf_headers(client),
+    )
+    assert edited.status_code == 200, edited.text
+    assert edited.json()["public_code"] == manual["public_code"]
+    denied = client.put(
+        f"/api/admin/orders/{public['id']}/numbers",
+        json={"numbers": ["345"], "reason": "No debe poder cambiarse"},
+        headers=csrf_headers(client),
+    )
+    assert denied.status_code == 409
+    cannot_cancel_public_sale = client.post(
+        f"/api/admin/orders/{public['id']}/cancel",
+        json={"reason": "Una venta pública confirmada no se cancela aquí"},
+        headers=csrf_headers(client),
+    )
+    assert cannot_cancel_public_sale.status_code == 409
+    with client.app.state.test_sessions() as db:
+        assert db.get(Order, public["id"]).status == "APPROVED"
+        for value in ("340", "341"):
+            number = db.query(RaffleNumber).filter_by(raffle_id=1, number=value).one()
+            assert number.status == "AVAILABLE"
+        for value in ("343", "344"):
+            number = db.query(RaffleNumber).filter_by(raffle_id=1, number=value).one()
+            assert number.status == "SOLD" and number.current_order_id == manual["id"]
+
+
+def test_admin_buyer_update_and_cancel_use_explicit_business_rules(client: TestClient) -> None:
+    login(client, "super@example.test", "secure-super-test-password")
+    created = client.post(
+        "/api/admin/orders/reservations",
+        json={
+            "buyer_name": "Ana Pérez",
+            "buyer_phone": "3001234567",
+            "numbers": ["350"],
+            "privacy_consent": True,
+        },
+        headers=csrf_headers(client),
+    ).json()["order"]
+    changed = client.patch(
+        f"/api/admin/orders/{created['id']}/buyer",
+        json={
+            "buyer_name": "Ana María Pérez",
+            "buyer_phone": "3009876543",
+            "buyer_email": "ana@example.com",
+            "reason": "La persona corrigió sus datos",
+        },
+        headers=csrf_headers(client),
+    )
+    assert changed.status_code == 200, changed.text
+    assert changed.json()["buyer_name"] == "Ana María Pérez"
+    assert changed.json()["buyer_phone"] == "3009876543"
+    assert changed.json()["buyer_email"] == "ana@example.com"
+    critical = client.patch(
+        f"/api/admin/orders/{created['id']}/buyer",
+        json={
+            "buyer_name": "Ana María Pérez",
+            "buyer_phone": "3009876543",
+            "reason": "No se aceptan campos críticos",
+            "status": "APPROVED",
+        },
+        headers=csrf_headers(client),
+    )
+    assert critical.status_code == 422
+
+    no_csrf = client.post(
+        f"/api/admin/orders/{created['id']}/cancel",
+        json={"reason": "La persona pidió liberar el apartado"},
+    )
+    assert no_csrf.status_code == 403
+    cancelled = client.post(
+        f"/api/admin/orders/{created['id']}/cancel",
+        json={"reason": "La persona pidió liberar el apartado"},
+        headers=csrf_headers(client),
+    )
+    assert cancelled.status_code == 200
+    assert cancelled.json()["status"] == "CANCELLED"
+    order_audit = client.get(f"/api/admin/audit-logs?entity_type=ORDER&entity_id={created['id']}")
+    assert order_audit.status_code == 200
+    assert {item["action"] for item in order_audit.json()} >= {
+        "ADMIN_RESERVATION",
+        "ADMIN_ORDER_BUYER_UPDATED",
+        "ADMIN_ORDER_CANCELLED",
+    }
+    assert all(item["entity_id"] == created["id"] for item in order_audit.json())
+    with client.app.state.test_sessions() as db:
+        number = db.query(RaffleNumber).filter_by(raffle_id=1, number="350").one()
+        order = db.get(Order, created["id"])
+        assert number.status == "AVAILABLE" and number.current_order_id is None
+        assert order.public_token_hash is None
+        actions = {
+            log.action
+            for log in db.query(AuditLog).filter(AuditLog.entity_id == created["id"]).all()
+        }
+        assert {"ADMIN_ORDER_BUYER_UPDATED", "ADMIN_ORDER_CANCELLED"}.issubset(actions)
+
+
+def test_only_super_admin_can_edit_or_cancel_orders_and_terminal_reservations_expire(client: TestClient) -> None:
+    login(client, "super@example.test", "secure-super-test-password")
+    super_reservation = client.post(
+        "/api/admin/orders/reservations",
+        json={
+            "buyer_name": "Apartado de supervisión",
+            "buyer_phone": "3001112244",
+            "numbers": ["362"],
+            "privacy_consent": True,
+        },
+        headers=csrf_headers(client),
+    ).json()["order"]
+    created_admin = client.post(
+        "/api/admin/admins",
+        json={"display_name": "Vendedora", "email": "seller@example.com", "password": "secure-seller-test-password"},
+        headers=csrf_headers(client),
+    )
+    assert created_admin.status_code == 201
+    seller = TestClient(app)
+    login(seller, "seller@example.com", "secure-seller-test-password")
+    reservation = seller.post(
+        "/api/admin/orders/reservations",
+        json={
+            "buyer_name": "Rosa Díaz",
+            "buyer_phone": "3001112233",
+            "numbers": ["360"],
+            "privacy_consent": True,
+        },
+        headers=csrf_headers(seller),
+    )
+    assert reservation.status_code == 201
+    reservation_order = reservation.json()["order"]
+    own_audit = seller.get(
+        f"/api/admin/audit-logs?entity_type=ORDER&entity_id={reservation_order['id']}"
+    )
+    assert own_audit.status_code == 200
+    assert any(item["action"] == "ADMIN_RESERVATION" for item in own_audit.json())
+    assert seller.get("/api/admin/audit-logs").status_code == 403
+    assert seller.get(
+        f"/api/admin/audit-logs?entity_type=ORDER&entity_id={super_reservation['id']}"
+    ).status_code == 403
+    buyer_update = seller.patch(
+        f"/api/admin/orders/{reservation_order['id']}/buyer",
+        json={
+            "buyer_name": "Rosa Díaz corregido",
+            "buyer_phone": "3001112234",
+            "reason": "La persona corrigió su teléfono",
+        },
+        headers=csrf_headers(seller),
+    )
+    assert buyer_update.status_code == 200
+    own_update = seller.put(
+        f"/api/admin/orders/{reservation_order['id']}/numbers",
+        json={"numbers": ["361"], "reason": "La persona corrigió su selección"},
+        headers=csrf_headers(seller),
+    )
+    assert own_update.status_code == 200
+    denied = seller.put(
+        f"/api/admin/orders/{super_reservation['id']}/numbers",
+        json={"numbers": ["363"], "reason": "No debe editar apartados ajenos"},
+        headers=csrf_headers(seller),
+    )
+    assert denied.status_code == 403
+    with client.app.state.test_sessions() as db:
+        order = db.get(Order, reservation_order["id"])
+        order.expires_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+        db.commit()
+
+    records = client.get("/api/admin/sales")
+    assert records.status_code == 200
+    expired_numbers = client.get("/api/raffles/1/numbers")
+    assert expired_numbers.status_code == 200
+    assert next(item for item in expired_numbers.json() if item["number"] == "361")["status"] == "AVAILABLE"
+    with client.app.state.test_sessions() as db:
+        expired = db.get(Order, reservation_order["id"])
+        assert expired.status == "EXPIRED"
+        assert db.query(AuditLog).filter_by(action="EXPIRE_ORDER", entity_id=expired.id).count() == 1
+
+    seller_reservation = seller.post(
+        "/api/admin/orders/reservations",
+        json={
+            "buyer_name": "Reserva para cancelar",
+            "buyer_phone": "3001112235",
+            "numbers": ["364"],
+            "privacy_consent": True,
+        },
+        headers=csrf_headers(seller),
+    ).json()["order"]
+    cancelled = seller.post(
+        f"/api/admin/orders/{seller_reservation['id']}/cancel",
+        json={"reason": "La persona ya no desea el apartado"},
+        headers=csrf_headers(seller),
+    )
+    assert cancelled.status_code == 200
+    assert cancelled.json()["status"] == "CANCELLED"
+    with client.app.state.test_sessions() as db:
+        number = db.query(RaffleNumber).filter_by(raffle_id=1, number="364").one()
+        assert number.status == "AVAILABLE" and number.current_order_id is None
+        cancellation = db.query(AuditLog).filter_by(action="ADMIN_ORDER_CANCELLED", entity_id=seller_reservation["id"]).one()
+        assert cancellation.admin_id == created_admin.json()["id"]
+
+
+def test_approved_manual_cancellation_requires_confirmation_and_releases_numbers(client: TestClient) -> None:
+    login(client, "super@example.test", "secure-super-test-password")
+    sale = client.post(
+        "/api/admin/sales/manual",
+        json={
+            "buyer_name": "Error de prueba",
+            "buyer_phone": "3001234567",
+            "numbers": ["370"],
+            "payment_method": "CASH",
+        },
+        headers=csrf_headers(client),
+    ).json()
+    body = {"reason": "Pago ingresado por error"}
+    requires_confirmation = client.post(
+        f"/api/admin/orders/{sale['id']}/cancel", json=body, headers=csrf_headers(client)
+    )
+    assert requires_confirmation.status_code == 422
+    with client.app.state.test_sessions() as db:
+        assert db.get(Order, sale["id"]).status == "APPROVED"
+        assert db.query(RaffleNumber).filter_by(raffle_id=1, number="370").one().status == "SOLD"
+
+    cancelled = client.post(
+        f"/api/admin/orders/{sale['id']}/cancel",
+        json={**body, "confirmation": "CANCELAR"},
+        headers=csrf_headers(client),
+    )
+    assert cancelled.status_code == 200
+    assert cancelled.json()["status"] == "CANCELLED"
+    with client.app.state.test_sessions() as db:
+        number = db.query(RaffleNumber).filter_by(raffle_id=1, number="370").one()
+        assert number.status == "AVAILABLE" and number.current_order_id is None

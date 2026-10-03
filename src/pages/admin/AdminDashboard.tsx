@@ -14,6 +14,11 @@ const activityLabels: Record<string, string> = {
   CREATE_ADMIN: "Creó un administrador",
   ACTIVATE_ADMIN: "Activó un administrador",
   DEACTIVATE_ADMIN: "Desactivó un administrador",
+  ADMIN_RESERVATION: "Creó un apartado administrativo",
+  ADMIN_ORDER_BUYER_UPDATED: "Corrigió datos del comprador",
+  ADMIN_ORDER_NUMBERS_UPDATED: "Corrigió los números de una orden",
+  ADMIN_ORDER_CANCELLED: "Canceló una orden",
+  ADMIN_RESERVATION_LINK_ROTATED: "Renovó el enlace de un apartado",
 };
 
 export default function AdminDashboard() {

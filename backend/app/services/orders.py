@@ -142,7 +142,14 @@ def expire_stale_reservations(db: Session, raffle_id: int | None = None) -> list
         return order_ids
 
 
-def create_order(db: Session, order_in: OrderCreate) -> tuple[Order, str]:
+def create_order(
+    db: Session,
+    order_in: OrderCreate,
+    *,
+    sale_type: str = "PUBLIC",
+    created_by_admin_id: int | None = None,
+    audit_action: str | None = None,
+) -> tuple[Order, str]:
     expire_stale_reservations(db, settings.RAFFLE_ID)
     plain_token = secrets.token_urlsafe(32)
 
@@ -198,6 +205,8 @@ def create_order(db: Session, order_in: OrderCreate) -> tuple[Order, str]:
                 public_token_hash=hash_order_access_token(plain_token),
                 privacy_consent_at=now,
                 privacy_policy_version="v1",
+                sale_type=sale_type,
+                created_by_admin_id=created_by_admin_id,
             )
             db.add(order)
             db.flush()
@@ -222,6 +231,23 @@ def create_order(db: Session, order_in: OrderCreate) -> tuple[Order, str]:
                         order_id=order.id,
                         raffle_number_id=number.id,
                         unit_price=raffle.price_per_number,
+                    )
+                )
+            if audit_action is not None:
+                db.add(
+                    AuditLog(
+                        admin_id=created_by_admin_id,
+                        action=audit_action,
+                        entity_type="ORDER",
+                        entity_id=order.id,
+                        metadata_json={
+                            "numbers": [number.number for number in numbers],
+                            "buyer_name": order.buyer_name,
+                            "buyer_phone": order.buyer_phone,
+                            "total_amount": order.total_amount,
+                            "expires_at": expires_at.isoformat(),
+                            "source": "ADMIN_PANEL",
+                        },
                     )
                 )
         db.refresh(order)

@@ -14,6 +14,7 @@ from app.models.raffle import Raffle, RaffleNumber
 from app.schemas.schemas import (
     NumberResponse,
     OrderCreate,
+    PublicReservationClaimRequest,
     PublicTicketLookupRequest,
     PublicTicketResponse,
     PurchaseResponse,
@@ -238,6 +239,40 @@ def recover_public_order(
         unavailable = JSONResponse(status_code=404, content={"detail": "No recoverable order"})
         _clear_order_cookie(unavailable)
         return unavailable
+    return _purchase_response(order)
+
+
+@router.post("/orders/recovery/claim", response_model=PurchaseResponse, response_model_exclude_none=True)
+def claim_admin_created_reservation(
+    claim: PublicReservationClaimRequest,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+):
+    """Exchange the shared reservation credential for the HttpOnly order cookie."""
+    _validate_order_origin(request)
+    expire_stale_reservations(db, settings.RAFFLE_ID)
+    order = (
+        db.query(Order)
+        .filter(Order.raffle_id == settings.RAFFLE_ID, Order.public_code == claim.code)
+        .first()
+    )
+    if (
+        order is None
+        or not order.public_token_hash
+        or not hmac.compare_digest(hash_order_access_token(claim.recovery_token), order.public_token_hash)
+    ):
+        raise HTTPException(status_code=404, detail="No se pudo recuperar esta reserva.")
+
+    now = datetime.now(timezone.utc)
+    if order.status not in {"RESERVATION", "PENDING_PAYMENT"} or order.expires_at is None or order.expires_at <= now:
+        raise HTTPException(status_code=410, detail="La reserva ya no puede continuarse.")
+
+    grace_seconds = settings.ORDER_RECOVERY_GRACE_MINUTES * 60
+    max_age = max(0, int((order.expires_at - now).total_seconds())) + grace_seconds
+    _set_order_cookie(response, claim.recovery_token, max_age_seconds=max_age)
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["Pragma"] = "no-cache"
     return _purchase_response(order)
 
 

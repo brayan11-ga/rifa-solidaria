@@ -80,6 +80,7 @@ export default function AdminOrders() {
               <li key={order.id} className={styles.recordCard}>
                 <div className={styles.recordHeader}><strong>{order.public_code}</strong><span className={`${styles.status} ${styles[statusClass]}`}>{orderStatusLabel[order.status]}</span></div>
                 <p className={styles.recordName}>{order.buyer_name}</p>
+                <p className={styles.recordMuted}>{order.sale_type === "MANUAL" ? (order.status === "RESERVATION" ? "Apartado administrativo" : "Registro manual") : "Compra en línea"}</p>
                 <p className={styles.recordMuted}>Números: {order.numbers.join(" · ") || "Sin números asociados"}</p>
                 <p className={styles.recordMuted}>{new Date(order.created_at).toLocaleString("es-CO")}</p>
                 <div className={styles.recordFooter}><strong>{order.total_amount.toLocaleString("es-CO")} COP</strong><Link className={styles.tableLink} to={`/admin/orders/${order.id}`}>Abrir orden</Link></div>
