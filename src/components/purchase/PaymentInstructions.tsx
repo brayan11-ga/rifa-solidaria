@@ -7,6 +7,9 @@ import styles from "./PaymentInstructions.module.css";
 interface Props {
   numbers: string[];
   totalAmount: number;
+  publicCode: string;
+  expiresAt: string | null;
+  reserveForLater: boolean;
   secondsLeft: number;
   isVerifying: boolean;
   verificationError: string;
@@ -16,6 +19,9 @@ interface Props {
 export function PaymentInstructions({
   numbers,
   totalAmount,
+  publicCode,
+  expiresAt,
+  reserveForLater,
   secondsLeft,
   isVerifying,
   verificationError,
@@ -36,10 +42,30 @@ export function PaymentInstructions({
   };
 
   const formattedTime = formatCountdown(secondsLeft);
+  const reservationDeadline = expiresAt
+    ? new Intl.DateTimeFormat("es-CO", {
+        dateStyle: "long",
+        timeStyle: "short",
+        timeZone: "America/Bogota",
+      }).format(new Date(expiresAt))
+    : "el 6 de noviembre de 2026, al inicio del día";
 
   return (
     <section className={styles.container} aria-labelledby="payment-title">
-      <h2 id="payment-title" className={styles.title}>Completa tu reserva</h2>
+      <h2 id="payment-title" className={styles.title}>{reserveForLater ? "Tus números están reservados" : "Completa el pago de tus números"}</h2>
+      {reserveForLater && (
+        <div className={styles.reservationNotice} role="status">
+          <strong>Reservar no significa participar.</strong>
+          <p>Hasta que confirmemos tu pago, tus números no participan en el sorteo. Realiza el pago y envía el comprobante antes de la fecha límite indicada abajo.</p>
+        </div>
+      )}
+      {reserveForLater && (
+        <div className={styles.ticketCode}>
+          <span>Código para consultar tu boleta</span>
+          <strong>{publicCode}</strong>
+          <small>Guarda este código. Puedes usarlo para consultar el estado de la reserva.</small>
+        </div>
+      )}
 
       <section className={styles.step} aria-labelledby="reservation-step-title">
         <span className={styles.stepNumber}>1</span>
@@ -50,10 +76,17 @@ export function PaymentInstructions({
             <div><dt>Cantidad</dt><dd>{numbers.length} {numbers.length === 1 ? "número" : "números"}</dd></div>
             <div><dt>Total exacto</dt><dd>{formatCop(totalAmount)}</dd></div>
           </dl>
-          <p className={styles.expiration} role="status" aria-live="polite">
-            <strong>Tiempo restante para enviar el comprobante: {formattedTime}</strong>
-            {isVerifying && <span> Estamos verificando el estado de la reserva.</span>}
-          </p>
+          {reserveForLater ? (
+            <p className={styles.expiration} role="status" aria-live="polite">
+              <strong>Reserva válida hasta el {reservationDeadline} (hora de Colombia).</strong>
+              {isVerifying && <span> Estamos verificando el estado de la reserva.</span>}
+            </p>
+          ) : (
+            <p className={styles.expiration} role="status" aria-live="polite">
+              <strong>Tiempo para pagar y enviar el comprobante: {formattedTime}</strong>
+              {isVerifying && <span> Estamos verificando el estado de la reserva.</span>}
+            </p>
+          )}
           {verificationError && (
             <div className={styles.verificationError} role="alert">
               <p>{verificationError}</p>

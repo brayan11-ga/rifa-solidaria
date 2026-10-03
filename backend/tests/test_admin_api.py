@@ -52,6 +52,7 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClie
             )
         )
     monkeypatch.setattr(settings, "RECEIPT_STORAGE_DIR", tmp_path / "private-receipts")
+    monkeypatch.setattr(settings, "RAFFLE_DRAW_DATE", datetime.now(timezone.utc).date() + timedelta(days=60))
     monkeypatch.setattr(
         public_routes,
         "order_creation_rate_limiter",
@@ -296,6 +297,45 @@ def test_order_recovery_survives_a_new_browser_session_without_exposing_token_or
     assert 0 < remaining <= settings.RESERVATION_EXPIRE_MINUTES * 60
 
 
+def test_explicit_reservation_is_private_unpaid_and_visible_to_admin(client: TestClient) -> None:
+    created = client.post(
+        "/api/orders",
+        json={
+            "buyer_name": "Ana Pérez",
+            "buyer_phone": "3001234567",
+            "buyer_email": "ana@example.com",
+            "numbers": ["173", "174"],
+            "privacy_consent": True,
+            "purchase_mode": "RESERVE",
+        },
+    )
+    assert created.status_code == 201, created.text
+    order = created.json()
+    assert order["status"] == "RESERVATION"
+    deadline = datetime.fromisoformat(order["expires_at"].replace("Z", "+00:00"))
+    local_deadline = deadline.astimezone(timezone(timedelta(hours=-5)))
+    assert local_deadline.date().isoformat() == settings.RAFFLE_DRAW_DATE.isoformat()
+    assert (local_deadline.hour, local_deadline.minute, local_deadline.second) == (0, 0, 0)
+    assert "buyer_name" not in order and "buyer_phone" not in order and "buyer_email" not in order
+    assert "upload_token" not in order
+    states = {number["number"]: number["status"] for number in client.get("/api/raffles/1/numbers").json()}
+    assert states["173"] == states["174"] == "RESERVED"
+
+    ticket_client = TestClient(app)
+    ticket = ticket_client.post("/api/orders/lookup", json={"code": order["public_code"]})
+    assert ticket.status_code == 200
+    assert ticket.json()["status"] == "RESERVATION"
+    assert ticket.json()["expires_at"] == order["expires_at"]
+    assert "buyer_name" not in ticket.json() and "buyer_phone" not in ticket.json()
+    assert "receipt" not in ticket.json() and "audit" not in ticket.json()
+
+    login(client, "super@example.test", "secure-super-test-password")
+    admin_list = client.get("/api/admin/orders?order_status=RESERVATION")
+    assert admin_list.status_code == 200
+    assert any(item["public_code"] == order["public_code"] for item in admin_list.json())
+    assert next(item for item in admin_list.json() if item["public_code"] == order["public_code"])["expires_at"]
+
+
 def test_public_ticket_lookup_uses_random_code_without_private_key_or_personal_data(client: TestClient) -> None:
     created = client.post(
         "/api/orders",
@@ -317,7 +357,7 @@ def test_public_ticket_lookup_uses_random_code_without_private_key_or_personal_d
     assert lookup.json()["code"] == code
     assert lookup.json()["status"] == "PENDING_PAYMENT"
     assert [item["number"] for item in lookup.json()["items"]] == ["174"]
-    assert set(lookup.json()) == {"code", "status", "total_amount", "created_at", "items"}
+    assert set(lookup.json()) == {"code", "status", "total_amount", "created_at", "expires_at", "items"}
     assert "buyer_name" not in lookup.json()
     assert "buyer_phone" not in lookup.json()
     assert "buyer_email" not in lookup.json()
@@ -429,7 +469,7 @@ def test_public_ticket_lookup_shows_initially_expired_order_and_released_number(
     ticket = TestClient(app).post("/api/orders/lookup", json={"code": order["public_code"]})
     assert ticket.status_code == 200
     assert ticket.json()["status"] == "EXPIRED"
-    assert set(ticket.json()) == {"code", "status", "total_amount", "created_at", "items"}
+    assert set(ticket.json()) == {"code", "status", "total_amount", "created_at", "expires_at", "items"}
     number = next(item for item in client.get("/api/raffles/1/numbers").json() if item["number"] == "183")
     assert number["status"] == "AVAILABLE"
 
@@ -466,7 +506,8 @@ def test_receipt_recovery_retains_ticket_and_refreshes_status_after_admin_decisi
     assert ticket["buyer_email"] == "ana@example.com"
     assert ticket["payment_review_expires_at"]
     expected_cookie_age = (settings.PAYMENT_REVIEW_HOURS * 60 + settings.ORDER_RECOVERY_GRACE_MINUTES) * 60
-    assert f"Max-Age={expected_cookie_age}" in upload.headers["set-cookie"]
+    cookie_age = int(re.search(r"Max-Age=(\d+)", upload.headers["set-cookie"]).group(1))
+    assert expected_cookie_age - 1 <= cookie_age <= expected_cookie_age
 
     reopened_browser = TestClient(app)
     reopened_browser.cookies.update(client.cookies)
@@ -752,6 +793,7 @@ def test_manual_sale_creates_approved_order_and_blocks_number(client: TestClient
     sale = response.json()
     assert sale["status"] == "APPROVED"
     assert sale["sale_type"] == "MANUAL"
+    assert sale["public_code"].startswith("RS-")
     assert sale["payment_method"] == "CASH"
     assert [item["number"] for item in sale["items"]] == ["105", "106"]
     numbers = client.get("/api/raffles/1/numbers").json()
@@ -762,6 +804,10 @@ def test_manual_sale_creates_approved_order_and_blocks_number(client: TestClient
     assert duplicate.status_code == 409
     sales = client.get("/api/admin/sales").json()
     assert len(sales) == 1
+    public_ticket = TestClient(app).post("/api/orders/lookup", json={"code": sale["public_code"]})
+    assert public_ticket.status_code == 200
+    assert public_ticket.json()["status"] == "APPROVED"
+    assert [item["number"] for item in public_ticket.json()["items"]] == ["105", "106"]
 
 
 def test_concurrent_public_orders_cannot_reserve_the_same_number(client: TestClient) -> None:
@@ -793,6 +839,34 @@ def test_concurrent_public_orders_cannot_reserve_the_same_number(client: TestCli
         assert db.query(RaffleNumber).filter_by(raffle_id=1, number="129").one().current_order_id == db.query(
             RaffleNumber
         ).filter_by(raffle_id=1, number="130").one().current_order_id
+
+
+def test_concurrent_explicit_reservations_cannot_claim_the_same_number(client: TestClient) -> None:
+    second_client = TestClient(app)
+    gate = Barrier(2)
+    payload = {
+        "buyer_name": "Comprador de prueba",
+        "buyer_phone": "3001234567",
+        "numbers": ["131", "132"],
+        "privacy_consent": True,
+        "purchase_mode": "RESERVE",
+    }
+
+    def reserve(test_client: TestClient) -> int:
+        gate.wait()
+        return test_client.post("/api/orders", json=payload).status_code
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = [pool.submit(reserve, client), pool.submit(reserve, second_client)]
+        statuses = sorted(future.result() for future in futures)
+
+    assert statuses == [201, 409]
+    with client.app.state.test_sessions() as db:
+        assert db.query(Order).filter(Order.status == "RESERVATION").count() == 1
+        for number in ("131", "132"):
+            row = db.query(RaffleNumber).filter_by(raffle_id=1, number=number).one()
+            assert row.status == "RESERVED"
+            assert row.current_order_id is not None
 
 
 def test_concurrent_manual_sales_cannot_claim_the_same_number(client: TestClient) -> None:

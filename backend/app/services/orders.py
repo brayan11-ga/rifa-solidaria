@@ -2,7 +2,7 @@ import hashlib
 import hmac
 import re
 import secrets
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, time, timedelta, timezone
 from pathlib import PurePosixPath
 
 from fastapi import HTTPException, status
@@ -24,6 +24,15 @@ ALLOWED_RECEIPTS = {
     "image/webp": (".webp", {".webp"}, lambda data: len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP"),
     "application/pdf": (".pdf", {".pdf"}, lambda data: data.startswith(b"%PDF-")),
 }
+_COLOMBIA_TIMEZONE = timezone(timedelta(hours=-5), "America/Bogota")
+
+
+def raffle_draw_deadline_utc() -> datetime:
+    """Return midnight at the start of the configured draw date in Colombia, as UTC."""
+    local_deadline = datetime.combine(settings.RAFFLE_DRAW_DATE, time.min).replace(
+        tzinfo=_COLOMBIA_TIMEZONE
+    )
+    return local_deadline.astimezone(timezone.utc)
 
 
 def hash_order_access_token(token: str) -> str:
@@ -67,6 +76,11 @@ def expire_stale_reservations(db: Session, raffle_id: int | None = None) -> list
             Order.expires_at.is_not(None),
             Order.expires_at <= now,
         )
+        pending_reservations = db.query(Order).filter(
+            Order.status == "RESERVATION",
+            Order.expires_at.is_not(None),
+            Order.expires_at <= now,
+        )
         pending_review = db.query(Order).filter(
             Order.status == "PENDING_REVIEW",
             Order.payment_review_expires_at.is_not(None),
@@ -74,6 +88,7 @@ def expire_stale_reservations(db: Session, raffle_id: int | None = None) -> list
         )
         if raffle_id is not None:
             pending_payment = pending_payment.filter(Order.raffle_id == raffle_id)
+            pending_reservations = pending_reservations.filter(Order.raffle_id == raffle_id)
             pending_review = pending_review.filter(Order.raffle_id == raffle_id)
 
         expired_orders = []
@@ -81,6 +96,10 @@ def expire_stale_reservations(db: Session, raffle_id: int | None = None) -> list
             (order, Order.status == "PENDING_PAYMENT", Order.expires_at, "reservation_timeout")
             for order in pending_payment.order_by(Order.id).with_for_update().all()
         ]
+        candidates.extend(
+            (order, Order.status == "RESERVATION", Order.expires_at, "unpaid_reservation_deadline")
+            for order in pending_reservations.order_by(Order.id).with_for_update().all()
+        )
         candidates.extend(
             (order, Order.status == "PENDING_REVIEW", Order.payment_review_expires_at, "review_timeout")
             for order in pending_review.order_by(Order.id).with_for_update().all()
@@ -133,6 +152,11 @@ def create_order(db: Session, order_in: OrderCreate) -> tuple[Order, str]:
             if raffle is None:
                 raise HTTPException(status_code=404, detail="Raffle not found")
 
+            now = datetime.now(timezone.utc)
+            draw_deadline = raffle_draw_deadline_utc()
+            if now >= draw_deadline:
+                raise HTTPException(status_code=409, detail="La venta de números terminó antes del sorteo.")
+
             requested_numbers = order_in.numbers
             if len(requested_numbers) != len(set(requested_numbers)):
                 raise HTTPException(status_code=422, detail="Numbers must not contain duplicates")
@@ -154,14 +178,21 @@ def create_order(db: Session, order_in: OrderCreate) -> tuple[Order, str]:
                     detail="One or more selected numbers are no longer available",
                 )
 
-            now = datetime.now(timezone.utc)
-            expires_at = now + timedelta(minutes=settings.RESERVATION_EXPIRE_MINUTES)
+            if order_in.purchase_mode == "RESERVE":
+                order_status = "RESERVATION"
+                expires_at = draw_deadline
+            else:
+                order_status = "PENDING_PAYMENT"
+                expires_at = min(
+                    now + timedelta(minutes=settings.RESERVATION_EXPIRE_MINUTES),
+                    draw_deadline,
+                )
             order = Order(
                 raffle_id=raffle.id,
                 buyer_name=order_in.buyer_name,
                 buyer_phone=order_in.buyer_phone,
                 buyer_email=str(order_in.buyer_email) if order_in.buyer_email else None,
-                status="PENDING_PAYMENT",
+                status=order_status,
                 total_amount=len(numbers) * raffle.price_per_number,
                 expires_at=expires_at,
                 public_token_hash=hash_order_access_token(plain_token),
@@ -265,7 +296,7 @@ def submit_receipt(
                 order.public_token_hash = None
                 db.flush()
                 expired_order = True
-            elif order.status != "PENDING_PAYMENT":
+            elif order.status not in {"PENDING_PAYMENT", "RESERVATION"}:
                 raise HTTPException(status_code=409, detail="This order can no longer receive a receipt")
             else:
                 expired_order = False
@@ -313,7 +344,10 @@ def submit_receipt(
                 raise HTTPException(status_code=409, detail="The order no longer owns all its numbers")
 
             if not expired_order:
-                order.payment_review_expires_at = datetime.now(timezone.utc) + timedelta(hours=settings.PAYMENT_REVIEW_HOURS)
+                order.payment_review_expires_at = min(
+                    datetime.now(timezone.utc) + timedelta(hours=settings.PAYMENT_REVIEW_HOURS),
+                    raffle_draw_deadline_utc(),
+                )
                 try:
                     file_location = store_receipt(content, extension)
                 except Exception as exc:

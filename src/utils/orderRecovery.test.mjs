@@ -11,6 +11,7 @@ const recovery = await import(`data:text/javascript;base64,${Buffer.from(compile
 
 test("only active public purchase states are automatically restored", () => {
   assert.equal(recovery.canContinuePublicOrder("PENDING_PAYMENT"), true);
+  assert.equal(recovery.canContinuePublicOrder("RESERVATION"), true);
   assert.equal(recovery.canContinuePublicOrder("PENDING_REVIEW"), true);
   assert.equal(recovery.canContinuePublicOrder("APPROVED"), false);
   assert.equal(recovery.canContinuePublicOrder("REJECTED"), false);
@@ -24,5 +25,6 @@ test("a ticket can start an independent purchase while review is pending or afte
   assert.equal(recovery.canStartNewPurchase("REJECTED"), true);
   assert.equal(recovery.canStartNewPurchase("EXPIRED"), true);
   assert.equal(recovery.canStartNewPurchase("PENDING_PAYMENT"), false);
+  assert.equal(recovery.canStartNewPurchase("RESERVATION"), false);
   assert.equal(recovery.canStartNewPurchase("CANCELLED"), false);
 });

@@ -9,8 +9,9 @@ import styles from "./Admin.module.css";
 
 const filters: Array<{ value: OrderStatus | "ALL"; label: string }> = [
   { value: "ALL", label: "Todas" },
-  { value: "PENDING_PAYMENT", label: "Pendiente de pago" },
-  { value: "PENDING_REVIEW", label: "Por revisar" },
+  { value: "PENDING_PAYMENT", label: "Pago pendiente (15 min)" },
+  { value: "RESERVATION", label: "Reserva pendiente" },
+  { value: "PENDING_REVIEW", label: "Pago en revisión" },
   { value: "APPROVED", label: "Aprobadas" },
   { value: "REJECTED", label: "Rechazadas" },
   { value: "EXPIRED", label: "Vencidas" },

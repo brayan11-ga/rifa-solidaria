@@ -2,11 +2,14 @@ export type NumberStatus = "AVAILABLE" | "RESERVED" | "SOLD";
 
 export type OrderStatus =
   | "PENDING_PAYMENT"
+  | "RESERVATION"
   | "PENDING_REVIEW"
   | "APPROVED"
   | "REJECTED"
   | "EXPIRED"
   | "CANCELLED";
+
+export type PurchaseMode = "PAY_NOW" | "RESERVE";
 
 export interface RaffleNumber {
   id: number;
@@ -47,6 +50,7 @@ export interface PublicTicketSnapshot {
   status: OrderStatus;
   total_amount: number;
   created_at: string;
+  expires_at: string | null;
   items: OrderItem[];
 }
 
@@ -60,6 +64,7 @@ export interface AdminOrder {
   status: OrderStatus;
   total_amount: number;
   created_at: string;
+  expires_at: string | null;
   payment_review_expires_at: string | null;
   sale_type: "PUBLIC" | "MANUAL";
   payment_method: "DAVIPLATA" | "CASH";
@@ -75,6 +80,7 @@ export interface AdminOrderSummary {
   status: OrderStatus;
   total_amount: number;
   created_at: string;
+  expires_at: string | null;
   payment_review_expires_at: string | null;
   sale_type: "PUBLIC" | "MANUAL";
   payment_method: "DAVIPLATA" | "CASH";

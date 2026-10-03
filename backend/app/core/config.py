@@ -1,3 +1,4 @@
+from datetime import date
 from pathlib import Path
 from typing import Literal
 from urllib.parse import urlsplit
@@ -27,6 +28,7 @@ class Settings(BaseSettings):
     ADMIN_PASSWORD: str | None = None
 
     RAFFLE_ID: int = 1
+    RAFFLE_DRAW_DATE: date = date(2026, 11, 6)
     RESERVATION_EXPIRE_MINUTES: int = 15
     RATE_LIMIT_ORDERS: int = 5
     RATE_LIMIT_WINDOW_SECONDS: int = 600

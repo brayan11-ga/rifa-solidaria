@@ -39,10 +39,11 @@ def _secure_cookie() -> bool:
 
 
 def _set_order_cookie(response: Response, token: str, *, max_age_seconds: int | None = None) -> None:
+    default_max_age = (settings.RESERVATION_EXPIRE_MINUTES + settings.ORDER_RECOVERY_GRACE_MINUTES) * 60
     response.set_cookie(
         key=settings.ORDER_ACCESS_COOKIE,
         value=token,
-        max_age=max_age_seconds or (settings.RESERVATION_EXPIRE_MINUTES + settings.ORDER_RECOVERY_GRACE_MINUTES) * 60,
+        max_age=default_max_age if max_age_seconds is None else max(0, max_age_seconds),
         httponly=True,
         secure=_secure_cookie(),
         samesite="lax",
@@ -181,7 +182,13 @@ def get_numbers(raffle_id: int, db: Session = Depends(get_db)):
 )
 def post_order(order_in: OrderCreate, response: Response, db: Session = Depends(get_db)):
     order, upload_token = create_order(db, order_in)
-    _set_order_cookie(response, upload_token)
+    recovery_grace_seconds = settings.ORDER_RECOVERY_GRACE_MINUTES * 60
+    cookie_lifetime = (
+        max(0, int((order.expires_at - datetime.now(timezone.utc)).total_seconds())) + recovery_grace_seconds
+        if order.expires_at is not None
+        else None
+    )
+    _set_order_cookie(response, upload_token, max_age_seconds=cookie_lifetime)
     return _purchase_response(order)
 
 
@@ -221,7 +228,7 @@ def recover_public_order(
         )
         _clear_order_cookie(expired)
         return expired
-    if order.status == "PENDING_PAYMENT" and order.expires_at is not None:
+    if order.status in {"PENDING_PAYMENT", "RESERVATION"} and order.expires_at is not None:
         return _purchase_response(order)
     if order.status in {"PENDING_REVIEW", "APPROVED", "REJECTED", "EXPIRED"} and order.receipt is not None:
         return _purchase_response(order, include_buyer=True)
@@ -253,6 +260,7 @@ def lookup_public_ticket(
         status=order.status,
         total_amount=order.total_amount,
         created_at=order.created_at,
+        expires_at=order.expires_at,
         items=[
             {"number": item.raffle_number.number, "unit_price": item.unit_price}
             for item in order.items
@@ -313,7 +321,12 @@ async def upload_order_receipt(
         _set_order_cookie(
             response,
             upload_token,
-            max_age_seconds=(settings.PAYMENT_REVIEW_HOURS * 60 + settings.ORDER_RECOVERY_GRACE_MINUTES) * 60,
+            max_age_seconds=(
+                max(0, int((order.payment_review_expires_at - datetime.now(timezone.utc)).total_seconds()))
+                + settings.ORDER_RECOVERY_GRACE_MINUTES * 60
+                if order.payment_review_expires_at is not None
+                else settings.ORDER_RECOVERY_GRACE_MINUTES * 60
+            ),
         )
         return _purchase_response(order, include_buyer=True)
     except HTTPException as exc:

@@ -49,7 +49,7 @@ export function ReceiptUpload({ orderId, canUpload, isCheckingReservation, onSuc
         <span className={styles.stepNumber}>4</span>
         <div>
           <h2 id="receipt-title" className={styles.title}>Sube el comprobante</h2>
-          <p className={styles.help}>Elige el archivo que guardaste después del pago. Debe corresponder a esta reserva y ser legible.</p>
+          <p className={styles.help}>Elige el archivo que guardaste después del pago. Debe corresponder a estos números y ser legible. La reserva no participa hasta que confirmemos el pago.</p>
         </div>
       </div>
       {isCheckingReservation && <p className={styles.notice} role="status">Estamos verificando con el servidor si tu reserva sigue vigente.</p>}

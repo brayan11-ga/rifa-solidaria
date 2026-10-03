@@ -54,6 +54,7 @@ def _order_detail(order: Order) -> OrderDetailResponse:
         status=order.status,
         total_amount=order.total_amount,
         created_at=order.created_at,
+        expires_at=order.expires_at,
         payment_review_expires_at=order.payment_review_expires_at,
         sale_type=order.sale_type,
         payment_method=order.payment_method,
@@ -123,7 +124,7 @@ def get_dashboard_stats(
             .filter(
                 raffle_numbers,
                 RaffleNumber.status == "RESERVED",
-                Order.status == "PENDING_PAYMENT",
+                Order.status.in_(("PENDING_PAYMENT", "RESERVATION")),
                 Order.expires_at > datetime.now(timezone.utc),
             )
             .scalar()

@@ -28,7 +28,7 @@ function FAQ() {
             <summary>¿Qué números puedo elegir?</summary>
 
             <p>
-              Puedes elegir cualquier número disponible entre el 100 y el 999. En la página de <Link to="/comprar">compra</Link> puedes ver el estado actualizado.
+              Puedes elegir hasta cinco números disponibles entre el 100 y el 999. En <Link to="/comprar">ver números disponibles</Link> puedes comprobar cuáles están libres.
             </p>
           </details>
 
@@ -77,8 +77,7 @@ function FAQ() {
             <summary>¿Cómo puedo participar?</summary>
 
             <p>
-              Elige números disponibles en la página de compra, completa tus datos,
-              paga el valor exacto por DaviPlata o por transferencia Bre-B usando la Llave {raffleSite.daviplataNumber} y verifica el destinatario antes de confirmar. Sube el comprobante legible en 15 minutos. Después, los números quedan reservados hasta 24 horas mientras se revisa el pago; si se confirma, quedan asignados oficialmente, y si se rechaza o vence sin confirmación, se liberan.
+              Elige hasta cinco números y completa tus datos. Puedes pagar de inmediato y enviar el comprobante dentro de 15 minutos, o reservar para pagar después, antes del {raffleSite.drawDate}. En las instrucciones verás DaviPlata y Bre-B mediante Llave; verifica el nombre del destinatario antes de confirmar. Reservar no significa participar: solo los números pagados y confirmados participan en el sorteo. Si el pago no se confirma o vence el plazo, los números se liberan.
             </p>
           </details>
         </div>

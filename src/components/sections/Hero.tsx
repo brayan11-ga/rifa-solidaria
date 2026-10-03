@@ -23,18 +23,13 @@ function Hero() {
           </p>
 
           <div className={styles.actions}>
-            <a
-              href={whatsappUrl}
-              className={styles.button}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Quiero participar
-            </a>
-
-            <Link to="/comprar" className={styles.secondary}>
-              Comprar número
+            <Link to="/comprar" className={styles.button}>
+              VER NÚMEROS DISPONIBLES
             </Link>
+
+            <a href={whatsappUrl} className={styles.secondary} target="_blank" rel="noopener noreferrer">
+              ¿Tienes dudas? Escríbenos por WhatsApp
+            </a>
 
             <a href="#historia" className={styles.secondary}>
               Conocer su historia

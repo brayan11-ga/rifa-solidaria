@@ -184,6 +184,9 @@ export default function AdminOrderDetail() {
             <p><strong>Teléfono:</strong> {order.buyer_phone}</p>
             <p><strong>Correo:</strong> {order.buyer_email || "No informado"}</p>
             <p><strong>Fecha:</strong> {new Date(order.created_at).toLocaleString("es-CO")}</p>
+            {order.expires_at && ["PENDING_PAYMENT", "RESERVATION"].includes(order.status) && (
+              <p><strong>{order.status === "RESERVATION" ? "Fecha límite de la reserva:" : "Fecha límite para enviar el comprobante:"}</strong> {new Date(order.expires_at).toLocaleString("es-CO", { timeZone: "America/Bogota" })}</p>
+            )}
             {order.payment_review_expires_at && <p><strong>Fecha límite de revisión:</strong> {new Date(order.payment_review_expires_at).toLocaleString("es-CO", { timeZone: "America/Bogota" })}</p>}
             {order.status === "PENDING_REVIEW" && order.payment_review_expires_at && (
               <p><strong>Tiempo restante para revisar:</strong> {formatReviewRemaining(reviewRemainingMs)}</p>

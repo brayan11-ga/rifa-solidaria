@@ -7,7 +7,7 @@ import { getRemainingSeconds, parseUtcTimestamp } from "../../utils/countdown";
 import { canContinuePublicOrder } from "../../utils/orderRecovery";
 import { startOrderStatusPolling } from "../../utils/orderStatusPolling";
 import { formatPublicTicketCode } from "../../utils/ticketCode";
-import type { Order, PublicTicketSnapshot, Raffle, RaffleNumber } from "../../types/purchase";
+import type { Order, PublicTicketSnapshot, PurchaseMode, Raffle, RaffleNumber } from "../../types/purchase";
 import { BuyerForm } from "../../components/purchase/BuyerForm";
 import { NumberSelector } from "../../components/purchase/NumberSelector";
 import { PaymentInstructions } from "../../components/purchase/PaymentInstructions";
@@ -153,7 +153,7 @@ export default function BuyPage() {
       setNumbers(numbersResponse.data);
       if (recoveredOrder) {
         applyServerOrder(recoveredOrder);
-        setStep(recoveredOrder.status === "PENDING_PAYMENT" ? 3 : 4);
+        setStep(recoveredOrder.status === "PENDING_PAYMENT" || recoveredOrder.status === "RESERVATION" ? 3 : 4);
       } else if (recoveredExpiredOrder) {
         setRecoveryNotice("expired");
       } else if (recoveredClosedOrder) {
@@ -184,9 +184,11 @@ export default function BuyPage() {
   }, [loadPurchaseData, navigate]);
 
   useEffect(() => {
-    if (step !== 3 || order?.status !== "PENDING_PAYMENT") return;
+    const expiresAt = order?.expires_at;
+    const orderStatus = order?.status;
+    if (step !== 3 || !expiresAt || !orderStatus || !["PENDING_PAYMENT", "RESERVATION"].includes(orderStatus)) return;
     const updateTimer = () => {
-      const remaining = getRemainingSeconds(order.expires_at, Date.now() + serverTimeOffsetMs);
+      const remaining = getRemainingSeconds(expiresAt, Date.now() + serverTimeOffsetMs);
       setSecondsLeft(remaining);
       if (remaining === 0 && Date.now() >= nextVerificationAt.current) {
         nextVerificationAt.current = Date.now() + 5000;
@@ -199,7 +201,7 @@ export default function BuyPage() {
   }, [checkReservation, order?.expires_at, order?.status, serverTimeOffsetMs, step]);
 
   useEffect(() => {
-    const isPaymentStep = step === 3 && order?.status === "PENDING_PAYMENT";
+    const isPaymentStep = step === 3 && (order?.status === "PENDING_PAYMENT" || order?.status === "RESERVATION");
     const isReviewTicket = step === 4 && order?.status === "PENDING_REVIEW";
     if ((!isPaymentStep && !isReviewTicket) || !order) return;
 
@@ -228,7 +230,7 @@ export default function BuyPage() {
               items: response.data.items,
             }
           : current);
-        if (isPaymentStep && response.data.status !== "PENDING_PAYMENT") {
+        if (isPaymentStep && !["PENDING_PAYMENT", "RESERVATION"].includes(response.data.status)) {
           setStep(4);
         }
       } catch {
@@ -263,6 +265,7 @@ export default function BuyPage() {
     phone: string,
     email: string | undefined,
     privacyConsent: true,
+    purchaseMode: PurchaseMode,
   ) => {
     setErrorMessage("");
     setRecoveryNotice(null);
@@ -273,6 +276,7 @@ export default function BuyPage() {
         buyer_email: email || null,
         numbers: selectedNumbers,
         privacy_consent: privacyConsent,
+        purchase_mode: purchaseMode,
       });
       applyServerOrder({
         ...response.data,
@@ -344,7 +348,7 @@ export default function BuyPage() {
       <PurchaseProgress currentStep={step} />
       {recoveryNotice === "expired" && (
         <div className={styles.notice} role="alert">
-          <strong>Reserva vencida.</strong> Terminó el tiempo para enviar el comprobante. Los números reservados fueron liberados y vuelven a estar disponibles. Elige números nuevamente para iniciar otra compra.
+          <strong>La reserva venció.</strong> Se cumplió el plazo para pagar y enviar el comprobante, y los números fueron liberados. Elige números disponibles para volver a empezar.
         </div>
       )}
       {recoveryNotice === "unavailable" && (
@@ -371,6 +375,7 @@ export default function BuyPage() {
         <BuyerForm
           selectedNumbers={selectedNumbers}
           totalAmount={selectedNumbers.length * raffle.price_per_number}
+          drawDate={raffleSite.drawDate}
           onBack={() => setStep(1)}
           onSubmit={handleCreateOrder}
         />
@@ -380,6 +385,9 @@ export default function BuyPage() {
           <PaymentInstructions
             numbers={orderNumbers}
             totalAmount={order.total_amount}
+            publicCode={order.public_code}
+            expiresAt={order.expires_at}
+            reserveForLater={order.status === "RESERVATION"}
             secondsLeft={secondsLeft}
             isVerifying={isVerifyingReservation}
             verificationError={verificationError}

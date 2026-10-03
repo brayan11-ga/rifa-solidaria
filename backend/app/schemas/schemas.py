@@ -10,6 +10,7 @@ from app.core.limits import MAX_ORDER_NUMBERS
 NumberStatus = Literal["AVAILABLE", "RESERVED", "SOLD"]
 OrderStatus = Literal[
     "PENDING_PAYMENT",
+    "RESERVATION",
     "PENDING_REVIEW",
     "APPROVED",
     "REJECTED",
@@ -53,6 +54,7 @@ class OrderCreate(BaseModel):
     buyer_email: EmailStr | None = Field(default=None, max_length=254)
     numbers: list[str] = Field(min_length=1, max_length=MAX_ORDER_NUMBERS)
     privacy_consent: Literal[True]
+    purchase_mode: Literal["PAY_NOW", "RESERVE"] = "PAY_NOW"
 
     @field_validator("buyer_name")
     @classmethod
@@ -138,11 +140,14 @@ class PublicTicketResponse(BaseModel):
     status: OrderStatus
     total_amount: int
     created_at: datetime
+    expires_at: datetime | None = None
     items: list[PurchaseItemResponse]
 
-    @field_validator("created_at")
+    @field_validator("created_at", "expires_at")
     @classmethod
-    def normalize_created_at(cls, value: datetime) -> datetime:
+    def normalize_created_at(cls, value: datetime | None) -> datetime | None:
+        if value is None:
+            return None
         if value.tzinfo is None:
             return value.replace(tzinfo=timezone.utc)
         return value.astimezone(timezone.utc)
@@ -155,6 +160,7 @@ class OrderResponse(BaseModel):
     status: OrderStatus
     total_amount: int
     created_at: datetime
+    expires_at: datetime | None = None
     payment_review_expires_at: datetime | None = None
     sale_type: Literal["PUBLIC", "MANUAL"] = "PUBLIC"
     payment_method: Literal["DAVIPLATA", "CASH"] = "DAVIPLATA"

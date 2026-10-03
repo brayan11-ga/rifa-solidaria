@@ -40,6 +40,7 @@ from app.services.orders import (
     create_order,
     expire_stale_reservations,
     reject_order,
+    raffle_draw_deadline_utc,
     submit_receipt,
 )
 
@@ -152,6 +153,8 @@ class OrderFlowTests(unittest.TestCase):
         self.original_database_url = settings.DATABASE_URL
         self.original_admin_email = settings.ADMIN_EMAIL
         self.original_admin_password = settings.ADMIN_PASSWORD
+        self.original_draw_date = settings.RAFFLE_DRAW_DATE
+        settings.RAFFLE_DRAW_DATE = datetime.now(timezone.utc).date() + timedelta(days=60)
         settings.RECEIPT_STORAGE_DIR = Path(self.temp_dir.name) / "receipts"
         settings.ADMIN_EMAIL = "test-admin@example.test"
         settings.ADMIN_PASSWORD = "test-seed-password-not-for-production"
@@ -160,7 +163,7 @@ class OrderFlowTests(unittest.TestCase):
         self.db.add(AdminUser(id=1, email=settings.ADMIN_EMAIL, password_hash="test-hash", role="SUPER_ADMIN"))
         self.db.add_all(
             RaffleNumber(raffle_id=settings.RAFFLE_ID, number=str(number), status="AVAILABLE")
-            for number in (581, 582, 583)
+            for number in (581, 582, 583, 584, 585)
         )
         self.db.commit()
 
@@ -173,11 +176,18 @@ class OrderFlowTests(unittest.TestCase):
         settings.DATABASE_URL = self.original_database_url
         settings.ADMIN_EMAIL = self.original_admin_email
         settings.ADMIN_PASSWORD = self.original_admin_password
+        settings.RAFFLE_DRAW_DATE = self.original_draw_date
 
-    def make_order(self, numbers: list[str]) -> tuple[Order, str]:
+    def make_order(self, numbers: list[str], purchase_mode: str = "PAY_NOW") -> tuple[Order, str]:
         order, token = create_order(
             self.db,
-            OrderCreate(buyer_name="Ana Pérez", buyer_phone="+57 300 123 4567", numbers=numbers, privacy_consent=True),
+            OrderCreate(
+                buyer_name="Ana Pérez",
+                buyer_phone="+57 300 123 4567",
+                numbers=numbers,
+                privacy_consent=True,
+                purchase_mode=purchase_mode,
+            ),
         )
         self.db.rollback()
         return order, token
@@ -214,6 +224,96 @@ class OrderFlowTests(unittest.TestCase):
         numbers = self.db.query(RaffleNumber).filter(RaffleNumber.number.in_(["582", "583"])).all()
         self.assertTrue(all(number.status == "RESERVED" for number in numbers))
         self.assertTrue(all(number.current_order_id == order.id for number in numbers))
+
+    def test_reservation_mode_holds_up_to_five_numbers_until_colombia_draw_date(self) -> None:
+        settings.RAFFLE_DRAW_DATE = datetime.now(timezone.utc).date() + timedelta(days=2)
+        order, _token = self.make_order(["581", "582", "583", "584", "585"], "RESERVE")
+
+        self.assertEqual(order.status, "RESERVATION")
+        self.assertEqual(order.expires_at, raffle_draw_deadline_utc())
+        self.assertEqual(
+            order.expires_at.astimezone(timezone(timedelta(hours=-5))).date(),
+            settings.RAFFLE_DRAW_DATE,
+        )
+        numbers = self.db.query(RaffleNumber).filter(RaffleNumber.number.in_(["581", "582", "583", "584", "585"])).all()
+        self.assertTrue(all(number.status == "RESERVED" for number in numbers))
+        self.assertTrue(all(number.status != "SOLD" for number in numbers))
+        with self.assertRaises(HTTPException) as approval_error:
+            approve_order(self.db, order.id, admin_id=1)
+        self.assertEqual(approval_error.exception.status_code, 409)
+
+        with self.assertRaises(ValidationError):
+            OrderCreate(
+                buyer_name="Ana Pérez",
+                buyer_phone="3001234567",
+                numbers=["581", "582", "583", "584", "585", "586"],
+                privacy_consent=True,
+                purchase_mode="RESERVE",
+            )
+
+    def test_reservation_receipt_must_be_approved_before_numbers_are_sold(self) -> None:
+        settings.RAFFLE_DRAW_DATE = datetime.now(timezone.utc).date() + timedelta(days=2)
+        order, token = self.make_order(["581"], "RESERVE")
+        public_code = order.public_code
+        reviewed = submit_receipt(self.db, order.id, token, "proof.jpg", "image/jpeg", b"\xff\xd8\xffreceipt")
+        self.db.rollback()
+        number = self.db.query(RaffleNumber).filter_by(number="581").one()
+        self.assertEqual(reviewed.status, "PENDING_REVIEW")
+        self.assertLessEqual(reviewed.payment_review_expires_at, order.expires_at)
+        self.assertEqual(number.status, "RESERVED")
+
+        approved = approve_order(self.db, order.id, admin_id=1)
+        self.db.rollback()
+        self.assertEqual(approved.status, "APPROVED")
+        self.assertEqual(approved.public_code, public_code)
+        self.assertEqual(self.db.query(RaffleNumber).filter_by(number="581").one().status, "SOLD")
+        with self.assertRaises(HTTPException) as conflict:
+            create_order(
+                self.db,
+                OrderCreate(
+                    buyer_name="Luis Gómez",
+                    buyer_phone="3007654321",
+                    numbers=["581"],
+                    privacy_consent=True,
+                    purchase_mode="RESERVE",
+                ),
+            )
+        self.assertEqual(conflict.exception.status_code, 409)
+        self.db.expire_all()
+        self.assertEqual(self.db.get(Order, order.id).status, "APPROVED")
+
+    def test_expired_unpaid_reservation_releases_numbers_and_rejects_receipt(self) -> None:
+        settings.RAFFLE_DRAW_DATE = datetime.now(timezone.utc).date() + timedelta(days=2)
+        order, token = self.make_order(["581"], "RESERVE")
+        order.expires_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+        number = self.db.query(RaffleNumber).filter_by(number="581").one()
+        number.reserved_until = order.expires_at
+        self.db.commit()
+
+        self.assertEqual(expire_stale_reservations(self.db, settings.RAFFLE_ID), [order.id])
+        self.db.expire_all()
+        self.assertEqual(self.db.get(Order, order.id).status, "EXPIRED")
+        self.assertEqual(self.db.query(RaffleNumber).filter_by(number="581").one().status, "AVAILABLE")
+        with self.assertRaises(HTTPException) as error:
+            submit_receipt(self.db, order.id, token, "late.jpg", "image/jpeg", b"\xff\xd8\xffreceipt")
+        self.assertEqual(error.exception.status_code, 410)
+
+    def test_reservation_claim_is_atomic_when_any_number_is_unavailable(self) -> None:
+        self.make_order(["581"], "RESERVE")
+        order_count = self.db.query(Order).count()
+        with self.assertRaises(HTTPException) as error:
+            self.make_order(["582", "581"], "RESERVE")
+        self.assertEqual(error.exception.status_code, 409)
+        self.db.rollback()
+        self.assertEqual(self.db.query(Order).count(), order_count)
+        self.assertEqual(self.db.query(RaffleNumber).filter_by(number="582").one().status, "AVAILABLE")
+
+    def test_public_orders_close_at_draw_deadline(self) -> None:
+        local_today = datetime.now(timezone(timedelta(hours=-5))).date()
+        settings.RAFFLE_DRAW_DATE = local_today
+        with self.assertRaises(HTTPException) as error:
+            self.make_order(["581"], "RESERVE")
+        self.assertEqual(error.exception.status_code, 409)
 
     def test_duplicate_and_out_of_range_numbers_are_rejected(self) -> None:
         self.assertEqual(MAX_ORDER_NUMBERS, 5)

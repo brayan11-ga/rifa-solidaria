@@ -9,13 +9,15 @@ from app.models.audit_log import AuditLog
 from app.models.order import Order, OrderItem
 from app.models.raffle import Raffle, RaffleNumber
 from app.schemas.schemas import ManualSaleCreate
-from app.services.orders import expire_stale_reservations
+from app.services.orders import expire_stale_reservations, raffle_draw_deadline_utc
 
 
 def create_manual_sale(db: Session, sale: ManualSaleCreate, admin_id: int) -> Order:
     expire_stale_reservations(db, settings.RAFFLE_ID)
     try:
         with db.begin():
+            if datetime.now(timezone.utc) >= raffle_draw_deadline_utc():
+                raise HTTPException(status_code=409, detail="La venta de números terminó antes del sorteo.")
             raffle = db.query(Raffle).filter(Raffle.id == settings.RAFFLE_ID).first()
             if raffle is None:
                 raise HTTPException(status_code=404, detail="No se encontró la rifa.")

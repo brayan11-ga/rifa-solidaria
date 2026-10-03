@@ -18,13 +18,12 @@ function FinalCTA() {
           </h2>
 
           <p className={styles.description}>
-            Si quieres participar en la rifa o conocer los números
-            disponibles, escríbenos directamente por WhatsApp.
+            Revisa los números disponibles y elige hasta cinco para tu participación.
           </p>
 
           <div className={styles.actions}>
             <Link to="/comprar" className={styles.button}>
-              Elegir número
+              VER NÚMEROS DISPONIBLES
             </Link>
             <a href={whatsappUrl} className={styles.button} target="_blank" rel="noopener noreferrer">
               <MessageCircle size={20} />

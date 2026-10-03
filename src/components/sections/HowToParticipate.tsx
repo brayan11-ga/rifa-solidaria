@@ -1,6 +1,6 @@
 import {
-  MessageCircle,
   Hash,
+  CalendarClock,
   CreditCard,
   Check,
 } from "lucide-react";
@@ -25,8 +25,7 @@ function HowToParticipate() {
           </h2>
 
           <p className={styles.description}>
-            Cada número tiene un valor de <strong>{formatCop(raffleSite.pricePerNumberCop)}</strong>.
-            Elige tus números disponibles, realiza el pago y envía el comprobante para revisión.
+            Cada número cuesta <strong>{formatCop(raffleSite.pricePerNumberCop)}</strong>. Elige hasta cinco. Puedes pagar ahora o reservar para pagar después.
           </p>
         </div>
 
@@ -48,15 +47,15 @@ function HowToParticipate() {
             }}
           >
             <div className={styles.icon}>
-              <MessageCircle size={24} />
+              <Hash size={24} />
             </div>
 
             <span className={styles.number}>01</span>
 
-            <h3>Escríbenos</h3>
+            <h3>Elige tus números</h3>
 
             <p>
-              Elige tus números disponibles directamente en la página de compra.
+              Selecciona hasta cinco números que estén disponibles.
             </p>
           </motion.article>
 
@@ -78,16 +77,15 @@ function HowToParticipate() {
             }}
           >
             <div className={styles.icon}>
-              <Hash size={24} />
+              <CalendarClock size={24} />
             </div>
 
             <span className={styles.number}>02</span>
 
-            <h3>Elige tu número</h3>
+            <h3>Paga ahora o reserva</h3>
 
             <p>
-              Escoge uno de los números disponibles entre el 100 y
-              el 999.
+              Puedes pagar y enviar el comprobante en 15 minutos, o reservar y pagar antes del {raffleSite.drawDate}.
             </p>
           </motion.article>
 
@@ -117,7 +115,7 @@ function HowToParticipate() {
             <h3>Realiza el pago</h3>
 
             <p>
-              Paga el valor exacto por DaviPlata o por transferencia Bre-B usando la Llave {raffleSite.daviplataNumber}. Verifica el nombre del destinatario antes de confirmar.
+              Si eliges pagar ahora, usa DaviPlata o Bre-B y guarda el comprobante. Si reservaste, realiza el pago antes del {raffleSite.drawDate}.
             </p>
           </motion.article>
 
@@ -144,18 +142,18 @@ function HowToParticipate() {
 
             <span className={styles.number}>04</span>
 
-            <h3>Confirma tu participación</h3>
+            <h3>Espera la confirmación</h3>
 
             <p>
-              Sube el comprobante dentro de los 15 minutos de reserva. Revisaremos el pago.
+              Reservar no significa participar. Solo los números pagados y confirmados participan en el sorteo.
             </p>
           </motion.article>
         </div>
 
         <div className={styles.action}>
           <Link to="/comprar" className={styles.button}>
-            <MessageCircle size={20} />
-            Elegir números
+            <Hash size={20} />
+            VER NÚMEROS DISPONIBLES
           </Link>
 
           <p>

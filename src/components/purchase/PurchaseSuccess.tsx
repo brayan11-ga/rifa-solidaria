@@ -26,6 +26,14 @@ function formatLocalDate(value: string | null | undefined): string {
 }
 
 function statusDetails(order: Order) {
+  if (order.status === "RESERVATION") {
+    return {
+      label: "Reserva pendiente de pago",
+      message: "Estos números están apartados temporalmente, pero todavía no participas en el sorteo. Paga y envía el comprobante antes de la fecha límite; solo una vez confirmado el pago serán una participación válida.",
+      className: styles.statusPending,
+      Icon: Clock3,
+    };
+  }
   if (order.status === "PENDING_PAYMENT") {
     return {
       label: "Reserva pendiente de pago",
@@ -68,7 +76,7 @@ function statusDetails(order: Order) {
   }
   return {
     label: "Pago pendiente de confirmación",
-    message: "¡Listo! Recibimos tu comprobante. Tus números siguen reservados mientras verificamos el pago. El pago todavía no está confirmado; no vuelvas a pagar, solo espera nuestra confirmación. Si lo aprobamos, los números quedarán oficialmente asignados a tu nombre. Conserva esta boleta como constancia de tu participación.",
+    message: "¡Listo! Recibimos tu comprobante. Tus números siguen reservados mientras verificamos el pago. El pago todavía no está confirmado, así que aún no participas en el sorteo. No vuelvas a pagar; espera nuestra confirmación. Si aprobamos el pago, los números quedarán oficialmente asignados a tu nombre. Conserva esta boleta para consultar el estado.",
     className: styles.statusPending,
     Icon: Clock3,
   };

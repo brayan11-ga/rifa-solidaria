@@ -56,7 +56,7 @@ export default function TicketLookupPage() {
   const [statusError, setStatusError] = useState("");
 
   useEffect(() => {
-    if (!ticket || !["PENDING_PAYMENT", "PENDING_REVIEW"].includes(ticket.status)) return;
+    if (!ticket || !["PENDING_PAYMENT", "RESERVATION", "PENDING_REVIEW"].includes(ticket.status)) return;
     let active = true;
     const controller = new AbortController();
     const refreshStatus = async () => {
@@ -146,15 +146,21 @@ export default function TicketLookupPage() {
             <div><dt>Fecha de compra</dt><dd>{formatLocalDate(ticket.created_at)}</dd></div>
             <div><dt>Fecha del sorteo</dt><dd>{raffleSite.drawDate}</dd></div>
             <div><dt>Resultado de referencia</dt><dd>{raffleSite.lottery}</dd></div>
+            {ticket.expires_at && (ticket.status === "RESERVATION" || ticket.status === "PENDING_PAYMENT") && (
+              <div><dt>Fecha límite para pagar</dt><dd>{formatLocalDate(ticket.expires_at)}</dd></div>
+            )}
           </dl>
           {ticket.status === "APPROVED" && <p className={styles.message}>Pago confirmado. Estos números están asignados oficialmente a la persona compradora.</p>}
-          {ticket.status === "PENDING_REVIEW" && <p className={styles.message}>Recibimos tu comprobante. Tus números siguen reservados mientras verificamos el pago. Cuando confirmemos el pago, estos números quedarán oficialmente asignados a tu nombre.</p>}
+          {ticket.status === "PENDING_REVIEW" && <p className={styles.message}>Recibimos tu comprobante. Tus números siguen reservados mientras verificamos el pago, pero todavía no participas en el sorteo. Cuando confirmemos el pago, quedarán oficialmente asignados a tu nombre.</p>}
+          {ticket.status === "RESERVATION" && <p className={styles.message}>Tus números están reservados hasta el {formatLocalDate(ticket.expires_at || "")}. Reservar no significa participar. Continúa con el pago desde el navegador donde hiciste la reserva; cuando confirmemos el pago, tus números participarán en el sorteo.</p>}
           {ticket.status === "REJECTED" && <p className={styles.message}>El pago no pudo confirmarse y estos números fueron liberados. Si ya realizaste el pago o tienes alguna duda, puedes comunicarte con nosotros por WhatsApp.</p>}
           {ticket.status === "EXPIRED" && <p className={styles.message}>La reserva venció y los números fueron liberados.</p>}
-          {ticket.status === "PENDING_PAYMENT" && <p className={styles.message}>La reserva está pendiente de pago. Consulta la boleta desde el navegador donde iniciaste la compra para continuar el proceso.</p>}
+          {ticket.status === "PENDING_PAYMENT" && <p className={styles.message}>Tus números están apartados por un tiempo corto, pero todavía no participas. Continúa desde el navegador donde comenzaste para realizar el pago.</p>}
           <button type="button" className={styles.printButton} onClick={() => window.print()}>Guardar / imprimir boleta</button>
+          {ticket.status === "PENDING_PAYMENT" && <Link to="/comprar" className={styles.buyLink}>Continuar con el pago</Link>}
+          {ticket.status === "RESERVATION" && <Link to="/comprar" className={styles.buyLink}>Continuar con mi reserva</Link>}
           {ticket.status === "REJECTED" && <a href={whatsappLink(`Hola, tengo una consulta sobre la boleta ${ticket.code} de la Rifa Solidaria.`)} target="_blank" rel="noopener noreferrer" className={styles.buyLink}>Contactar por WhatsApp</a>}
-          {ticket.status !== "PENDING_PAYMENT" && <Link to="/comprar" state={{ startNewPurchase: true }} className={styles.buyLink}>Elegir nuevos números</Link>}
+          {!["PENDING_PAYMENT", "RESERVATION"].includes(ticket.status) && <Link to="/comprar" state={{ startNewPurchase: true }} className={styles.buyLink}>Elegir nuevos números</Link>}
         </article>
       )}
       {loading && <TicketResultSkeleton />}

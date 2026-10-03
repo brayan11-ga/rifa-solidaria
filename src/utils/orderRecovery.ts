@@ -1,5 +1,5 @@
 export function canContinuePublicOrder(status: string): boolean {
-  return status === "PENDING_PAYMENT" || status === "PENDING_REVIEW";
+  return status === "PENDING_PAYMENT" || status === "RESERVATION" || status === "PENDING_REVIEW";
 }
 
 export function canStartNewPurchase(status: string): boolean {

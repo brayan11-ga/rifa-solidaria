@@ -28,6 +28,15 @@
 .consent input { width: 1.1rem; height: 1.1rem; margin-top: 0.2rem; accent-color: var(--color-primary); }
 .consent a { color: var(--color-primary); font-weight: 700; text-decoration: underline; text-underline-offset: 0.15em; }
 
+.purchaseChoices { display: grid; gap: 0.65rem; margin: 0; padding: 0; border: 0; }
+.purchaseChoices legend { margin-bottom: 0.1rem; color: var(--color-text); font-weight: 800; }
+.purchaseChoice { display: grid; grid-template-columns: 1.2rem minmax(0, 1fr); align-items: start; gap: 0.7rem; padding: 0.85rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); cursor: pointer; }
+.purchaseChoice:has(input:checked) { border-color: var(--color-primary); box-shadow: 0 0 0 1px var(--color-primary); }
+.purchaseChoice input { width: 1.15rem; height: 1.15rem; margin: 0.15rem 0 0; accent-color: var(--color-primary); }
+.purchaseChoice span { display: grid; gap: 0.3rem; }
+.purchaseChoice strong { color: var(--color-text); }
+.purchaseChoice small { color: var(--color-text-muted); font-size: 0.92rem; line-height: 1.5; }
+
 .actions { display: flex; gap: 0.75rem; margin-top: 0.5rem; }
 .button,
 .secondaryButton {

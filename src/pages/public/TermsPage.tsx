@@ -56,16 +56,17 @@ export default function TermsPage() {
         <h2>Selección, reserva y pago</h2>
         <ol>
           <li>La persona selecciona números que aparecen disponibles y proporciona nombre y teléfono; el correo electrónico es opcional.</li>
-          <li>Al crear la orden, los números quedan reservados durante 15 minutos, de acuerdo con el tiempo configurado por el servidor.</li>
+          <li>Al continuar, puede elegir pagar ahora, con 15 minutos para enviar el comprobante, o reservar para pagar después. La reserva para pagar después se mantiene hasta el inicio del {raffleSite.drawDate}, hora de Colombia.</li>
+          <li>Reservar solamente aparta los números. No significa que la persona ya esté participando en el sorteo.</li>
           <li>El pago indicado es el valor exacto de la reserva. Las instrucciones públicas muestran DaviPlata número {raffleSite.daviplataNumber} y transferencia Bre-B usando ese número como Llave. Antes de confirmar, la persona debe verificar el número/Llave y el nombre del destinatario que muestra su aplicación.</li>
-          <li>Dentro del plazo de reserva se debe subir un comprobante legible que corresponda al pago. Se permiten JPEG, PNG, WEBP o PDF de hasta 5 MB.</li>
+          <li>Para participar, debe pagar y enviar un comprobante legible antes del sorteo. Se permiten JPEG, PNG, WEBP o PDF de hasta 5 MB.</li>
         </ol>
-        <p>Si vence el plazo inicial de 15 minutos antes de enviar el comprobante, la orden expira y los números se liberan. El reloj del servidor determina el vencimiento.</p>
+        <p>Si termina el plazo elegido antes de enviar el comprobante, la orden expira y los números se liberan. El servidor determina el vencimiento.</p>
       </section>
 
       <section className={styles.section}>
         <h2>Revisión del comprobante</h2>
-        <p>Subir el comprobante no aprueba el pago automáticamente. La orden queda pendiente de revisión administrativa y los números siguen reservados por un período configurable de 24 horas desde el envío. Si se aprueba el pago, los números quedan asignados a la persona compradora. Si se rechaza o vence el período sin confirmación, los números se liberan. No se promete que la aprobación ocurra antes de una hora concreta.</p>
+        <p>Subir el comprobante no aprueba el pago automáticamente. La orden queda pendiente de revisión administrativa y los números siguen reservados hasta 24 horas desde el envío, o hasta el inicio del día del sorteo si ocurre antes. Solo los números cuyo pago se confirme antes del sorteo quedan asignados y participan. Si se rechaza el pago o vence el plazo sin confirmación, los números se liberan.</p>
       </section>
 
       <section className={styles.section}>

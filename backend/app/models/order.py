@@ -45,7 +45,7 @@ class Order(Base):
 
     __table_args__ = (
         CheckConstraint(
-            "status IN ('PENDING_PAYMENT', 'PENDING_REVIEW', 'APPROVED', 'REJECTED', 'EXPIRED', 'CANCELLED')",
+            "status IN ('PENDING_PAYMENT', 'RESERVATION', 'PENDING_REVIEW', 'APPROVED', 'REJECTED', 'EXPIRED', 'CANCELLED')",
             name="ck_order_status",
         ),
         CheckConstraint("sale_type IN ('PUBLIC', 'MANUAL')", name="ck_order_sale_type"),
