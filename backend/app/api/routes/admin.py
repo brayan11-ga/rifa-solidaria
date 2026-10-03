@@ -120,39 +120,33 @@ def get_dashboard_stats(
         .scalar()
         or 0
     )
-    pending_numbers = 0
-    active_reservations = 0
-    pending_orders = 0
-    if current_user.role == "SUPER_ADMIN":
-        pending_numbers = (
-            db.query(func.count(RaffleNumber.id))
-            .join(Order, RaffleNumber.current_order_id == Order.id)
-            .filter(raffle_numbers, RaffleNumber.status == "RESERVED", Order.status == "PENDING_REVIEW")
-            .scalar()
-            or 0
+    pending_numbers = (
+        db.query(func.count(RaffleNumber.id))
+        .join(Order, RaffleNumber.current_order_id == Order.id)
+        .filter(raffle_numbers, RaffleNumber.status == "RESERVED", Order.status == "PENDING_REVIEW")
+        .scalar()
+        or 0
+    )
+    active_reservations = (
+        db.query(func.count(RaffleNumber.id))
+        .join(Order, RaffleNumber.current_order_id == Order.id)
+        .filter(
+            raffle_numbers,
+            RaffleNumber.status == "RESERVED",
+            Order.status.in_(("PENDING_PAYMENT", "RESERVATION")),
+            Order.expires_at > datetime.now(timezone.utc),
         )
-        active_reservations = (
-            db.query(func.count(RaffleNumber.id))
-            .join(Order, RaffleNumber.current_order_id == Order.id)
-            .filter(
-                raffle_numbers,
-                RaffleNumber.status == "RESERVED",
-                Order.status.in_(("PENDING_PAYMENT", "RESERVATION")),
-                Order.expires_at > datetime.now(timezone.utc),
-            )
-            .scalar()
-            or 0
-        )
-        pending_orders = (
-            db.query(func.count(Order.id))
-            .filter(Order.raffle_id == settings.RAFFLE_ID, Order.status == "PENDING_REVIEW")
-            .scalar()
-            or 0
-        )
+        .scalar()
+        or 0
+    )
+    pending_orders = (
+        db.query(func.count(Order.id))
+        .filter(Order.raffle_id == settings.RAFFLE_ID, Order.status == "PENDING_REVIEW")
+        .scalar()
+        or 0
+    )
 
     approved_query = db.query(Order).filter(Order.raffle_id == settings.RAFFLE_ID, Order.status == "APPROVED")
-    if current_user.role == "ADMIN":
-        approved_query = approved_query.filter(Order.sale_type == "MANUAL", Order.created_by_admin_id == current_user.id)
     total_revenue = approved_query.with_entities(func.coalesce(func.sum(Order.total_amount), 0)).scalar() or 0
     approved_sales = approved_query.with_entities(func.count(Order.id)).scalar() or 0
 
@@ -182,12 +176,14 @@ def get_dashboard_stats(
 def list_orders(
     order_status: OrderStatus | None = None,
     search: str | None = None,
+    limit: int = Query(default=50, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
-    current_user: AdminUser = Depends(require_super_admin),
+    current_user: AdminUser = Depends(get_current_admin_user),
 ):
     del current_user
     expire_stale_reservations(db, settings.RAFFLE_ID)
-    query = db.query(Order).filter(Order.raffle_id == settings.RAFFLE_ID).order_by(Order.created_at.desc())
+    query = db.query(Order).filter(Order.raffle_id == settings.RAFFLE_ID)
     if order_status is not None:
         query = query.filter(Order.status == order_status)
     if search and search.strip():
@@ -215,7 +211,7 @@ def list_orders(
                     Order.created_at.desc(),
                 )
             query = query.filter(or_(*conditions))
-    orders = query.limit(200).all()
+    orders = query.order_by(Order.created_at.desc(), Order.id.desc()).offset(offset).limit(limit).all()
     return [
         AdminOrderSearchResult(
             **OrderResponse.model_validate(order).model_dump(),
@@ -229,14 +225,16 @@ def list_orders(
 def get_order(
     order_id: int,
     db: Session = Depends(get_db),
-    current_user: AdminUser = Depends(require_super_admin),
+    current_user: AdminUser = Depends(get_current_admin_user),
 ):
-    del current_user
     expire_stale_reservations(db, settings.RAFFLE_ID)
     order = db.query(Order).filter(Order.id == order_id, Order.raffle_id == settings.RAFFLE_ID).first()
     if order is None:
         raise HTTPException(status_code=404, detail="No se encontró la orden.")
-    return _order_detail(order)
+    detail = _order_detail(order)
+    if current_user.role != "SUPER_ADMIN":
+        detail.receipt = None
+    return detail
 
 
 @router.post("/orders/{order_id}/approve")

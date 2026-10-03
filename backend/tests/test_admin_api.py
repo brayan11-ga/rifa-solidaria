@@ -891,6 +891,25 @@ def test_concurrent_manual_sales_cannot_claim_the_same_number(client: TestClient
 
 def test_super_admin_can_create_admin_but_normal_admin_cannot_manage_admins(client: TestClient) -> None:
     login(client, "super@example.test", "secure-super-test-password")
+    public_order = client.post(
+        "/api/orders",
+        json={
+            "buyer_name": "Participante de toda la rifa",
+            "buyer_phone": "3005556677",
+            "buyer_email": "persona@example.com",
+            "numbers": ["111"],
+            "privacy_consent": True,
+        },
+    )
+    assert public_order.status_code == 201, public_order.text
+    public_order_data = public_order.json()
+    uploaded = client.post(
+        f"/api/orders/{public_order_data['id']}/receipt",
+        files={"file": ("receipt.jpg", b"\xff\xd8\xfftest", "image/jpeg")},
+        headers={"Origin": "http://localhost:5173"},
+    )
+    assert uploaded.status_code == 200
+    receipt_id = uploaded.json()["receipt"]["id"]
     created = client.post(
         "/api/admin/admins",
         json={"display_name": "Vendedora", "email": "seller@example.com", "password": "secure-seller-test-password"},
@@ -905,7 +924,20 @@ def test_super_admin_can_create_admin_but_normal_admin_cannot_manage_admins(clie
     login(seller, "seller@example.com", "secure-seller-test-password")
     assert seller.get("/api/admin/admins").status_code == 403
     assert seller.get("/api/admin/audit-logs").status_code == 403
-    assert seller.get("/api/admin/orders").status_code == 403
+    order_list = seller.get("/api/admin/orders?search=Participante")
+    assert order_list.status_code == 200
+    listed_order = order_list.json()[0]
+    assert listed_order["buyer_name"] == "Participante de toda la rifa"
+    assert listed_order["numbers"] == ["111"]
+    assert "buyer_phone" not in listed_order and "buyer_email" not in listed_order
+    order_detail = seller.get(f"/api/admin/orders/{public_order_data['id']}")
+    assert order_detail.status_code == 200
+    assert order_detail.json()["buyer_phone"] == "3005556677"
+    assert order_detail.json()["buyer_email"] == "persona@example.com"
+    assert order_detail.json()["receipt"] is None
+    assert seller.post(f"/api/admin/orders/{public_order_data['id']}/approve", headers=csrf_headers(seller)).status_code == 403
+    assert seller.post(f"/api/admin/orders/{public_order_data['id']}/reject", headers=csrf_headers(seller)).status_code == 403
+    assert seller.get(f"/api/admin/receipts/{receipt_id}/preview").status_code == 403
     sale = seller.post(
         "/api/admin/sales/manual",
         json={"buyer_name": "Luis", "buyer_phone": "3007654321", "numbers": ["110"], "payment_method": "DAVIPLATA"},
@@ -914,6 +946,11 @@ def test_super_admin_can_create_admin_but_normal_admin_cannot_manage_admins(clie
     assert sale.status_code == 201
     assert len(seller.get("/api/admin/sales").json()) == 1
     assert len(client.get("/api/admin/sales").json()) == 1
+    dashboard = seller.get("/api/admin/dashboard")
+    assert dashboard.status_code == 200
+    assert dashboard.json()["pending_orders"] == 1
+    assert dashboard.json()["approved_sales"] == 1
+    assert dashboard.json()["total_revenue"] == 10_000
 
 
 def test_admin_deactivation_revokes_existing_session(client: TestClient) -> None:
@@ -1110,6 +1147,11 @@ def test_admin_order_search_supports_code_name_phone_number_and_status(client: T
     assert number_result["numbers"] == ["109"]
     assert first["public_code"] in [item["public_code"] for item in by_code.json()]
     assert all(item["id"] != second["id"] for item in by_status.json())
+    first_page = client.get("/api/admin/orders?limit=1&offset=0")
+    second_page = client.get("/api/admin/orders?limit=1&offset=1")
+    assert first_page.status_code == second_page.status_code == 200
+    assert len(first_page.json()) == len(second_page.json()) == 1
+    assert first_page.json()[0]["id"] != second_page.json()[0]["id"]
 
 
 def test_admin_can_create_reservations_and_backend_enforces_number_rules(client: TestClient) -> None:
