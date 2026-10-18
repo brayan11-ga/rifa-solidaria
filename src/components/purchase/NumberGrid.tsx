@@ -5,7 +5,8 @@ interface Props {
   numbers: RaffleNumber[];
   selectedNumbers: string[];
   selectionLimitReached?: boolean;
-  onSelect: (number: string, status: RaffleNumber["status"]) => void;
+  onSelect?: (number: string, status: RaffleNumber["status"]) => void;
+  readOnly?: boolean;
   ariaLabel?: string;
 }
 
@@ -15,7 +16,13 @@ const statusLabels: Record<RaffleNumber["status"], string> = {
   SOLD: "vendido",
 };
 
-export function NumberGrid({ numbers, selectedNumbers, selectionLimitReached = false, onSelect, ariaLabel = "Números de la rifa" }: Props) {
+const statusInitials: Record<RaffleNumber["status"], string> = {
+  AVAILABLE: "D",
+  RESERVED: "A",
+  SOLD: "V",
+};
+
+export function NumberGrid({ numbers, selectedNumbers, selectionLimitReached = false, onSelect, readOnly = false, ariaLabel = "Números de la rifa" }: Props) {
   return (
     <div className={styles.grid} role="group" aria-label={ariaLabel}>
       {numbers.map((number) => {
@@ -24,13 +31,14 @@ export function NumberGrid({ numbers, selectedNumbers, selectionLimitReached = f
           <button
             key={number.id}
             type="button"
-            className={`${styles.numberButton} ${styles[number.status.toLowerCase()]} ${isSelected ? styles.selected : ""}`}
-            onClick={() => onSelect(number.number, number.status)}
-            disabled={(number.status !== "AVAILABLE" && !isSelected) || (selectionLimitReached && !isSelected)}
-            aria-pressed={isSelected}
+            className={`${styles.numberButton} ${styles[number.status.toLowerCase()]} ${isSelected ? styles.selected : ""} ${readOnly ? styles.readOnly : ""}`}
+            onClick={readOnly ? undefined : () => onSelect?.(number.number, number.status)}
+            disabled={readOnly || (number.status !== "AVAILABLE" && !isSelected) || (selectionLimitReached && !isSelected)}
+            aria-pressed={readOnly ? undefined : isSelected}
             aria-label={`Número ${number.number}, ${isSelected ? "seleccionado" : statusLabels[number.status]}`}
           >
-            {number.number}
+            <span>{number.number}</span>
+            {readOnly && <small className={styles.statusInitial} aria-hidden="true">{statusInitials[number.status]}</small>}
           </button>
         );
       })}

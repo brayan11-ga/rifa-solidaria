@@ -15,6 +15,7 @@ import { PurchaseProgress } from "../../components/purchase/PurchaseProgress";
 import { PurchaseSuccess } from "../../components/purchase/PurchaseSuccess";
 import { ReceiptUpload } from "../../components/purchase/ReceiptUpload";
 import { NumberSelectorSkeleton } from "../../components/skeletons/LoadingSkeletons";
+import { getRaffleNumbers } from "../../services/raffleNumbers";
 import styles from "./BuyPage.module.css";
 
 type Step = 1 | 2 | 3 | 4;
@@ -49,12 +50,12 @@ export default function BuyPage() {
   const freshPurchaseLoadStarted = useRef(false);
 
   const refreshNumbers = useCallback(async () => {
-    const response = await api.get<RaffleNumber[]>(`/raffles/${raffleSite.id}/numbers`);
-    setNumbers(response.data);
+    const latestNumbers = await getRaffleNumbers(raffleSite.id);
+    setNumbers(latestNumbers);
     setSelectedNumbers((current) =>
-      current.filter((number) => response.data.some((item) => item.number === number && item.status === "AVAILABLE")),
+      current.filter((number) => latestNumbers.some((item) => item.number === number && item.status === "AVAILABLE")),
     );
-    return response.data;
+    return latestNumbers;
   }, []);
 
   const applyServerOrder = useCallback((serverOrder: Order) => {
@@ -149,8 +150,7 @@ export default function BuyPage() {
         }
       }
 
-      const numbersResponse = await api.get<RaffleNumber[]>(`/raffles/${raffleSite.id}/numbers`);
-      setNumbers(numbersResponse.data);
+      setNumbers(await getRaffleNumbers(raffleSite.id));
       if (recoveredOrder) {
         applyServerOrder(recoveredOrder);
         setStep(recoveredOrder.status === "PENDING_PAYMENT" || recoveredOrder.status === "RESERVATION" ? 3 : 4);

@@ -151,7 +151,7 @@ function HowToParticipate() {
         </div>
 
         <div className={styles.action}>
-          <Link to="/comprar" className={styles.button}>
+          <Link to="/numeros-disponibles" className={styles.button}>
             <Hash size={20} />
             VER NÚMEROS DISPONIBLES
           </Link>

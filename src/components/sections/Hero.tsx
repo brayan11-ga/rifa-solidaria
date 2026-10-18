@@ -23,7 +23,7 @@ function Hero() {
           </p>
 
           <div className={styles.actions}>
-            <Link to="/comprar" className={styles.button}>
+            <Link to="/numeros-disponibles" className={styles.button}>
               VER NÚMEROS DISPONIBLES
             </Link>
 

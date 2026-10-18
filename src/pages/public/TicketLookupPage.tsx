@@ -157,6 +157,7 @@ export default function TicketLookupPage() {
           {ticket.status === "EXPIRED" && <p className={styles.message}>La reserva venció y los números fueron liberados.</p>}
           {ticket.status === "PENDING_PAYMENT" && <p className={styles.message}>Tus números están apartados por un tiempo corto, pero todavía no participas. Continúa desde el navegador donde comenzaste para realizar el pago.</p>}
           <button type="button" className={styles.printButton} onClick={() => window.print()}>Guardar / imprimir boleta</button>
+          <Link to="/numeros-disponibles" className={styles.buyLink}>Consultar números disponibles</Link>
           {ticket.status === "PENDING_PAYMENT" && <Link to="/comprar" className={styles.buyLink}>Continuar con el pago</Link>}
           {ticket.status === "RESERVATION" && <Link to="/comprar" className={styles.buyLink}>Continuar con mi reserva</Link>}
           {ticket.status === "REJECTED" && <a href={whatsappLink(`Hola, tengo una consulta sobre la boleta ${ticket.code} de la Rifa Solidaria.`)} target="_blank" rel="noopener noreferrer" className={styles.buyLink}>Contactar por WhatsApp</a>}

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Check, ClipboardCopy } from "lucide-react";
 import { formatCop, raffleSite } from "../../config/site";
 import { formatCountdown } from "../../utils/countdown";
@@ -132,6 +133,9 @@ export function PaymentInstructions({
           <p>Después de pagar, conserva el comprobante que genere DaviPlata o Bre-B. Comprueba que corresponda a este pago y que se pueda leer.</p>
         </div>
       </section>
+      <Link to="/numeros-disponibles" className={styles.availabilityLink}>
+        Consultar los números disponibles
+      </Link>
     </section>
   );
 }

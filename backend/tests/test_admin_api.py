@@ -97,6 +97,65 @@ def test_public_number_endpoint_lists_nine_hundred_numbers(client: TestClient) -
     assert response.json()[-1]["number"] == "999"
 
 
+def test_public_number_snapshot_needs_no_order_cookie_preserves_blocked_states_and_exposes_no_order_data(client: TestClient) -> None:
+    reserved = client.post(
+        "/api/orders",
+        json={"buyer_name": "Ana Pérez", "buyer_phone": "3001234567", "numbers": ["190"], "privacy_consent": True},
+    )
+    review = client.post(
+        "/api/orders",
+        json={"buyer_name": "Luis Gómez", "buyer_phone": "3117654321", "buyer_email": "luis@example.com", "numbers": ["191"], "privacy_consent": True},
+    )
+    assert reserved.status_code == review.status_code == 201
+    uploaded = client.post(
+        f"/api/orders/{review.json()['id']}/receipt",
+        files={"file": ("private-proof.jpg", b"\xff\xd8\xffprivate-proof", "image/jpeg")},
+        headers={"Origin": "http://localhost:5173"},
+    )
+    assert uploaded.status_code == 200
+    sold = client.post(
+        "/api/orders",
+        json={"buyer_name": "María Díaz", "buyer_phone": "3007654321", "numbers": ["192"], "privacy_consent": True},
+    )
+    assert sold.status_code == 201
+    sold_receipt = client.post(
+        f"/api/orders/{sold.json()['id']}/receipt",
+        files={"file": ("sold-proof.jpg", b"\xff\xd8\xffsold-proof", "image/jpeg")},
+        headers={"Origin": "http://localhost:5173"},
+    )
+    assert sold_receipt.status_code == 200
+    login(client, "super@example.test", "secure-super-test-password")
+    approved = client.post(f"/api/admin/orders/{sold.json()['id']}/approve", headers=csrf_headers(client))
+    assert approved.status_code == 200
+
+    with client.app.state.test_sessions() as db:
+        before_count = db.query(Order).count()
+        before_statuses = {
+            reserved.json()["id"]: db.get(Order, reserved.json()["id"]).status,
+            review.json()["id"]: db.get(Order, review.json()["id"]).status,
+            sold.json()["id"]: db.get(Order, sold.json()["id"]).status,
+        }
+
+    public_browser = TestClient(app)
+    assert settings.ORDER_ACCESS_COOKIE not in public_browser.cookies
+    response = public_browser.get("/api/raffles/1/numbers")
+    assert response.status_code == 200
+    public_numbers = response.json()
+    assert all(set(number) == {"id", "number", "status"} for number in public_numbers)
+    statuses = {number["number"]: number["status"] for number in public_numbers}
+    assert statuses["190"] == "RESERVED"
+    assert statuses["191"] == "RESERVED"
+    assert statuses["192"] == "SOLD"
+    assert "Ana Pérez" not in response.text
+    assert "3001234567" not in response.text
+    assert "luis@example.com" not in response.text
+    assert "private-proof" not in response.text
+
+    with client.app.state.test_sessions() as db:
+        assert db.query(Order).count() == before_count
+        assert {order_id: db.get(Order, order_id).status for order_id in before_statuses} == before_statuses
+
+
 def test_order_recovery_without_cookie_is_a_controlled_not_found(client: TestClient) -> None:
     response = client.get("/api/orders/recovery")
     assert response.status_code == 404

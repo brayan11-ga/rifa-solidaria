@@ -22,7 +22,7 @@ function FinalCTA() {
           </p>
 
           <div className={styles.actions}>
-            <Link to="/comprar" className={styles.button}>
+            <Link to="/numeros-disponibles" className={styles.button}>
               VER NÚMEROS DISPONIBLES
             </Link>
             <a href={whatsappUrl} className={styles.button} target="_blank" rel="noopener noreferrer">

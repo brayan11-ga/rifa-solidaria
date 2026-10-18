@@ -156,6 +156,7 @@ export function PurchaseSuccess({ order, statusError, onBackHome, onNewPurchase 
         <button type="button" className={styles.secondaryButton} onClick={() => window.print()}>Guardar / imprimir boleta</button>
         <a href={contactUrl} target="_blank" rel="noopener noreferrer" className={styles.secondaryButton}>Contactar por WhatsApp</a>
         <Link to="/consultar-boleta" className={styles.secondaryButton}>Consultar una boleta</Link>
+        <Link to="/numeros-disponibles" className={styles.secondaryButton}>Consultar números disponibles</Link>
         <button type="button" className={styles.textButton} onClick={onBackHome}>Volver al inicio</button>
       </div>
     </section>
