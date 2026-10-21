@@ -49,7 +49,7 @@ export function PaymentInstructions({
         timeStyle: "short",
         timeZone: "America/Bogota",
       }).format(new Date(expiresAt))
-    : "el 6 de noviembre de 2026, al inicio del día";
+    : `el cierre del ${raffleSite.drawDate} (hora de Colombia)`;
 
   return (
     <section className={styles.container} aria-labelledby="payment-title">

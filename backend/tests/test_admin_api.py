@@ -374,7 +374,7 @@ def test_explicit_reservation_is_private_unpaid_and_visible_to_admin(client: Tes
     assert order["status"] == "RESERVATION"
     deadline = datetime.fromisoformat(order["expires_at"].replace("Z", "+00:00"))
     local_deadline = deadline.astimezone(timezone(timedelta(hours=-5)))
-    assert local_deadline.date().isoformat() == settings.RAFFLE_DRAW_DATE.isoformat()
+    assert local_deadline.date().isoformat() == (settings.RAFFLE_DRAW_DATE + timedelta(days=1)).isoformat()
     assert (local_deadline.hour, local_deadline.minute, local_deadline.second) == (0, 0, 0)
     assert "buyer_name" not in order and "buyer_phone" not in order and "buyer_email" not in order
     assert "upload_token" not in order

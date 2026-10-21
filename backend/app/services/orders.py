@@ -28,10 +28,10 @@ _COLOMBIA_TIMEZONE = timezone(timedelta(hours=-5), "America/Bogota")
 
 
 def raffle_draw_deadline_utc() -> datetime:
-    """Return midnight at the start of the configured draw date in Colombia, as UTC."""
-    local_deadline = datetime.combine(settings.RAFFLE_DRAW_DATE, time.min).replace(
-        tzinfo=_COLOMBIA_TIMEZONE
-    )
+    """Return exclusive midnight after the configured draw date in Colombia, as UTC."""
+    local_deadline = datetime.combine(
+        settings.RAFFLE_DRAW_DATE + timedelta(days=1), time.min
+    ).replace(tzinfo=_COLOMBIA_TIMEZONE)
     return local_deadline.astimezone(timezone.utc)
 
 

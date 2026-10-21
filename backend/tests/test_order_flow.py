@@ -1,9 +1,10 @@
-import os
 import hashlib
+import os
 import tempfile
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 os.environ["DATABASE_URL"] = "sqlite+pysqlite:///:memory:"
 os.environ["SECRET_KEY"] = "test-secret-only-for-the-rifa-unit-suite-123456"
@@ -21,7 +22,6 @@ from pydantic import ValidationError
 from sqlalchemy import create_engine, event, inspect
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
-
 from app.core.config import BACKEND_ROOT, Settings, settings
 from app.core.dependencies import get_current_admin_user, require_super_admin
 from app.api.routes.admin import router as admin_router
@@ -34,7 +34,7 @@ from app.models.audit_log import AuditLog
 from app.models.admin_user import AdminUser
 from app.models.order import Order, OrderItem
 from app.models.raffle import Raffle, RaffleNumber
-from app.schemas.schemas import OrderCreate
+from app.schemas.schemas import ManualSaleCreate, OrderCreate
 from app.services.orders import (
     approve_order,
     create_order,
@@ -43,6 +43,7 @@ from app.services.orders import (
     raffle_draw_deadline_utc,
     submit_receipt,
 )
+from app.services.admin_sales import create_manual_sale
 
 
 class SettingsTests(unittest.TestCase):
@@ -75,6 +76,9 @@ class SettingsTests(unittest.TestCase):
             self.make_settings().cors_origins,
             ["http://localhost:5173", "http://127.0.0.1:5173"],
         )
+
+    def test_default_draw_date_is_november_12_2026(self) -> None:
+        self.assertEqual(self.make_settings().RAFFLE_DRAW_DATE, date(2026, 11, 12))
 
     def test_order_rate_limit_settings_must_be_positive(self) -> None:
         defaults = self.make_settings()
@@ -225,7 +229,7 @@ class OrderFlowTests(unittest.TestCase):
         self.assertTrue(all(number.status == "RESERVED" for number in numbers))
         self.assertTrue(all(number.current_order_id == order.id for number in numbers))
 
-    def test_reservation_mode_holds_up_to_five_numbers_until_colombia_draw_date(self) -> None:
+    def test_reservation_mode_holds_up_to_five_numbers_until_draw_date_close(self) -> None:
         settings.RAFFLE_DRAW_DATE = datetime.now(timezone.utc).date() + timedelta(days=2)
         order, _token = self.make_order(["581", "582", "583", "584", "585"], "RESERVE")
 
@@ -233,7 +237,7 @@ class OrderFlowTests(unittest.TestCase):
         self.assertEqual(order.expires_at, raffle_draw_deadline_utc())
         self.assertEqual(
             order.expires_at.astimezone(timezone(timedelta(hours=-5))).date(),
-            settings.RAFFLE_DRAW_DATE,
+            settings.RAFFLE_DRAW_DATE + timedelta(days=1),
         )
         numbers = self.db.query(RaffleNumber).filter(RaffleNumber.number.in_(["581", "582", "583", "584", "585"])).all()
         self.assertTrue(all(number.status == "RESERVED" for number in numbers))
@@ -250,6 +254,67 @@ class OrderFlowTests(unittest.TestCase):
                 privacy_consent=True,
                 purchase_mode="RESERVE",
             )
+
+    def test_november_12_remains_open_until_midnight_in_bogota(self) -> None:
+        settings.RAFFLE_DRAW_DATE = date(2026, 11, 12)
+        expected_close = datetime(2026, 11, 13, 5, tzinfo=timezone.utc)
+        self.assertEqual(raffle_draw_deadline_utc(), expected_close)
+        self.assertEqual(
+            expected_close.astimezone(timezone(timedelta(hours=-5))),
+            datetime(2026, 11, 13, 0, tzinfo=timezone(timedelta(hours=-5))),
+        )
+
+    def test_old_draw_date_does_not_expire_reservation_and_new_close_releases_it(self) -> None:
+        class FrozenDateTime(datetime):
+            current = datetime(2026, 11, 6, 6, tzinfo=timezone.utc)
+
+            @classmethod
+            def now(cls, tz=None):
+                return cls.current if tz is None else cls.current.astimezone(tz)
+
+        settings.RAFFLE_DRAW_DATE = date(2026, 11, 12)
+        with patch("app.services.orders.datetime", FrozenDateTime):
+            order, _token = self.make_order(["581"], "RESERVE")
+            number = self.db.query(RaffleNumber).filter_by(number="581").one()
+            self.assertEqual(order.expires_at, datetime(2026, 11, 13, 5, tzinfo=timezone.utc))
+            self.assertEqual(expire_stale_reservations(self.db, settings.RAFFLE_ID), [])
+            self.assertEqual(number.status, "RESERVED")
+
+            FrozenDateTime.current = datetime(2026, 11, 13, 4, 59, 59, 999999, tzinfo=timezone.utc)
+            self.assertEqual(expire_stale_reservations(self.db, settings.RAFFLE_ID), [])
+            self.assertEqual(number.status, "RESERVED")
+
+            FrozenDateTime.current = datetime(2026, 11, 13, 5, tzinfo=timezone.utc)
+            self.assertEqual(expire_stale_reservations(self.db, settings.RAFFLE_ID), [order.id])
+            self.db.expire_all()
+            self.assertEqual(self.db.get(Order, order.id).status, "EXPIRED")
+            self.assertEqual(self.db.query(RaffleNumber).filter_by(number="581").one().status, "AVAILABLE")
+
+            with self.assertRaises(HTTPException) as public_error:
+                create_order(
+                    self.db,
+                    OrderCreate(
+                        buyer_name="Ana Pérez",
+                        buyer_phone="3001234567",
+                        numbers=["581"],
+                        privacy_consent=True,
+                    ),
+                )
+            self.assertEqual(public_error.exception.status_code, 409)
+
+            with patch("app.services.admin_sales.datetime", FrozenDateTime):
+                with self.assertRaises(HTTPException) as manual_error:
+                    create_manual_sale(
+                        self.db,
+                        ManualSaleCreate(
+                            buyer_name="Ana Pérez",
+                            buyer_phone="3001234567",
+                            numbers=["581"],
+                            payment_method="CASH",
+                        ),
+                        admin_id=1,
+                    )
+                self.assertEqual(manual_error.exception.status_code, 409)
 
     def test_reservation_receipt_must_be_approved_before_numbers_are_sold(self) -> None:
         settings.RAFFLE_DRAW_DATE = datetime.now(timezone.utc).date() + timedelta(days=2)
@@ -310,7 +375,7 @@ class OrderFlowTests(unittest.TestCase):
 
     def test_public_orders_close_at_draw_deadline(self) -> None:
         local_today = datetime.now(timezone(timedelta(hours=-5))).date()
-        settings.RAFFLE_DRAW_DATE = local_today
+        settings.RAFFLE_DRAW_DATE = local_today - timedelta(days=1)
         with self.assertRaises(HTTPException) as error:
             self.make_order(["581"], "RESERVE")
         self.assertEqual(error.exception.status_code, 409)
@@ -767,6 +832,179 @@ class MigrationTests(unittest.TestCase):
             finally:
                 engine.dispose()
         settings.DATABASE_URL = original_database_url
+
+    def test_draw_deadline_migration_updates_only_active_capped_deadlines(self) -> None:
+        original_database_url = settings.DATABASE_URL
+        original_reservation_minutes = settings.RESERVATION_EXPIRE_MINUTES
+        original_review_hours = settings.PAYMENT_REVIEW_HOURS
+        old_close = "2026-11-06 05:00:00.000000"
+        new_close = "2026-11-13 05:00:00.000000"
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            database_path = Path(temporary_directory) / "draw-deadline.sqlite"
+            settings.DATABASE_URL = f"sqlite:///{database_path.as_posix()}"
+            settings.RESERVATION_EXPIRE_MINUTES = 15
+            settings.PAYMENT_REVIEW_HOURS = 24
+            config = Config(str(BACKEND_ROOT / "alembic.ini"))
+            command.upgrade(config, "d7e18f4c2b90")
+            engine = create_engine(settings.DATABASE_URL)
+            try:
+                with engine.begin() as connection:
+                    connection.exec_driver_sql(
+                        "INSERT INTO raffles (id, name, description, price_per_number, created_at, updated_at) "
+                        "VALUES (1, 'Rifa', NULL, 10000, '2026-10-01 12:00:00.000000', '2026-10-01 12:00:00.000000')"
+                    )
+                    orders = [
+                        (1, "RESERVATION", "2026-10-01 12:00:00.000000", old_close, None),
+                        (2, "PENDING_PAYMENT", "2026-11-06 04:55:00.000000", old_close, None),
+                        (3, "PENDING_REVIEW", "2026-10-01 12:00:00.000000", old_close, old_close),
+                        (4, "PENDING_REVIEW", "2026-10-01 12:00:00.000000", old_close, old_close),
+                        (5, "PENDING_REVIEW", "2026-10-01 12:00:00.000000", old_close, "2026-11-06 04:00:00.000000"),
+                        (6, "EXPIRED", "2026-10-01 12:00:00.000000", old_close, None),
+                        (7, "APPROVED", "2026-10-01 12:00:00.000000", old_close, None),
+                        (8, "REJECTED", "2026-10-01 12:00:00.000000", old_close, old_close),
+                        (9, "CANCELLED", "2026-10-01 12:00:00.000000", old_close, None),
+                        (10, "RESERVATION", "2026-10-01 12:00:00.000000", "2026-11-05 23:00:00.000000", None),
+                    ]
+                    for order_id, status, created_at, expires_at, review_expires_at in orders:
+                        connection.exec_driver_sql(
+                            "INSERT INTO orders (id, public_code, raffle_id, buyer_name, buyer_phone, buyer_email, "
+                            "status, total_amount, created_at, updated_at, expires_at, payment_review_expires_at, "
+                            "public_token_hash, privacy_consent_at, privacy_policy_version, sale_type, payment_method, "
+                            "created_by_admin_id) VALUES (?, ?, 1, 'Comprador', '3001234567', NULL, ?, 10000, ?, ?, ?, ?, "
+                            "NULL, NULL, NULL, 'PUBLIC', 'DAVIPLATA', NULL)",
+                            (
+                                order_id,
+                                f"RS-{order_id:016d}",
+                                status,
+                                created_at,
+                                "2026-10-01 12:00:00.000000",
+                                expires_at,
+                                review_expires_at,
+                            ),
+                        )
+                    receipts = [
+                        (3, "2026-11-05 10:00:00.000000"),
+                        (4, "2026-11-05 05:00:00.000000"),
+                        (5, "2026-11-05 04:00:00.000000"),
+                        (8, "2026-11-05 10:00:00.000000"),
+                    ]
+                    for receipt_id, uploaded_at in receipts:
+                        connection.exec_driver_sql(
+                            "INSERT INTO payment_receipts (id, order_id, file_path, original_filename, mime_type, "
+                            "file_size, status, uploaded_at, reviewed_at, reviewed_by) "
+                            "VALUES (?, ?, ?, 'proof.jpg', 'image/jpeg', 100, 'PENDING', ?, NULL, NULL)",
+                            (receipt_id, receipt_id, f"receipt-{receipt_id}.jpg", uploaded_at),
+                        )
+                    for order_id, number_value, status, reserved_until, current_order_id in (
+                        (1, "581", "RESERVED", old_close, 1),
+                        (2, "582", "RESERVED", old_close, 2),
+                        (3, "583", "RESERVED", None, 3),
+                        (4, "584", "RESERVED", None, 4),
+                    ):
+                        connection.exec_driver_sql(
+                            "INSERT INTO raffle_numbers (id, raffle_id, number, status, reserved_until, "
+                            "current_order_id, created_at, updated_at) VALUES (?, 1, ?, ?, ?, ?, ?, ?)",
+                            (
+                                order_id,
+                                number_value,
+                                status,
+                                reserved_until,
+                                current_order_id,
+                                "2026-10-01 12:00:00.000000",
+                                "2026-10-01 12:00:00.000000",
+                            ),
+                        )
+
+                command.upgrade(config, "head")
+                with engine.connect() as connection:
+                    rows = {
+                        row.id: row
+                        for row in connection.exec_driver_sql(
+                            "SELECT id, status, buyer_name, total_amount, created_at, updated_at, expires_at, "
+                            "payment_review_expires_at FROM orders ORDER BY id"
+                        )
+                    }
+                    self.assertEqual(rows[1].expires_at, new_close)
+                    self.assertEqual(rows[2].expires_at, "2026-11-06 05:10:00.000000")
+                    self.assertEqual(rows[3].payment_review_expires_at, "2026-11-06 10:00:00.000000")
+                    self.assertEqual(rows[3].expires_at, old_close)
+                    self.assertEqual(rows[4].payment_review_expires_at, old_close)
+                    self.assertEqual(rows[5].payment_review_expires_at, "2026-11-06 04:00:00.000000")
+                    for order_id in (6, 7, 8, 9, 10):
+                        self.assertEqual(rows[order_id].expires_at, old_close if order_id != 10 else "2026-11-05 23:00:00.000000")
+                    self.assertEqual(rows[1].status, "RESERVATION")
+                    self.assertEqual(rows[6].status, "EXPIRED")
+                    self.assertEqual(rows[7].status, "APPROVED")
+                    self.assertEqual(rows[8].status, "REJECTED")
+                    self.assertEqual(rows[9].status, "CANCELLED")
+                    self.assertEqual(rows[2].buyer_name, "Comprador")
+                    self.assertEqual(rows[2].total_amount, 10000)
+                    self.assertEqual(rows[2].created_at, "2026-11-06 04:55:00.000000")
+                    self.assertEqual(rows[2].updated_at, "2026-10-01 12:00:00.000000")
+                    number_deadlines = {
+                        row.id: row.reserved_until
+                        for row in connection.exec_driver_sql(
+                            "SELECT id, reserved_until FROM raffle_numbers ORDER BY id"
+                        )
+                    }
+                    self.assertEqual(number_deadlines[1], new_close)
+                    self.assertEqual(number_deadlines[2], "2026-11-06 05:10:00.000000")
+                    self.assertIsNone(number_deadlines[3])
+                    receipt = connection.exec_driver_sql(
+                        "SELECT file_path, original_filename, mime_type, file_size, status, uploaded_at, "
+                        "reviewed_at, reviewed_by FROM payment_receipts WHERE order_id = 3"
+                    ).one()
+                    self.assertEqual(
+                        tuple(receipt),
+                        (
+                            "receipt-3.jpg",
+                            "proof.jpg",
+                            "image/jpeg",
+                            100,
+                            "PENDING",
+                            "2026-11-05 10:00:00.000000",
+                            None,
+                            None,
+                        ),
+                    )
+                    self.assertEqual(
+                        connection.exec_driver_sql(
+                            "SELECT count(*) FROM raffle_draw_deadline_adjustments"
+                        ).scalar_one(),
+                        3,
+                    )
+                    self.assertIn("raffle_draw_deadline_adjustments", inspect(engine).get_table_names())
+
+                with engine.begin() as connection:
+                    connection.exec_driver_sql("UPDATE orders SET status = 'EXPIRED' WHERE id = 1")
+                    connection.exec_driver_sql(
+                        "UPDATE raffle_numbers SET status = 'AVAILABLE', reserved_until = NULL, "
+                        "current_order_id = NULL WHERE id = 1"
+                    )
+                command.downgrade(config, "d7e18f4c2b90")
+                with engine.connect() as connection:
+                    order_one = connection.exec_driver_sql(
+                        "SELECT status, expires_at FROM orders WHERE id = 1"
+                    ).one()
+                    order_two = connection.exec_driver_sql(
+                        "SELECT status, expires_at FROM orders WHERE id = 2"
+                    ).one()
+                    self.assertEqual((order_one.status, order_one.expires_at), ("EXPIRED", new_close))
+                    self.assertEqual((order_two.status, order_two.expires_at), ("PENDING_PAYMENT", old_close))
+                    number_deadlines = {
+                        row.id: (row.status, row.reserved_until, row.current_order_id)
+                        for row in connection.exec_driver_sql(
+                            "SELECT id, status, reserved_until, current_order_id FROM raffle_numbers ORDER BY id"
+                        )
+                    }
+                    self.assertEqual(number_deadlines[1], ("AVAILABLE", None, None))
+                    self.assertEqual(number_deadlines[2], ("RESERVED", old_close, 2))
+                    self.assertNotIn("raffle_draw_deadline_adjustments", inspect(engine).get_table_names())
+            finally:
+                engine.dispose()
+        settings.DATABASE_URL = original_database_url
+        settings.RESERVATION_EXPIRE_MINUTES = original_reservation_minutes
+        settings.PAYMENT_REVIEW_HOURS = original_review_hours
 
 
 if __name__ == "__main__":

@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     ADMIN_PASSWORD: str | None = None
 
     RAFFLE_ID: int = 1
-    RAFFLE_DRAW_DATE: date = date(2026, 11, 6)
+    RAFFLE_DRAW_DATE: date = date(2026, 11, 12)
     RESERVATION_EXPIRE_MINUTES: int = 15
     RATE_LIMIT_ORDERS: int = 5
     RATE_LIMIT_WINDOW_SECONDS: int = 600

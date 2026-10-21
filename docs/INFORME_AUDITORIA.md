@@ -8,7 +8,7 @@
 
 La aplicación ya tenía una base funcional razonablemente modular: React/Vite separa páginas, componentes visuales, estilos, tipos y un cliente HTTP; FastAPI separa rutas, schemas, modelos, servicios y dependencias. La identidad pública (colores, tipografía y tono visual) estaba trabajada y se conservó. Los flujos de reserva y pago público ya tenían servicios y algunas pruebas.
 
-El catálogo conserva la rifa de 900 números (100–999), `$10.000 COP` por número, sorteo anunciado para el 6 de noviembre de 2026 por la Lotería de Bogotá y los premios cargados: `$1.000.000 COP`, vajilla Allure de 16 puestos, sandwichera Grill y exprimidor BELWER. Se conserva la regla de usar las últimas tres cifras; no se añadió una regla para un ganador no vendido.
+El catálogo conserva la rifa de 900 números (100–999), `$10.000 COP` por número, sorteo anunciado para el 12 de noviembre de 2026 por la Lotería de Bogotá y los premios cargados: `$1.000.000 COP`, vajilla Allure de 16 puestos, sandwichera Grill y exprimidor BELWER. Se conserva la regla de usar las últimas tres cifras; no se añadió una regla para un ganador no vendido.
 
 Había cuatro diferencias importantes entre esa base y el uso solicitado:
 

@@ -1,9 +1,9 @@
 export const raffleSite = {
   id: Number(import.meta.env.VITE_RAFFLE_ID || 1),
   pricePerNumberCop: 10_000,
-  drawDay: "06",
+  drawDay: "12",
   drawMonth: "NOVIEMBRE 2026",
-  drawDate: "6 de noviembre de 2026",
+  drawDate: "12 de noviembre de 2026",
   lottery: "Lotería de Bogotá",
   mainPrizeCop: 1_000_000,
   daviplataNumber: "3123785250",

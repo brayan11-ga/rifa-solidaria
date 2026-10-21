@@ -144,7 +144,7 @@ export default function AdminReservation() {
           {buyer.buyer_email.trim() && <p><strong>Correo:</strong> {buyer.buyer_email}</p>}
           <p><strong>Números:</strong> {[...selectedNumbers].sort().join(" · ")}</p>
           <p><strong>Total:</strong> {(selectedNumbers.length * raffle.price_per_number).toLocaleString("es-CO")} COP</p>
-          <p><strong>Vencimiento:</strong> inicio del {raffleSite.drawDate}, hora de Colombia.</p>
+          <p><strong>Vencimiento:</strong> al cierre del {raffleSite.drawDate}, hora de Colombia.</p>
           <p>Quedará como <strong>APARTADO — PAGO PENDIENTE</strong>. No se marcará como vendido.</p>
           <div className={styles.manualActions}>
             <button type="button" className={styles.secondaryButton} onClick={() => setConfirmOpen(false)} disabled={working}>Volver al formulario</button>
@@ -180,7 +180,7 @@ export default function AdminReservation() {
           <aside className={styles.saleSummary}>
             <strong>{selectedNumbers.length} números: {[...selectedNumbers].sort().join(" · ")}</strong>
             <strong>Total por pagar: {(selectedNumbers.length * raffle.price_per_number).toLocaleString("es-CO")} COP</strong>
-            <span>Vence al inicio del {raffleSite.drawDate}, hora de Colombia.</span>
+            <span>Vence al cierre del {raffleSite.drawDate}, hora de Colombia.</span>
           </aside>
           <div className={styles.manualActions}>
             <button type="button" className={styles.secondaryButton} onClick={() => setStep(1)} disabled={working}>Volver a números</button>

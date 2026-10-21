@@ -56,7 +56,7 @@ export default function TermsPage() {
         <h2>Selección, reserva y pago</h2>
         <ol>
           <li>La persona selecciona números que aparecen disponibles y proporciona nombre y teléfono; el correo electrónico es opcional.</li>
-          <li>Al continuar, puede elegir pagar ahora, con 15 minutos para enviar el comprobante, o reservar para pagar después. La reserva para pagar después se mantiene hasta el inicio del {raffleSite.drawDate}, hora de Colombia.</li>
+          <li>Al continuar, puede elegir pagar ahora, con 15 minutos para enviar el comprobante, o reservar para pagar después. La reserva para pagar después se mantiene hasta el cierre del {raffleSite.drawDate}, hora de Colombia (medianoche del día siguiente).</li>
           <li>Reservar solamente aparta los números. No significa que la persona ya esté participando en el sorteo.</li>
           <li>El pago indicado es el valor exacto de la reserva. Las instrucciones públicas muestran DaviPlata número {raffleSite.daviplataNumber} y transferencia Bre-B usando ese número como Llave. Antes de confirmar, la persona debe verificar el número/Llave y el nombre del destinatario que muestra su aplicación.</li>
           <li>Para participar, debe pagar y enviar un comprobante legible antes del sorteo. Se permiten JPEG, PNG, WEBP o PDF de hasta 5 MB.</li>
@@ -66,7 +66,7 @@ export default function TermsPage() {
 
       <section className={styles.section}>
         <h2>Revisión del comprobante</h2>
-        <p>Subir el comprobante no aprueba el pago automáticamente. La orden queda pendiente de revisión administrativa y los números siguen reservados hasta 24 horas desde el envío, o hasta el inicio del día del sorteo si ocurre antes. Solo los números cuyo pago se confirme antes del sorteo quedan asignados y participan. Si se rechaza el pago o vence el plazo sin confirmación, los números se liberan.</p>
+        <p>Subir el comprobante no aprueba el pago automáticamente. La orden queda pendiente de revisión administrativa y los números siguen reservados durante el plazo configurado desde el envío, o hasta el cierre del {raffleSite.drawDate} si ocurre antes. El sorteo opera durante todo ese día; el cierre es a medianoche del día siguiente, hora de Colombia. Solo los números cuyo pago se confirme antes del sorteo quedan asignados y participan. Si se rechaza el pago o vence el plazo sin confirmación, los números se liberan.</p>
       </section>
 
       <section className={styles.section}>
