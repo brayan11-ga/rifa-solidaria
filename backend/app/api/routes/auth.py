@@ -64,7 +64,6 @@ def get_me(current_user: AdminUser = Depends(get_current_admin_user)):
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 def logout(
     request: Request,
-    response: Response,
     db: Session = Depends(get_db),
     current_user: AdminUser = Depends(get_current_admin_user),
 ):
@@ -76,6 +75,7 @@ def logout(
         admin_session.revoked_at = datetime.now(timezone.utc)
         db.add(AuditLog(admin_id=current_user.id, action="LOGOUT", entity_type="ADMIN_SESSION", entity_id=admin_session.id))
         db.commit()
+    # Return only deletion cookies, without the dependency's renewal cookies.
+    response = Response(status_code=status.HTTP_204_NO_CONTENT)
     clear_admin_cookies(response)
-    response.status_code = status.HTTP_204_NO_CONTENT
     return response

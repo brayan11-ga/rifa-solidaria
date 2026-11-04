@@ -37,17 +37,19 @@ def get_current_admin_user(
     if expires_at <= now:
         raise credentials_exception
 
+    csrf_cookie = request.cookies.get(settings.ADMIN_CSRF_COOKIE, "")
+    csrf_cookie_valid = bool(csrf_cookie) and hmac.compare_digest(
+        hash_session_secret(csrf_cookie), session.csrf_token_hash
+    )
     if request.method in UNSAFE_METHODS:
         origin = request.headers.get("origin")
         if origin and origin.rstrip("/") not in settings.cors_origins:
             raise HTTPException(status_code=403, detail="Origen no permitido.")
-        csrf_cookie = request.cookies.get(settings.ADMIN_CSRF_COOKIE, "")
         csrf_header = request.headers.get("x-csrf-token", "")
         if (
-            not csrf_cookie
+            not csrf_cookie_valid
             or not csrf_header
             or not hmac.compare_digest(csrf_cookie, csrf_header)
-            or not hmac.compare_digest(hash_session_secret(csrf_cookie), session.csrf_token_hash)
         ):
             raise HTTPException(status_code=403, detail="La verificación de seguridad falló. Recarga la página.")
 
@@ -69,6 +71,8 @@ def get_current_admin_user(
     set_committed_value(user, "id", user_id)
     set_committed_value(user, "role", role)
     _set_session_cookie(response, secret, renewed_expiry, settings.ADMIN_SESSION_COOKIE, httponly=True)
+    if csrf_cookie_valid:
+        _set_session_cookie(response, csrf_cookie, renewed_expiry, settings.ADMIN_CSRF_COOKIE, httponly=False)
     return user
 
 

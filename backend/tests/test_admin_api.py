@@ -1,6 +1,7 @@
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
+from http.cookies import SimpleCookie
 import os
 from pathlib import Path
 from threading import Barrier
@@ -16,11 +17,12 @@ from sqlalchemy.orm import sessionmaker
 
 from app.core.config import settings
 from app.core.rate_limiter import InMemoryRateLimiter
-from app.core.security import get_password_hash
+from app.core.security import create_session_secret, get_password_hash, hash_session_secret
 from app.api.routes import public as public_routes
 from app.db.base import Base
 from app.db.session import get_db
 from app.main import app
+from app.models.admin_session import AdminSession
 from app.models.admin_user import AdminUser
 from app.models.audit_log import AuditLog
 from app.models.order import Order
@@ -837,7 +839,143 @@ def test_persistent_cookie_session_and_csrf_protection(client: TestClient) -> No
     assert restored.post("/api/admin/sales/manual", json={}).status_code == 403
     logout = restored.post("/api/admin/auth/logout", headers=csrf_headers(restored))
     assert logout.status_code == 204
+    deleted_headers = logout.headers.get_list("set-cookie")
+    assert len(deleted_headers) == 2
+    deleted_cookies = SimpleCookie()
+    for header in deleted_headers:
+        deleted_cookies.load(header)
+    assert set(deleted_cookies) == {settings.ADMIN_SESSION_COOKIE, settings.ADMIN_CSRF_COOKIE}
+    assert all(cookie["max-age"] == "0" for cookie in deleted_cookies.values())
+    assert settings.ADMIN_SESSION_COOKIE not in restored.cookies
+    assert settings.ADMIN_CSRF_COOKIE not in restored.cookies
     assert restored.get("/api/admin/auth/me").status_code == 401
+    assert client.post("/api/admin/sales/manual", json={}, headers=csrf_headers(client)).status_code == 401
+
+
+@pytest.mark.parametrize("environment", ["development", "production"])
+@pytest.mark.parametrize("method", ["GET", "POST"])
+def test_admin_requests_renew_session_and_csrf_cookies(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, environment: str, method: str
+) -> None:
+    monkeypatch.setattr(settings, "ENVIRONMENT", environment)
+    client.base_url = "https://testserver"
+    login(client, "super@example.test", "secure-super-test-password")
+    previous_expiry = int((datetime.now(timezone.utc) + timedelta(hours=1)).timestamp())
+    for cookie in client.cookies.jar:
+        if cookie.name in {settings.ADMIN_SESSION_COOKIE, settings.ADMIN_CSRF_COOKIE}:
+            cookie.expires = previous_expiry
+    session_secret = client.cookies.get(settings.ADMIN_SESSION_COOKIE)
+    csrf_secret = client.cookies.get(settings.ADMIN_CSRF_COOKIE)
+    with client.app.state.test_sessions.begin() as db:
+        session = db.query(AdminSession).one()
+        session.expires_at = datetime.fromtimestamp(previous_expiry, timezone.utc)
+        previous_csrf_hash = session.csrf_token_hash
+
+    if method == "GET":
+        response = client.get("/api/admin/auth/me")
+        assert response.status_code == 200
+    else:
+        response = client.post(
+            "/api/admin/sales/manual",
+            json={"buyer_name": "Venta de prueba", "buyer_phone": "3001234567", "numbers": ["105"], "payment_method": "CASH"},
+            headers=csrf_headers(client),
+        )
+        assert response.status_code == 201
+
+    renewed_cookies = SimpleCookie()
+    for header in response.headers.get_list("set-cookie"):
+        renewed_cookies.load(header)
+    assert set(renewed_cookies) == {settings.ADMIN_SESSION_COOKIE, settings.ADMIN_CSRF_COOKIE}
+    for name in (settings.ADMIN_SESSION_COOKIE, settings.ADMIN_CSRF_COOKIE):
+        cookie = renewed_cookies[name]
+        assert cookie["path"] == "/"
+        assert cookie["samesite"] == "lax"
+        assert bool(cookie["secure"]) is (environment == "production")
+        assert bool(cookie["httponly"]) is (name == settings.ADMIN_SESSION_COOKIE)
+        assert cookie["domain"] == ""
+        assert cookie["expires"]
+        assert settings.ADMIN_SESSION_DAYS * 86400 - 2 <= int(cookie["max-age"]) <= settings.ADMIN_SESSION_DAYS * 86400
+    session_cookie = next(cookie for cookie in client.cookies.jar if cookie.name == settings.ADMIN_SESSION_COOKIE)
+    csrf_cookie = next(cookie for cookie in client.cookies.jar if cookie.name == settings.ADMIN_CSRF_COOKIE)
+    assert session_cookie.value == session_secret
+    assert csrf_cookie.value == csrf_secret
+    assert session_cookie.expires > previous_expiry + timedelta(days=settings.ADMIN_SESSION_DAYS - 2).total_seconds()
+    assert abs(session_cookie.expires - csrf_cookie.expires) <= 1
+    with client.app.state.test_sessions() as db:
+        session = db.query(AdminSession).one()
+        assert session.csrf_token_hash == previous_csrf_hash == hash_session_secret(csrf_cookie.value)
+        assert abs(session.expires_at.replace(tzinfo=timezone.utc).timestamp() - csrf_cookie.expires) <= 2
+
+
+def test_expired_csrf_cookie_requires_login_while_session_remains_valid(client: TestClient) -> None:
+    login(client, "super@example.test", "secure-super-test-password")
+    stale_headers = csrf_headers(client)
+    csrf_cookie = next(cookie for cookie in client.cookies.jar if cookie.name == settings.ADMIN_CSRF_COOKIE)
+    csrf_cookie.expires = int((datetime.now(timezone.utc) - timedelta(seconds=1)).timestamp())
+    client.cookies.jar.clear_expired_cookies()
+    assert settings.ADMIN_SESSION_COOKIE in client.cookies
+    assert settings.ADMIN_CSRF_COOKIE not in client.cookies
+
+    restored = client.get("/api/admin/auth/me")
+    assert restored.status_code == 200
+    assert settings.ADMIN_CSRF_COOKIE not in client.cookies
+    renewed_cookies = SimpleCookie()
+    for header in restored.headers.get_list("set-cookie"):
+        renewed_cookies.load(header)
+    assert set(renewed_cookies) == {settings.ADMIN_SESSION_COOKIE}
+    body = {"buyer_name": "Venta de prueba", "buyer_phone": "3001234567", "numbers": ["105"], "payment_method": "CASH"}
+    for headers in ({}, stale_headers):
+        rejected = client.post("/api/admin/sales/manual", json=body, headers=headers)
+        assert rejected.status_code == 403
+        assert rejected.json() == {"detail": "La verificación de seguridad falló. Recarga la página."}
+        assert settings.ADMIN_CSRF_COOKIE not in client.cookies
+    assert client.post("/api/admin/auth/logout", headers=stale_headers).status_code == 403
+
+    login(client, "super@example.test", "secure-super-test-password")
+    assert client.post("/api/admin/sales/manual", json=body, headers=csrf_headers(client)).status_code == 201
+
+
+@pytest.mark.parametrize("csrf_failure", ["missing_header", "missing_cookie", "mismatched_header", "unbound_pair"])
+def test_manual_sale_rejects_invalid_csrf(client: TestClient, csrf_failure: str) -> None:
+    login(client, "super@example.test", "secure-super-test-password")
+    headers = csrf_headers(client)
+    if csrf_failure == "missing_header":
+        headers = {}
+    elif csrf_failure == "missing_cookie":
+        client.cookies.delete(settings.ADMIN_CSRF_COOKIE)
+    elif csrf_failure == "mismatched_header":
+        headers["X-CSRF-Token"] = create_session_secret()
+    else:
+        csrf_cookie = next(cookie for cookie in client.cookies.jar if cookie.name == settings.ADMIN_CSRF_COOKIE)
+        csrf_cookie.value = create_session_secret()
+        headers["X-CSRF-Token"] = csrf_cookie.value
+
+    response = client.post(
+        "/api/admin/sales/manual",
+        json={"buyer_name": "Venta de prueba", "buyer_phone": "3001234567", "numbers": ["105"], "payment_method": "CASH"},
+        headers=headers,
+    )
+    assert response.status_code == 403
+    assert response.json() == {"detail": "La verificación de seguridad falló. Recarga la página."}
+    assert "set-cookie" not in response.headers
+    with client.app.state.test_sessions() as db:
+        assert db.query(Order).count() == 0
+
+
+def test_admin_read_does_not_renew_csrf_cookie_unbound_to_session(client: TestClient) -> None:
+    login(client, "super@example.test", "secure-super-test-password")
+    csrf_cookie = next(cookie for cookie in client.cookies.jar if cookie.name == settings.ADMIN_CSRF_COOKIE)
+    csrf_cookie.value = create_session_secret()
+    csrf_cookie.expires = int((datetime.now(timezone.utc) + timedelta(hours=1)).timestamp())
+    previous_expiry = csrf_cookie.expires
+
+    response = client.get("/api/admin/auth/me")
+    assert response.status_code == 200
+    renewed_cookies = SimpleCookie()
+    for header in response.headers.get_list("set-cookie"):
+        renewed_cookies.load(header)
+    assert set(renewed_cookies) == {settings.ADMIN_SESSION_COOKIE}
+    assert csrf_cookie.expires == previous_expiry
 
 
 def test_manual_sale_creates_approved_order_and_blocks_number(client: TestClient) -> None:
