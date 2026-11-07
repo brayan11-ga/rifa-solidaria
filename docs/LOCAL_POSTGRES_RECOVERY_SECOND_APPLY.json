@@ -1,0 +1,3541 @@
+{
+  "incident_id": "RIFA-2026-11-06-DRAW-DATE-RECOVERY",
+  "mode": "apply",
+  "generated_at_utc": "2026-11-07T04:15:47.109620+00:00",
+  "old_deadline_utc": "2026-11-06T05:00:00+00:00",
+  "new_deadline_utc": "2026-11-13T05:00:00+00:00",
+  "expected_orders": 143,
+  "expected_numbers": 214,
+  "proposed_orders": 0,
+  "proposed_numbers": 0,
+  "already_recovered_orders": 143,
+  "candidates": [
+    {
+      "order_id": 12,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "126",
+          "status": "RESERVED",
+          "current_order_id": 12,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "126"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 13,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "165",
+          "status": "RESERVED",
+          "current_order_id": 13,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "198",
+          "status": "RESERVED",
+          "current_order_id": 13,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "165",
+        "198"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 14,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "151",
+          "status": "RESERVED",
+          "current_order_id": 14,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "177",
+          "status": "RESERVED",
+          "current_order_id": 14,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "151",
+        "177"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 15,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "111",
+          "status": "RESERVED",
+          "current_order_id": 15,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "185",
+          "status": "RESERVED",
+          "current_order_id": 15,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "111",
+        "185"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 16,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "759",
+          "status": "RESERVED",
+          "current_order_id": 16,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "759"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 17,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "149",
+          "status": "RESERVED",
+          "current_order_id": 17,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "149"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 18,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "150",
+          "status": "RESERVED",
+          "current_order_id": 18,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "150"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 23,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "125",
+          "status": "RESERVED",
+          "current_order_id": 23,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "195",
+          "status": "RESERVED",
+          "current_order_id": 23,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "125",
+        "195"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 24,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "250",
+          "status": "RESERVED",
+          "current_order_id": 24,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "320",
+          "status": "RESERVED",
+          "current_order_id": 24,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "250",
+        "320"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 25,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "443",
+          "status": "RESERVED",
+          "current_order_id": 25,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "443"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 26,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "148",
+          "status": "RESERVED",
+          "current_order_id": 26,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "192",
+          "status": "RESERVED",
+          "current_order_id": 26,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "148",
+        "192"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 29,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "365",
+          "status": "RESERVED",
+          "current_order_id": 29,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "980",
+          "status": "RESERVED",
+          "current_order_id": 29,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "365",
+        "980"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 33,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "100",
+          "status": "RESERVED",
+          "current_order_id": 33,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "100"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 34,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "102",
+          "status": "RESERVED",
+          "current_order_id": 34,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "114",
+          "status": "RESERVED",
+          "current_order_id": 34,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "102",
+        "114"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 35,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "127",
+          "status": "RESERVED",
+          "current_order_id": 35,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "127"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 40,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "175",
+          "status": "RESERVED",
+          "current_order_id": 40,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "176",
+          "status": "RESERVED",
+          "current_order_id": 40,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "175",
+        "176"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 42,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "699",
+          "status": "RESERVED",
+          "current_order_id": 42,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "699"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 43,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "713",
+          "status": "RESERVED",
+          "current_order_id": 43,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "713"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 44,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "333",
+          "status": "RESERVED",
+          "current_order_id": 44,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "502",
+          "status": "RESERVED",
+          "current_order_id": 44,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "333",
+        "502"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 45,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "122",
+          "status": "RESERVED",
+          "current_order_id": 45,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "189",
+          "status": "RESERVED",
+          "current_order_id": 45,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "277",
+          "status": "RESERVED",
+          "current_order_id": 45,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "577",
+          "status": "RESERVED",
+          "current_order_id": 45,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "977",
+          "status": "RESERVED",
+          "current_order_id": 45,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "122",
+        "189",
+        "277",
+        "577",
+        "977"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 47,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "199",
+          "status": "RESERVED",
+          "current_order_id": 47,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "199"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 48,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "802",
+          "status": "RESERVED",
+          "current_order_id": 48,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "959",
+          "status": "RESERVED",
+          "current_order_id": 48,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "802",
+        "959"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 49,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "525",
+          "status": "RESERVED",
+          "current_order_id": 49,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "525"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 52,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "912",
+          "status": "RESERVED",
+          "current_order_id": 52,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "912"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 58,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "937",
+          "status": "RESERVED",
+          "current_order_id": 58,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "937"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 59,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "362",
+          "status": "RESERVED",
+          "current_order_id": 59,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "362"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 60,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "777",
+          "status": "RESERVED",
+          "current_order_id": 60,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "777"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 63,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "719",
+          "status": "RESERVED",
+          "current_order_id": 63,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "720",
+          "status": "RESERVED",
+          "current_order_id": 63,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "721",
+          "status": "RESERVED",
+          "current_order_id": 63,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "986",
+          "status": "RESERVED",
+          "current_order_id": 63,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "719",
+        "720",
+        "721",
+        "986"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 66,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "153",
+          "status": "RESERVED",
+          "current_order_id": 66,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "239",
+          "status": "RESERVED",
+          "current_order_id": 66,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "517",
+          "status": "RESERVED",
+          "current_order_id": 66,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "753",
+          "status": "RESERVED",
+          "current_order_id": 66,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "964",
+          "status": "RESERVED",
+          "current_order_id": 66,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "153",
+        "239",
+        "517",
+        "753",
+        "964"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 67,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "157",
+          "status": "RESERVED",
+          "current_order_id": 67,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "157"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 69,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "329",
+          "status": "RESERVED",
+          "current_order_id": 69,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "329"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 70,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "917",
+          "status": "RESERVED",
+          "current_order_id": 70,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "917"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 71,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "922",
+          "status": "RESERVED",
+          "current_order_id": 71,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "922"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 76,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "135",
+          "status": "RESERVED",
+          "current_order_id": 76,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "135"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 77,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "645",
+          "status": "RESERVED",
+          "current_order_id": 77,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "739",
+          "status": "RESERVED",
+          "current_order_id": 77,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "872",
+          "status": "RESERVED",
+          "current_order_id": 77,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "645",
+        "739",
+        "872"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 78,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "857",
+          "status": "RESERVED",
+          "current_order_id": 78,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "879",
+          "status": "RESERVED",
+          "current_order_id": 78,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "857",
+        "879"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 87,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "110",
+          "status": "RESERVED",
+          "current_order_id": 87,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "163",
+          "status": "RESERVED",
+          "current_order_id": 87,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "194",
+          "status": "RESERVED",
+          "current_order_id": 87,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "110",
+        "163",
+        "194"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 90,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "821",
+          "status": "RESERVED",
+          "current_order_id": 90,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "821"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 91,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "847",
+          "status": "RESERVED",
+          "current_order_id": 91,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "847"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 92,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "671",
+          "status": "RESERVED",
+          "current_order_id": 92,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "871",
+          "status": "RESERVED",
+          "current_order_id": 92,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "671",
+        "871"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 93,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "875",
+          "status": "RESERVED",
+          "current_order_id": 93,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "875"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 94,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "887",
+          "status": "RESERVED",
+          "current_order_id": 94,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "887"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 95,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "447",
+          "status": "RESERVED",
+          "current_order_id": 95,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "447"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 96,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "523",
+          "status": "RESERVED",
+          "current_order_id": 96,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "523"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 98,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "674",
+          "status": "RESERVED",
+          "current_order_id": 98,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "674"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 99,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "156",
+          "status": "RESERVED",
+          "current_order_id": 99,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "500",
+          "status": "RESERVED",
+          "current_order_id": 99,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "888",
+          "status": "RESERVED",
+          "current_order_id": 99,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "900",
+          "status": "RESERVED",
+          "current_order_id": 99,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "992",
+          "status": "RESERVED",
+          "current_order_id": 99,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "156",
+        "500",
+        "888",
+        "900",
+        "992"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 100,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "866",
+          "status": "RESERVED",
+          "current_order_id": 100,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "866"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 101,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "673",
+          "status": "RESERVED",
+          "current_order_id": 101,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "487",
+          "status": "RESERVED",
+          "current_order_id": 101,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "487",
+        "673"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 104,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "514",
+          "status": "RESERVED",
+          "current_order_id": 104,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "514"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 105,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "901",
+          "status": "RESERVED",
+          "current_order_id": 105,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "996",
+          "status": "RESERVED",
+          "current_order_id": 105,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "567",
+          "status": "RESERVED",
+          "current_order_id": 105,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "567",
+        "901",
+        "996"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 106,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "120",
+          "status": "RESERVED",
+          "current_order_id": 106,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "120"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 108,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "620",
+          "status": "RESERVED",
+          "current_order_id": 108,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "620"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 109,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "670",
+          "status": "RESERVED",
+          "current_order_id": 109,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "670"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 110,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "624",
+          "status": "RESERVED",
+          "current_order_id": 110,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "624"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 113,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "589",
+          "status": "RESERVED",
+          "current_order_id": 113,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "589"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 114,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "697",
+          "status": "RESERVED",
+          "current_order_id": 114,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "697"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 115,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "490",
+          "status": "RESERVED",
+          "current_order_id": 115,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "490"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 116,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "597",
+          "status": "RESERVED",
+          "current_order_id": 116,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "597"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 117,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "483",
+          "status": "RESERVED",
+          "current_order_id": 117,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "483"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 118,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "456",
+          "status": "RESERVED",
+          "current_order_id": 118,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "478",
+          "status": "RESERVED",
+          "current_order_id": 118,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "456",
+        "478"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 119,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "482",
+          "status": "RESERVED",
+          "current_order_id": 119,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "482"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 120,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "460",
+          "status": "RESERVED",
+          "current_order_id": 120,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "460"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 121,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "467",
+          "status": "RESERVED",
+          "current_order_id": 121,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "467"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 122,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "408",
+          "status": "RESERVED",
+          "current_order_id": 122,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "472",
+          "status": "RESERVED",
+          "current_order_id": 122,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "408",
+        "472"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 123,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "405",
+          "status": "RESERVED",
+          "current_order_id": 123,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "499",
+          "status": "RESERVED",
+          "current_order_id": 123,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "405",
+        "499"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 124,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "428",
+          "status": "RESERVED",
+          "current_order_id": 124,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "428"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 125,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "906",
+          "status": "RESERVED",
+          "current_order_id": 125,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "906"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 127,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "836",
+          "status": "RESERVED",
+          "current_order_id": 127,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "836"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 128,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "400",
+          "status": "RESERVED",
+          "current_order_id": 128,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "418",
+          "status": "RESERVED",
+          "current_order_id": 128,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "431",
+          "status": "RESERVED",
+          "current_order_id": 128,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "461",
+          "status": "RESERVED",
+          "current_order_id": 128,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "495",
+          "status": "RESERVED",
+          "current_order_id": 128,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "400",
+        "418",
+        "431",
+        "461",
+        "495"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 129,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "247",
+          "status": "RESERVED",
+          "current_order_id": 129,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "272",
+          "status": "RESERVED",
+          "current_order_id": 129,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "247",
+        "272"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 130,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "873",
+          "status": "RESERVED",
+          "current_order_id": 130,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "899",
+          "status": "RESERVED",
+          "current_order_id": 130,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "873",
+        "899"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 131,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "564",
+          "status": "RESERVED",
+          "current_order_id": 131,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "564"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 132,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "936",
+          "status": "RESERVED",
+          "current_order_id": 132,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "936"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 133,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "807",
+          "status": "RESERVED",
+          "current_order_id": 133,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "890",
+          "status": "RESERVED",
+          "current_order_id": 133,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "807",
+        "890"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 134,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "410",
+          "status": "RESERVED",
+          "current_order_id": 134,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "410"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 135,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "207",
+          "status": "RESERVED",
+          "current_order_id": 135,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "227",
+          "status": "RESERVED",
+          "current_order_id": 135,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "263",
+          "status": "RESERVED",
+          "current_order_id": 135,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "207",
+        "227",
+        "263"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 136,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "144",
+          "status": "RESERVED",
+          "current_order_id": 136,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "144"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 137,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "457",
+          "status": "RESERVED",
+          "current_order_id": 137,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "457"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 140,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "219",
+          "status": "RESERVED",
+          "current_order_id": 140,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "219"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 141,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "636",
+          "status": "RESERVED",
+          "current_order_id": 141,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "664",
+          "status": "RESERVED",
+          "current_order_id": 141,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "636",
+        "664"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 142,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "621",
+          "status": "RESERVED",
+          "current_order_id": 142,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "629",
+          "status": "RESERVED",
+          "current_order_id": 142,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "621",
+        "629"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 144,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "259",
+          "status": "RESERVED",
+          "current_order_id": 144,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "259"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 145,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "412",
+          "status": "RESERVED",
+          "current_order_id": 145,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "412"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 146,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "479",
+          "status": "RESERVED",
+          "current_order_id": 146,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "479"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 148,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "256",
+          "status": "RESERVED",
+          "current_order_id": 148,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "256"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 149,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "211",
+          "status": "RESERVED",
+          "current_order_id": 149,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "211"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 150,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "474",
+          "status": "RESERVED",
+          "current_order_id": 150,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "474"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 151,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "665",
+          "status": "RESERVED",
+          "current_order_id": 151,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "665"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 152,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "420",
+          "status": "RESERVED",
+          "current_order_id": 152,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "420"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 153,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "438",
+          "status": "RESERVED",
+          "current_order_id": 153,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "438"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 154,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "466",
+          "status": "RESERVED",
+          "current_order_id": 154,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "486",
+          "status": "RESERVED",
+          "current_order_id": 154,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "466",
+        "486"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 155,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "582",
+          "status": "RESERVED",
+          "current_order_id": 155,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "593",
+          "status": "RESERVED",
+          "current_order_id": 155,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "582",
+        "593"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 156,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "535",
+          "status": "RESERVED",
+          "current_order_id": 156,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "576",
+          "status": "RESERVED",
+          "current_order_id": 156,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "535",
+        "576"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 157,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "897",
+          "status": "RESERVED",
+          "current_order_id": 157,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "897"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 158,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "578",
+          "status": "RESERVED",
+          "current_order_id": 158,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "578"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 159,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "533",
+          "status": "RESERVED",
+          "current_order_id": 159,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "533"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 160,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "527",
+          "status": "RESERVED",
+          "current_order_id": 160,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "527"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 161,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "877",
+          "status": "RESERVED",
+          "current_order_id": 161,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "877"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 162,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "878",
+          "status": "RESERVED",
+          "current_order_id": 162,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "894",
+          "status": "RESERVED",
+          "current_order_id": 162,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "878",
+        "894"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 163,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "809",
+          "status": "RESERVED",
+          "current_order_id": 163,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "809"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 164,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "800",
+          "status": "RESERVED",
+          "current_order_id": 164,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "800"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 165,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "806",
+          "status": "RESERVED",
+          "current_order_id": 165,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "823",
+          "status": "RESERVED",
+          "current_order_id": 165,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "831",
+          "status": "RESERVED",
+          "current_order_id": 165,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "883",
+          "status": "RESERVED",
+          "current_order_id": 165,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "806",
+        "823",
+        "831",
+        "883"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 166,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "911",
+          "status": "RESERVED",
+          "current_order_id": 166,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "911"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 168,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "810",
+          "status": "RESERVED",
+          "current_order_id": 168,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "810"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 169,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "812",
+          "status": "RESERVED",
+          "current_order_id": 169,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "812"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 173,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "814",
+          "status": "RESERVED",
+          "current_order_id": 173,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "814"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 177,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "880",
+          "status": "RESERVED",
+          "current_order_id": 177,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "880"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 180,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "886",
+          "status": "RESERVED",
+          "current_order_id": 180,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "886"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 181,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "694",
+          "status": "RESERVED",
+          "current_order_id": 181,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "694"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 182,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "804",
+          "status": "RESERVED",
+          "current_order_id": 182,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "804"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 183,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "896",
+          "status": "RESERVED",
+          "current_order_id": 183,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "896"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 185,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "348",
+          "status": "RESERVED",
+          "current_order_id": 185,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "348"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 188,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "718",
+          "status": "RESERVED",
+          "current_order_id": 188,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "718"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 189,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "948",
+          "status": "RESERVED",
+          "current_order_id": 189,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "958",
+          "status": "RESERVED",
+          "current_order_id": 189,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "948",
+        "958"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 190,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "469",
+          "status": "RESERVED",
+          "current_order_id": 190,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "469"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 191,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "415",
+          "status": "RESERVED",
+          "current_order_id": 191,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "432",
+          "status": "RESERVED",
+          "current_order_id": 191,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "445",
+          "status": "RESERVED",
+          "current_order_id": 191,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "480",
+          "status": "RESERVED",
+          "current_order_id": 191,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "415",
+        "432",
+        "445",
+        "480"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 192,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "644",
+          "status": "RESERVED",
+          "current_order_id": 192,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "644"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 193,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "553",
+          "status": "RESERVED",
+          "current_order_id": 193,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "553"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 194,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "623",
+          "status": "RESERVED",
+          "current_order_id": 194,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "623"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 195,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "547",
+          "status": "RESERVED",
+          "current_order_id": 195,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "547"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 196,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "797",
+          "status": "RESERVED",
+          "current_order_id": 196,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "797"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 197,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "703",
+          "status": "RESERVED",
+          "current_order_id": 197,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "703"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 198,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "604",
+          "status": "RESERVED",
+          "current_order_id": 198,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "679",
+          "status": "RESERVED",
+          "current_order_id": 198,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "604",
+        "679"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 199,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "780",
+          "status": "RESERVED",
+          "current_order_id": 199,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "780"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 200,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "751",
+          "status": "RESERVED",
+          "current_order_id": 200,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "751"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 201,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "726",
+          "status": "RESERVED",
+          "current_order_id": 201,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "787",
+          "status": "RESERVED",
+          "current_order_id": 201,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "726",
+        "787"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 202,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "785",
+          "status": "RESERVED",
+          "current_order_id": 202,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "785"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 203,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "710",
+          "status": "RESERVED",
+          "current_order_id": 203,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "710"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 205,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "786",
+          "status": "RESERVED",
+          "current_order_id": 205,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "786"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 206,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "794",
+          "status": "RESERVED",
+          "current_order_id": 206,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "794"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 207,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "728",
+          "status": "RESERVED",
+          "current_order_id": 207,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "728"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 208,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "747",
+          "status": "RESERVED",
+          "current_order_id": 208,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "747"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 209,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "789",
+          "status": "RESERVED",
+          "current_order_id": 209,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "789"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 210,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "767",
+          "status": "RESERVED",
+          "current_order_id": 210,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "767"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 211,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "606",
+          "status": "RESERVED",
+          "current_order_id": 211,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "611",
+          "status": "RESERVED",
+          "current_order_id": 211,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "612",
+          "status": "RESERVED",
+          "current_order_id": 211,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "615",
+          "status": "RESERVED",
+          "current_order_id": 211,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "672",
+          "status": "RESERVED",
+          "current_order_id": 211,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "606",
+        "611",
+        "612",
+        "615",
+        "672"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 212,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "913",
+          "status": "RESERVED",
+          "current_order_id": 212,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "913"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 213,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "898",
+          "status": "RESERVED",
+          "current_order_id": 213,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "898"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 214,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "876",
+          "status": "RESERVED",
+          "current_order_id": 214,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "876"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 215,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "599",
+          "status": "RESERVED",
+          "current_order_id": 215,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "599"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 216,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "770",
+          "status": "RESERVED",
+          "current_order_id": 216,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "770"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 217,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "596",
+          "status": "RESERVED",
+          "current_order_id": 217,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "596"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 218,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "729",
+          "status": "RESERVED",
+          "current_order_id": 218,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "772",
+          "status": "RESERVED",
+          "current_order_id": 218,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "779",
+          "status": "RESERVED",
+          "current_order_id": 218,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "791",
+          "status": "RESERVED",
+          "current_order_id": 218,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "795",
+          "status": "RESERVED",
+          "current_order_id": 218,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "729",
+        "772",
+        "779",
+        "791",
+        "795"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    },
+    {
+      "order_id": 219,
+      "status": "RESERVATION",
+      "expires_at": "2026-11-13T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "757",
+          "status": "RESERVED",
+          "current_order_id": 219,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        },
+        {
+          "number": "783",
+          "status": "RESERVED",
+          "current_order_id": 219,
+          "reserved_until": "2026-11-13T05:00:00+00:00"
+        }
+      ],
+      "expected_numbers": [
+        "757",
+        "783"
+      ],
+      "reasons": [],
+      "result": "already_recovered"
+    }
+  ],
+  "exclusions": [
+    {
+      "order_id": 85,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "811",
+          "status": "SOLD",
+          "current_order_id": 427,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "811"
+      ],
+      "reasons": [
+        "mandatory_exclusion_reassigned_number"
+      ]
+    },
+    {
+      "order_id": 184,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "919",
+          "status": "SOLD",
+          "current_order_id": 428,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "919"
+      ],
+      "reasons": [
+        "mandatory_exclusion_reassigned_number"
+      ]
+    }
+  ],
+  "conflicts": [],
+  "other_expirations_excluded": [
+    {
+      "order_id": 3,
+      "reason": "reservation_timeout"
+    },
+    {
+      "order_id": 7,
+      "reason": "reservation_timeout"
+    },
+    {
+      "order_id": 31,
+      "reason": "reservation_timeout"
+    },
+    {
+      "order_id": 38,
+      "reason": "reservation_timeout"
+    },
+    {
+      "order_id": 53,
+      "reason": "reservation_timeout"
+    },
+    {
+      "order_id": 54,
+      "reason": "reservation_timeout"
+    },
+    {
+      "order_id": 56,
+      "reason": "reservation_timeout"
+    },
+    {
+      "order_id": 57,
+      "reason": "reservation_timeout"
+    },
+    {
+      "order_id": 65,
+      "reason": "reservation_timeout"
+    },
+    {
+      "order_id": 74,
+      "reason": "reservation_timeout"
+    },
+    {
+      "order_id": 220,
+      "reason": "reservation_timeout"
+    },
+    {
+      "order_id": 281,
+      "reason": "reservation_timeout"
+    },
+    {
+      "order_id": 289,
+      "reason": "review_timeout"
+    },
+    {
+      "order_id": 290,
+      "reason": "review_timeout"
+    },
+    {
+      "order_id": 300,
+      "reason": "reservation_timeout"
+    },
+    {
+      "order_id": 301,
+      "reason": "reservation_timeout"
+    }
+  ],
+  "already_recovered_numbers": 214,
+  "ready": true,
+  "applied_orders": 0,
+  "preservation_checks": {
+    "order_original_fields": true,
+    "non_candidate_orders": true,
+    "number_original_fields": true,
+    "non_candidate_numbers": true,
+    "order_items": true,
+    "payment_receipts": true,
+    "raffles": true,
+    "historical_audit_logs": true
+  },
+  "diagnostics": {
+    "order_states": {
+      "APPROVED": 205,
+      "CANCELLED": 5,
+      "EXPIRED": 18,
+      "RESERVATION": 199
+    },
+    "number_states": {
+      "AVAILABLE": 341,
+      "RESERVED": 284,
+      "SOLD": 275
+    },
+    "integrity": {
+      "available_with_owner_or_expiry": 0,
+      "reserved_without_valid_order": 0,
+      "sold_without_approved_order": 0,
+      "numbers_without_matching_order_item": 0,
+      "reservation_deadline_mismatch": 0,
+      "active_orders_with_invalid_claims": 0
+    },
+    "excluded_number_owners": [
+      {
+        "number": "811",
+        "status": "SOLD",
+        "current_order_id": 427
+      },
+      {
+        "number": "919",
+        "status": "SOLD",
+        "current_order_id": 428
+      }
+    ],
+    "recovery_audits": 143,
+    "server_version": "17.11"
+  },
+  "local_database": {
+    "container": "rifa-restore-test",
+    "container_id": "c67615779aef",
+    "host": "127.0.0.1",
+    "port": 55432,
+    "database": "rifa_restore_test",
+    "docker_endpoint_is_local_named_pipe": true,
+    "credential_source": "container_configuration_not_project_env"
+  },
+  "database_transaction_read_only": false,
+  "production_settings_loaded": false
+}
