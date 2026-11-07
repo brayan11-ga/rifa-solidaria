@@ -2,7 +2,7 @@ import hashlib
 import hmac
 import re
 import secrets
-from datetime import datetime, time, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import PurePosixPath
 
 from fastapi import HTTPException, status
@@ -16,6 +16,7 @@ from app.models.order import Order, OrderItem, PaymentReceipt
 from app.models.raffle import Raffle, RaffleNumber
 from app.schemas.schemas import OrderCreate
 from app.services.receipt_storage import delete_receipt_object, store_receipt
+from app.services.draw_deadlines import draw_deadline_utc, stale_draw_order_ids
 
 
 ALLOWED_RECEIPTS = {
@@ -24,15 +25,11 @@ ALLOWED_RECEIPTS = {
     "image/webp": (".webp", {".webp"}, lambda data: len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP"),
     "application/pdf": (".pdf", {".pdf"}, lambda data: data.startswith(b"%PDF-")),
 }
-_COLOMBIA_TIMEZONE = timezone(timedelta(hours=-5), "America/Bogota")
 
 
 def raffle_draw_deadline_utc() -> datetime:
     """Return exclusive midnight after the configured draw date in Colombia, as UTC."""
-    local_deadline = datetime.combine(
-        settings.RAFFLE_DRAW_DATE + timedelta(days=1), time.min
-    ).replace(tzinfo=_COLOMBIA_TIMEZONE)
-    return local_deadline.astimezone(timezone.utc)
+    return draw_deadline_utc(settings.RAFFLE_DRAW_DATE)
 
 
 def hash_order_access_token(token: str) -> str:
@@ -53,6 +50,16 @@ def expire_stale_reservations(db: Session, raffle_id: int | None = None) -> list
     if db.in_transaction():
         db.commit()
     with db.begin():
+        # A changed setting does not migrate stored draw deadlines. Require the
+        # controlled extension before any maintenance can release those holds.
+        if stale_draw_order_ids(
+            db, raffle_id, raffle_draw_deadline_utc(),
+            settings.RESERVATION_EXPIRE_MINUTES, settings.PAYMENT_REVIEW_HOURS,
+        ):
+            raise HTTPException(status_code=409, detail={
+                "code": "RAFFLE_DEADLINES_OUT_OF_SYNC",
+                "message": "Los vencimientos de reservas requieren una actualización controlada.",
+            })
         recovery_cutoff = now - timedelta(minutes=settings.ORDER_RECOVERY_GRACE_MINUTES)
         db.query(Order).filter(
             Order.public_token_hash.is_not(None),

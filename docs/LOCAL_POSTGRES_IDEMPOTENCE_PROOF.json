@@ -1,0 +1,59 @@
+{
+  "database": {
+    "container": "rifa-restore-test",
+    "container_id": "c67615779aef",
+    "host": "127.0.0.1",
+    "port": 55432,
+    "database": "rifa_restore_test",
+    "docker_endpoint_is_local_named_pipe": true,
+    "credential_source": "container_configuration_not_project_env"
+  },
+  "second_run_applied_orders": 0,
+  "already_recovered_orders": 143,
+  "already_recovered_numbers": 214,
+  "all_table_fingerprints_unchanged": true,
+  "all_row_counts_unchanged": true,
+  "row_counts": {
+    "orders": 427,
+    "raffle_numbers": 900,
+    "order_items": 601,
+    "payment_receipts": 39,
+    "audit_logs": 745,
+    "raffles": 1
+  },
+  "diagnostics": {
+    "order_states": {
+      "APPROVED": 205,
+      "CANCELLED": 5,
+      "EXPIRED": 18,
+      "RESERVATION": 199
+    },
+    "number_states": {
+      "AVAILABLE": 341,
+      "RESERVED": 284,
+      "SOLD": 275
+    },
+    "integrity": {
+      "available_with_owner_or_expiry": 0,
+      "reserved_without_valid_order": 0,
+      "sold_without_approved_order": 0,
+      "numbers_without_matching_order_item": 0,
+      "reservation_deadline_mismatch": 0,
+      "active_orders_with_invalid_claims": 0
+    },
+    "excluded_number_owners": [
+      {
+        "number": "811",
+        "status": "SOLD",
+        "current_order_id": 427
+      },
+      {
+        "number": "919",
+        "status": "SOLD",
+        "current_order_id": 428
+      }
+    ],
+    "recovery_audits": 143,
+    "server_version": "17.11"
+  }
+}

@@ -834,6 +834,20 @@ class MigrationTests(unittest.TestCase):
         settings.DATABASE_URL = original_database_url
 
     def test_draw_deadline_migration_updates_only_active_capped_deadlines(self) -> None:
+        class BeforeOldClose(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                instant = datetime(2026, 11, 6, 4, 59, tzinfo=timezone.utc)
+                return instant if tz is None else instant.astimezone(tz)
+
+        from alembic.util.pyfiles import load_module_py
+
+        def load_with_historical_clock(module_id, path):
+            module = load_module_py(module_id, path)
+            if getattr(module, "revision", None) == "b81fe9206d14":
+                module.datetime = BeforeOldClose
+            return module
+
         original_database_url = settings.DATABASE_URL
         original_reservation_minutes = settings.RESERVATION_EXPIRE_MINUTES
         original_review_hours = settings.PAYMENT_REVIEW_HOURS
@@ -915,7 +929,10 @@ class MigrationTests(unittest.TestCase):
                             ),
                         )
 
-                command.upgrade(config, "head")
+                # This historical migration intentionally does nothing after the
+                # old close. Keep its pre-close fixture independent of today's date.
+                with patch("alembic.util.pyfiles.load_module_py", side_effect=load_with_historical_clock):
+                    command.upgrade(config, "head")
                 with engine.connect() as connection:
                     rows = {
                         row.id: row

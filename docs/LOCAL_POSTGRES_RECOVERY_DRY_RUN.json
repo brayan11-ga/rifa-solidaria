@@ -1,0 +1,3541 @@
+{
+  "incident_id": "RIFA-2026-11-06-DRAW-DATE-RECOVERY",
+  "mode": "dry-run",
+  "generated_at_utc": "2026-11-07T04:13:33.251097+00:00",
+  "old_deadline_utc": "2026-11-06T05:00:00+00:00",
+  "new_deadline_utc": "2026-11-13T05:00:00+00:00",
+  "expected_orders": 143,
+  "expected_numbers": 214,
+  "proposed_orders": 143,
+  "proposed_numbers": 214,
+  "already_recovered_orders": 0,
+  "candidates": [
+    {
+      "order_id": 12,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "126",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "126"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 13,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "165",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "198",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "165",
+        "198"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 14,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "151",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "177",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "151",
+        "177"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 15,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "111",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "185",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "111",
+        "185"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 16,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "759",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "759"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 17,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "149",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "149"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 18,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "150",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "150"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 23,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "125",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "195",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "125",
+        "195"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 24,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "250",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "320",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "250",
+        "320"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 25,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "443",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "443"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 26,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "148",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "192",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "148",
+        "192"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 29,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "365",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "980",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "365",
+        "980"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 33,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "100",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "100"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 34,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "102",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "114",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "102",
+        "114"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 35,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "127",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "127"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 40,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "175",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "176",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "175",
+        "176"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 42,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "699",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "699"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 43,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "713",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "713"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 44,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "333",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "502",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "333",
+        "502"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 45,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "122",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "189",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "277",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "577",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "977",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "122",
+        "189",
+        "277",
+        "577",
+        "977"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 47,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "199",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "199"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 48,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "802",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "959",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "802",
+        "959"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 49,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "525",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "525"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 52,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "912",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "912"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 58,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "937",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "937"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 59,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "362",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "362"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 60,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "777",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "777"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 63,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "719",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "720",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "721",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "986",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "719",
+        "720",
+        "721",
+        "986"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 66,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "153",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "239",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "517",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "753",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "964",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "153",
+        "239",
+        "517",
+        "753",
+        "964"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 67,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "157",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "157"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 69,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "329",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "329"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 70,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "917",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "917"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 71,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "922",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "922"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 76,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "135",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "135"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 77,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "645",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "739",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "872",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "645",
+        "739",
+        "872"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 78,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "857",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "879",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "857",
+        "879"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 87,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "110",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "163",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "194",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "110",
+        "163",
+        "194"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 90,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "821",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "821"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 91,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "847",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "847"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 92,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "671",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "871",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "671",
+        "871"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 93,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "875",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "875"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 94,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "887",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "887"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 95,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "447",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "447"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 96,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "523",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "523"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 98,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "674",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "674"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 99,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "156",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "500",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "888",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "900",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "992",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "156",
+        "500",
+        "888",
+        "900",
+        "992"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 100,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "866",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "866"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 101,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "673",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "487",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "487",
+        "673"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 104,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "514",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "514"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 105,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "901",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "996",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "567",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "567",
+        "901",
+        "996"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 106,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "120",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "120"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 108,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "620",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "620"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 109,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "670",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "670"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 110,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "624",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "624"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 113,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "589",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "589"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 114,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "697",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "697"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 115,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "490",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "490"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 116,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "597",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "597"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 117,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "483",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "483"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 118,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "456",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "478",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "456",
+        "478"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 119,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "482",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "482"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 120,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "460",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "460"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 121,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "467",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "467"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 122,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "408",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "472",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "408",
+        "472"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 123,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "405",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "499",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "405",
+        "499"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 124,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "428",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "428"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 125,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "906",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "906"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 127,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "836",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "836"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 128,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "400",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "418",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "431",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "461",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "495",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "400",
+        "418",
+        "431",
+        "461",
+        "495"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 129,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "247",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "272",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "247",
+        "272"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 130,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "873",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "899",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "873",
+        "899"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 131,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "564",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "564"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 132,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "936",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "936"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 133,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "807",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "890",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "807",
+        "890"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 134,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "410",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "410"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 135,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "207",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "227",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "263",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "207",
+        "227",
+        "263"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 136,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "144",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "144"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 137,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "457",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "457"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 140,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "219",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "219"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 141,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "636",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "664",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "636",
+        "664"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 142,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "621",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "629",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "621",
+        "629"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 144,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "259",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "259"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 145,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "412",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "412"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 146,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "479",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "479"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 148,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "256",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "256"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 149,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "211",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "211"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 150,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "474",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "474"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 151,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "665",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "665"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 152,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "420",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "420"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 153,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "438",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "438"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 154,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "466",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "486",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "466",
+        "486"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 155,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "582",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "593",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "582",
+        "593"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 156,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "535",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "576",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "535",
+        "576"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 157,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "897",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "897"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 158,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "578",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "578"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 159,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "533",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "533"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 160,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "527",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "527"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 161,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "877",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "877"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 162,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "878",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "894",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "878",
+        "894"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 163,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "809",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "809"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 164,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "800",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "800"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 165,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "806",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "823",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "831",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "883",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "806",
+        "823",
+        "831",
+        "883"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 166,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "911",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "911"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 168,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "810",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "810"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 169,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "812",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "812"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 173,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "814",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "814"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 177,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "880",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "880"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 180,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "886",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "886"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 181,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "694",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "694"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 182,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "804",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "804"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 183,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "896",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "896"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 185,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "348",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "348"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 188,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "718",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "718"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 189,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "948",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "958",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "948",
+        "958"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 190,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "469",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "469"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 191,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "415",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "432",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "445",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "480",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "415",
+        "432",
+        "445",
+        "480"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 192,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "644",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "644"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 193,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "553",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "553"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 194,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "623",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "623"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 195,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "547",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "547"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 196,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "797",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "797"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 197,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "703",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "703"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 198,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "604",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "679",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "604",
+        "679"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 199,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "780",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "780"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 200,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "751",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "751"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 201,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "726",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "787",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "726",
+        "787"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 202,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "785",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "785"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 203,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "710",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "710"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 205,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "786",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "786"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 206,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "794",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "794"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 207,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "728",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "728"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 208,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "747",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "747"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 209,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "789",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "789"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 210,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "767",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "767"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 211,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "606",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "611",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "612",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "615",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "672",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "606",
+        "611",
+        "612",
+        "615",
+        "672"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 212,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "913",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "913"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 213,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "898",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "898"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 214,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "876",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "876"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 215,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "599",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "599"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 216,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "770",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "770"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 217,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "596",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "596"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 218,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "729",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "772",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "779",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "791",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "795",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "729",
+        "772",
+        "779",
+        "791",
+        "795"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    },
+    {
+      "order_id": 219,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "757",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        },
+        {
+          "number": "783",
+          "status": "AVAILABLE",
+          "current_order_id": null,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "757",
+        "783"
+      ],
+      "reasons": [],
+      "result": "proposed"
+    }
+  ],
+  "exclusions": [
+    {
+      "order_id": 85,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "811",
+          "status": "SOLD",
+          "current_order_id": 427,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "811"
+      ],
+      "reasons": [
+        "mandatory_exclusion_reassigned_number"
+      ]
+    },
+    {
+      "order_id": 184,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06T05:00:00+00:00",
+      "payment_review_expires_at": null,
+      "has_receipt": false,
+      "numbers": [
+        {
+          "number": "919",
+          "status": "SOLD",
+          "current_order_id": 428,
+          "reserved_until": null
+        }
+      ],
+      "expected_numbers": [
+        "919"
+      ],
+      "reasons": [
+        "mandatory_exclusion_reassigned_number"
+      ]
+    }
+  ],
+  "conflicts": [],
+  "other_expirations_excluded": [
+    {
+      "order_id": 3,
+      "reason": "reservation_timeout"
+    },
+    {
+      "order_id": 7,
+      "reason": "reservation_timeout"
+    },
+    {
+      "order_id": 31,
+      "reason": "reservation_timeout"
+    },
+    {
+      "order_id": 38,
+      "reason": "reservation_timeout"
+    },
+    {
+      "order_id": 53,
+      "reason": "reservation_timeout"
+    },
+    {
+      "order_id": 54,
+      "reason": "reservation_timeout"
+    },
+    {
+      "order_id": 56,
+      "reason": "reservation_timeout"
+    },
+    {
+      "order_id": 57,
+      "reason": "reservation_timeout"
+    },
+    {
+      "order_id": 65,
+      "reason": "reservation_timeout"
+    },
+    {
+      "order_id": 74,
+      "reason": "reservation_timeout"
+    },
+    {
+      "order_id": 220,
+      "reason": "reservation_timeout"
+    },
+    {
+      "order_id": 281,
+      "reason": "reservation_timeout"
+    },
+    {
+      "order_id": 289,
+      "reason": "review_timeout"
+    },
+    {
+      "order_id": 290,
+      "reason": "review_timeout"
+    },
+    {
+      "order_id": 300,
+      "reason": "reservation_timeout"
+    },
+    {
+      "order_id": 301,
+      "reason": "reservation_timeout"
+    }
+  ],
+  "already_recovered_numbers": 0,
+  "ready": true,
+  "applied_orders": 0,
+  "preservation_checks": {
+    "order_original_fields": true,
+    "non_candidate_orders": true,
+    "number_original_fields": true,
+    "non_candidate_numbers": true,
+    "order_items": true,
+    "payment_receipts": true,
+    "raffles": true,
+    "historical_audit_logs": true
+  },
+  "diagnostics": {
+    "order_states": {
+      "APPROVED": 205,
+      "CANCELLED": 5,
+      "EXPIRED": 161,
+      "RESERVATION": 56
+    },
+    "number_states": {
+      "AVAILABLE": 555,
+      "RESERVED": 70,
+      "SOLD": 275
+    },
+    "integrity": {
+      "available_with_owner_or_expiry": 0,
+      "reserved_without_valid_order": 0,
+      "sold_without_approved_order": 0,
+      "numbers_without_matching_order_item": 0,
+      "reservation_deadline_mismatch": 0,
+      "active_orders_with_invalid_claims": 0
+    },
+    "excluded_number_owners": [
+      {
+        "number": "811",
+        "status": "SOLD",
+        "current_order_id": 427
+      },
+      {
+        "number": "919",
+        "status": "SOLD",
+        "current_order_id": 428
+      }
+    ],
+    "recovery_audits": 0,
+    "server_version": "17.11"
+  },
+  "local_database": {
+    "container": "rifa-restore-test",
+    "container_id": "c67615779aef",
+    "host": "127.0.0.1",
+    "port": 55432,
+    "database": "rifa_restore_test",
+    "docker_endpoint_is_local_named_pipe": true,
+    "credential_source": "container_configuration_not_project_env"
+  },
+  "database_transaction_read_only": true,
+  "production_settings_loaded": false
+}

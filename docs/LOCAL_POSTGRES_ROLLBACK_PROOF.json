@@ -1,0 +1,41 @@
+{
+  "database": {
+    "container": "rifa-restore-test",
+    "container_id": "c67615779aef",
+    "host": "127.0.0.1",
+    "port": 55432,
+    "database": "rifa_restore_test",
+    "docker_endpoint_is_local_named_pipe": true,
+    "credential_source": "container_configuration_not_project_env"
+  },
+  "server_version": "17.11",
+  "checks": [
+    {
+      "test": "second_order_update",
+      "order_updates_attempted": 2,
+      "audit_inserts_executed": 0,
+      "all_table_fingerprints_unchanged": true,
+      "all_row_counts_unchanged": true,
+      "complete_rollback": true
+    },
+    {
+      "test": "after_audit_insert",
+      "order_updates_attempted": 143,
+      "audit_inserts_executed": 1,
+      "all_table_fingerprints_unchanged": true,
+      "all_row_counts_unchanged": true,
+      "complete_rollback": true
+    },
+    {
+      "test": "real_competing_row_locks",
+      "sqlstates": {
+        "orders": "55P03",
+        "order_items": "55P03",
+        "raffle_numbers": "55P03"
+      },
+      "transaction_isolation": "serializable",
+      "all_table_fingerprints_unchanged": true
+    }
+  ],
+  "all_three_experiments_passed": true
+}

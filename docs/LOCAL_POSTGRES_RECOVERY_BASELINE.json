@@ -1,0 +1,29 @@
+{
+  "historical_audit_max": 605,
+  "row_counts": {
+    "orders": 427,
+    "raffle_numbers": 900,
+    "order_items": 601,
+    "payment_receipts": 39,
+    "audit_logs": 602,
+    "raffles": 1
+  },
+  "full_fingerprints": {
+    "orders": "7e118f181664537af4e36dcc8eb1f88d33e8e2e8ca9d0b2ac53ac6cb1cf16f43",
+    "raffle_numbers": "5ece8aab4fb2fc6a8ec567d3176e8796b3364897ebf63bef1ee0a07e0ac743b3",
+    "order_items": "637ad74bf7180e33bb9f602bc44bc0ecc4e106d8ce9a5ca7ea63e71aecea5b4b",
+    "payment_receipts": "2cfeea270d921d9c7f6ea46b3c5fd82e881fc25871b0286e8b4c940b46b5277a",
+    "audit_logs": "f7d965e0b7267b4e37ebe153e21b8bafc0d93e4e8ad85fc4d23b2f1091faf391",
+    "raffles": "fdc4ca9f9fa54695ab70c11360536cfe8af0917d83758329735ab3da117e3aa0"
+  },
+  "protected_fingerprints": {
+    "order_original_fields": "f05d03086ef7a822203e6eaa176af85c48d5bf18423ac52f7e9f31a4ceccce20",
+    "non_candidate_orders": "ff09dda27f0410971cfd091a87109b53e30aede2a143a6d19563efd54fb4acb6",
+    "number_original_fields": "3993d885aeb2041fcbde5170bb4b5251d90230f1c5c2a43aa08f88e82a1e8cd3",
+    "non_candidate_numbers": "1832177cd9edbc3b7872465c8036b98d92fcc3902140d921bccc85cc41273952",
+    "order_items": "637ad74bf7180e33bb9f602bc44bc0ecc4e106d8ce9a5ca7ea63e71aecea5b4b",
+    "payment_receipts": "2cfeea270d921d9c7f6ea46b3c5fd82e881fc25871b0286e8b4c940b46b5277a",
+    "raffles": "fdc4ca9f9fa54695ab70c11360536cfe8af0917d83758329735ab3da117e3aa0",
+    "historical_audit_logs": "f7d965e0b7267b4e37ebe153e21b8bafc0d93e4e8ad85fc4d23b2f1091faf391"
+  }
+}

@@ -1,0 +1,186 @@
+{
+  "local_database": {
+    "container": "rifa-restore-test",
+    "container_id": "c67615779aef",
+    "host": "127.0.0.1",
+    "port": 55432,
+    "database": "rifa_restore_test",
+    "docker_endpoint_is_local_named_pipe": true,
+    "credential_source": "container_configuration_not_project_env"
+  },
+  "diagnostics": {
+    "order_states": {
+      "APPROVED": 205,
+      "CANCELLED": 5,
+      "EXPIRED": 18,
+      "RESERVATION": 199
+    },
+    "number_states": {
+      "AVAILABLE": 341,
+      "RESERVED": 284,
+      "SOLD": 275
+    },
+    "integrity": {
+      "available_with_owner_or_expiry": 0,
+      "reserved_without_valid_order": 0,
+      "sold_without_approved_order": 0,
+      "numbers_without_matching_order_item": 0,
+      "reservation_deadline_mismatch": 0,
+      "active_orders_with_invalid_claims": 0
+    },
+    "excluded_number_owners": [
+      {
+        "number": "811",
+        "status": "SOLD",
+        "current_order_id": 427
+      },
+      {
+        "number": "919",
+        "status": "SOLD",
+        "current_order_id": 428
+      }
+    ],
+    "recovery_audits": 143,
+    "server_version": "17.11"
+  },
+  "preservation_checks": {
+    "order_original_fields": true,
+    "non_candidate_orders": true,
+    "number_original_fields": true,
+    "non_candidate_numbers": true,
+    "order_items": true,
+    "payment_receipts": true,
+    "raffles": true,
+    "historical_audit_logs": true
+  },
+  "recovered_orders_at_exact_deadline": 143,
+  "recovered_numbers_at_exact_deadline": 214,
+  "excluded_orders": [
+    {
+      "id": 3,
+      "status": "EXPIRED",
+      "expires_at": "2026-10-03 02:09:34.063081+00:00",
+      "payment_review_expires_at": null
+    },
+    {
+      "id": 7,
+      "status": "EXPIRED",
+      "expires_at": "2026-10-03 17:05:36.664151+00:00",
+      "payment_review_expires_at": null
+    },
+    {
+      "id": 31,
+      "status": "EXPIRED",
+      "expires_at": "2026-10-04 02:33:27.271295+00:00",
+      "payment_review_expires_at": null
+    },
+    {
+      "id": 38,
+      "status": "EXPIRED",
+      "expires_at": "2026-10-04 14:23:49.604686+00:00",
+      "payment_review_expires_at": null
+    },
+    {
+      "id": 53,
+      "status": "EXPIRED",
+      "expires_at": "2026-10-11 18:56:33.958140+00:00",
+      "payment_review_expires_at": null
+    },
+    {
+      "id": 54,
+      "status": "EXPIRED",
+      "expires_at": "2026-10-11 19:59:18.251462+00:00",
+      "payment_review_expires_at": null
+    },
+    {
+      "id": 56,
+      "status": "EXPIRED",
+      "expires_at": "2026-10-11 22:14:16.002513+00:00",
+      "payment_review_expires_at": null
+    },
+    {
+      "id": 57,
+      "status": "EXPIRED",
+      "expires_at": "2026-10-11 23:11:07.135913+00:00",
+      "payment_review_expires_at": null
+    },
+    {
+      "id": 65,
+      "status": "EXPIRED",
+      "expires_at": "2026-10-12 22:33:03.446851+00:00",
+      "payment_review_expires_at": null
+    },
+    {
+      "id": 74,
+      "status": "EXPIRED",
+      "expires_at": "2026-10-14 20:22:23.115307+00:00",
+      "payment_review_expires_at": null
+    },
+    {
+      "id": 85,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06 05:00:00+00:00",
+      "payment_review_expires_at": null
+    },
+    {
+      "id": 184,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-06 05:00:00+00:00",
+      "payment_review_expires_at": null
+    },
+    {
+      "id": 220,
+      "status": "EXPIRED",
+      "expires_at": "2026-10-21 22:34:58.549126+00:00",
+      "payment_review_expires_at": null
+    },
+    {
+      "id": 281,
+      "status": "EXPIRED",
+      "expires_at": "2026-10-25 16:20:56.673876+00:00",
+      "payment_review_expires_at": null
+    },
+    {
+      "id": 289,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-13 05:00:00+00:00",
+      "payment_review_expires_at": "2026-10-29 14:40:22.054322+00:00"
+    },
+    {
+      "id": 290,
+      "status": "EXPIRED",
+      "expires_at": "2026-11-13 05:00:00+00:00",
+      "payment_review_expires_at": "2026-10-29 14:42:00.826001+00:00"
+    },
+    {
+      "id": 300,
+      "status": "EXPIRED",
+      "expires_at": "2026-10-30 17:54:47.752877+00:00",
+      "payment_review_expires_at": null
+    },
+    {
+      "id": 301,
+      "status": "EXPIRED",
+      "expires_at": "2026-10-30 18:13:12.145678+00:00",
+      "payment_review_expires_at": null
+    }
+  ],
+  "baseline_row_counts": {
+    "orders": 427,
+    "raffle_numbers": 900,
+    "order_items": 601,
+    "payment_receipts": 39,
+    "audit_logs": 602,
+    "raffles": 1
+  },
+  "final_row_counts": {
+    "orders": 427,
+    "raffle_numbers": 900,
+    "order_items": 601,
+    "payment_receipts": 39,
+    "audit_logs": 745,
+    "raffles": 1
+  },
+  "new_recovery_audits": 143,
+  "original_backup_not_touched_and_docker_volume_not_deleted": true
+}
